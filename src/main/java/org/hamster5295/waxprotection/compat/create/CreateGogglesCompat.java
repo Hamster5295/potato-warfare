@@ -1,5 +1,6 @@
 package org.hamster5295.waxprotection.compat.create;
 
+import com.simibubi.create.foundation.utility.CreateLang;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
@@ -15,11 +16,13 @@ public final class CreateGogglesCompat {
     if (controller == null) {
       return false;
     }
-    tooltip.add(
-        CapacityDisplay.line(
-            controller.getCapacity(),
-            controller.getCapacityLimit(),
-            CapacityDisplay.TOOLTIP_BAR_WIDTH));
+    CreateLang.builder()
+        .add(
+            CapacityDisplay.line(
+                controller.getCapacity(),
+                controller.getCapacityLimit(),
+                CapacityDisplay.TOOLTIP_BAR_WIDTH))
+        .forGoggles(tooltip, 0);
     return true;
   }
 }

@@ -169,6 +169,7 @@ dependencies {
 
     // Create supplies goggle and display-link APIs. It is already required by Create: Aeronautics.
     compileOnly("com.simibubi.create:create-1.21.1:6.0.10-280") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1") { transitive = false }
 
     // Create Big Cannons is an optional compatibility target; it is never required at runtime.
     compileOnly("com.rbasamoyai:createbigcannons:5.11.7+mc.1.21.1") { transitive = false }
