@@ -92,22 +92,20 @@ public class HoneycombSteamerMenu extends AbstractContainerMenu {
     return this.getBurnTime() > 0;
   }
 
-  public int getBurnProgressHeight(final int height) {
-    if (height <= 0 || !this.isLit()) {
-      return 0;
+  public float getBurnProgress() {
+    if (!this.isLit()) {
+      return 0.0F;
     }
     final int duration = this.getBurnDuration();
     if (duration <= 0) {
-      return 0;
+      return 0.0F;
     }
-    return Math.max(1, Math.min(height, this.getBurnTime() * height / duration));
+    return Math.max(0.0F, Math.min(1.0F, (float) this.getBurnTime() / (float) duration));
   }
 
-  public int getCookProgressWidth(final int width) {
-    if (width <= 0) {
-      return 0;
-    }
-    return Math.max(0, Math.min(width, this.getCookTime() * width / this.getCookDuration()));
+  public float getCookProgress() {
+    return Math.max(
+        0.0F, Math.min(1.0F, (float) this.getCookTime() / (float) this.getCookDuration()));
   }
 
   public int getCapacityFillHeight(final int height) {

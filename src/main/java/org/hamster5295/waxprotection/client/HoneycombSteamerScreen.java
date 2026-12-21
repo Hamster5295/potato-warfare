@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
@@ -13,14 +14,19 @@ public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSte
       ResourceLocation.fromNamespaceAndPath(
           CreateAeronauticsWaxProtection.MODID, "textures/gui/honeycomb_steamer.png");
 
+  private static final ResourceLocation LIT_PROGRESS_SPRITE =
+      ResourceLocation.withDefaultNamespace("container/furnace/lit_progress");
+  private static final ResourceLocation BURN_PROGRESS_SPRITE =
+      ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
+
   private static final int FLAME_X = 56;
   private static final int FLAME_Y = 36;
-  private static final int FLAME_WIDTH = 14;
-  private static final int FLAME_HEIGHT = 13;
+  private static final int FLAME_SPRITE_SIZE = 14;
 
   private static final int ARROW_X = 79;
   private static final int ARROW_Y = 34;
-  private static final int ARROW_HEIGHT = 16;
+  private static final int ARROW_SPRITE_WIDTH = 24;
+  private static final int ARROW_SPRITE_HEIGHT = 16;
 
   // Frame area in the GUI texture; the dark inner area is filled dynamically.
   private static final int GAUGE_X = 108;
@@ -51,21 +57,32 @@ public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSte
     final int y = this.topPos;
     graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
 
-    final int flameHeight = this.menu.getBurnProgressHeight(FLAME_HEIGHT);
-    if (flameHeight > 0) {
-      graphics.blit(
-          TEXTURE,
+    if (this.menu.isLit()) {
+      final int flameHeight = Mth.ceil(this.menu.getBurnProgress() * 13.0F) + 1;
+      graphics.blitSprite(
+          LIT_PROGRESS_SPRITE,
+          FLAME_SPRITE_SIZE,
+          FLAME_SPRITE_SIZE,
+          0,
+          FLAME_SPRITE_SIZE - flameHeight,
           x + FLAME_X,
-          y + FLAME_Y + FLAME_HEIGHT - flameHeight,
-          176,
-          FLAME_HEIGHT - flameHeight,
-          FLAME_WIDTH,
+          y + FLAME_Y + FLAME_SPRITE_SIZE - flameHeight,
+          FLAME_SPRITE_SIZE,
           flameHeight);
     }
 
-    final int arrowWidth = this.menu.getCookProgressWidth(24);
+    final int arrowWidth = Mth.ceil(this.menu.getCookProgress() * (float) ARROW_SPRITE_WIDTH);
     if (arrowWidth > 0) {
-      graphics.blit(TEXTURE, x + ARROW_X, y + ARROW_Y, 176, 14, arrowWidth, ARROW_HEIGHT);
+      graphics.blitSprite(
+          BURN_PROGRESS_SPRITE,
+          ARROW_SPRITE_WIDTH,
+          ARROW_SPRITE_HEIGHT,
+          0,
+          0,
+          x + ARROW_X,
+          y + ARROW_Y,
+          arrowWidth,
+          ARROW_SPRITE_HEIGHT);
     }
 
     final int fillHeight = this.menu.getCapacityFillHeight(GAUGE_INNER_HEIGHT);
