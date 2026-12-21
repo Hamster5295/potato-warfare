@@ -11,6 +11,11 @@ public final class ProtectionCostRules {
     return severity > 0.0F;
   }
 
+  /** Clamps a positive severity to the supported {@code (0, 1]} range. */
+  public static float normalizedSeverity(final float severity) {
+    return Math.min(1.0F, Math.max(0.0F, severity));
+  }
+
   /**
    * Converts a destruction severity to the number of points every steamer pays.
    *
@@ -25,9 +30,9 @@ public final class ProtectionCostRules {
       return 0;
     }
 
-    final float clamped = Math.min(1.0F, severity);
+    final float normalized = normalizedSeverity(severity);
     // Use the shortest decimal form of the float to avoid 0.1f * 20 becoming 2.0000001.
-    final double scaled = Double.parseDouble(Float.toString(clamped)) * (double) fullCost;
+    final double scaled = Double.parseDouble(Float.toString(normalized)) * (double) fullCost;
     return Math.max(1, (int) Math.ceil(scaled - 1.0E-9));
   }
 }

@@ -34,7 +34,7 @@ public final class ProtectionSession {
       return ProtectionResult.skipped();
     }
 
-    final float normalizedSeverity = Math.min(1.0F, severity);
+    final float normalizedSeverity = ProtectionCostRules.normalizedSeverity(severity);
     final int cost = ProtectionCostRules.costForSeverity(normalizedSeverity, this.fullCost);
     if (this.participants.isEmpty()) {
       return new ProtectionResult(ProtectionOutcome.NO_STEAMERS, normalizedSeverity, 0);

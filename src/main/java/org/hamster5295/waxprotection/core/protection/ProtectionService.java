@@ -52,7 +52,8 @@ public final class ProtectionService {
 
     final ProtectionBody body = this.findBody(level, pos);
     if (body == null) {
-      return new ProtectionResult(ProtectionOutcome.NOT_ON_BODY, Math.min(1.0F, severity), 0);
+      return new ProtectionResult(
+          ProtectionOutcome.NOT_ON_BODY, ProtectionCostRules.normalizedSeverity(severity), 0);
     }
 
     return this.begin(level, body).tryProtect(severity);

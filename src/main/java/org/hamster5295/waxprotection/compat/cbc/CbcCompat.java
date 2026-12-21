@@ -6,7 +6,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
 import org.hamster5295.waxprotection.core.protection.ProtectionResult;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
-import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
 import rbasamoyai.createbigcannons.events.ProjectileDamageEvent;
 
 /**
@@ -50,10 +49,6 @@ public final class CbcCompat {
     }
 
     final float severity = CbcConfig.directHitSeverity();
-    if (!ProtectionCostRules.isPositiveSeverity(severity)) {
-      return;
-    }
-
     final ProtectionResult result =
         this.protectionService.tryProtect(level, event.getPos(), severity);
     if (result.protectedBlock()) {
