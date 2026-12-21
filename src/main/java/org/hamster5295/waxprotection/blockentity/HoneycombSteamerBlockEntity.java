@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -473,9 +474,15 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     }
   }
 
+  @Nullable
+  @Override
+  public ClientboundBlockEntityDataPacket getUpdatePacket() {
+    return ClientboundBlockEntityDataPacket.create(this);
+  }
+
   @Override
   public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
-    final CompoundTag tag = super.getUpdateTag(registries);
+    final CompoundTag tag = this.saveWithoutMetadata(registries);
     if (this.level != null && !this.level.isClientSide) {
       tag.putInt("Capacity", this.getCapacity());
       tag.putInt("CapacityLimit", this.getCapacityLimit());
