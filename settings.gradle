@@ -1,3 +1,6 @@
+import java.net.URI
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
 pluginManagement {
     repositories {
         gradlePluginPortal()
@@ -6,4 +9,32 @@ pluginManagement {
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+def localMavenDir = new File(settingsDir, 'gradle/local-maven')
+def neoForgeMirrorBase = 'https://maven.creeperhost.net/'
+
+def redirectNeoForgeRepository = { MavenArtifactRepository repository ->
+    if (repository.url.host == 'maven.neoforged.net') {
+        def mirrorPath = repository.url.toString().contains('/mojang-meta') ? 'mojang-meta/' : ''
+        repository.url = new URI(neoForgeMirrorBase + mirrorPath)
+    }
+}
+
+gradle.beforeProject { project ->
+    // The public mirror does not serve minecraft-dependencies metadata; keep it in the project.
+    project.repositories.maven {
+        name = 'projectLocalMaven'
+        url = localMavenDir.toURI()
+        content {
+            includeModule('net.neoforged', 'minecraft-dependencies')
+        }
+    }
+
+    // ModDevGradle adds the NeoForged Maven internally; redirect it to a reachable mirror.
+    project.repositories.whenObjectAdded { repository ->
+        if (repository instanceof MavenArtifactRepository) {
+            redirectNeoForgeRepository(repository)
+        }
+    }
 }
