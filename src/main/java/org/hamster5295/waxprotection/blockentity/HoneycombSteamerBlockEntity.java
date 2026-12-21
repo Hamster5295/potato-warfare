@@ -16,26 +16,20 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.ItemStackHandler;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
-import org.hamster5295.waxprotection.ModTags;
 import org.hamster5295.waxprotection.block.HoneycombSteamerBlock;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
-import org.hamster5295.waxprotection.core.rules.CapacityRules;
+import org.hamster5295.waxprotection.machine.SteamerInventory;
+import org.hamster5295.waxprotection.machine.SteamerMachine;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
 import org.hamster5295.waxprotection.multiblock.SteamerTier;
 
 public class HoneycombSteamerBlockEntity extends BlockEntity
     implements MenuProvider, WorldlyContainer, ProtectionParticipant {
-  public static final int INPUT_SLOT = 0;
-  public static final int FUEL_SLOT = 1;
-  public static final int SLOT_COUNT = 2;
-
   public static final int DATA_CAPACITY = 0;
   public static final int DATA_BURN_TIME = 1;
   public static final int DATA_BURN_DURATION = 2;
@@ -44,16 +38,17 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   public static final int DATA_CAPACITY_MAX = 5;
   public static final int DATA_COUNT = 6;
 
-  private final SteamerItemHandler inventory = new SteamerItemHandler();
+  private final SteamerInventory inventory = new SteamerInventory(this::setChanged);
+  private final SteamerMachine machine = new SteamerMachine(this.inventory);
   private final ContainerData containerData =
       new ContainerData() {
         @Override
         public int get(final int index) {
           return switch (index) {
             case DATA_CAPACITY -> HoneycombSteamerBlockEntity.this.getCapacity();
-            case DATA_BURN_TIME -> HoneycombSteamerBlockEntity.this.burnTime;
-            case DATA_BURN_DURATION -> HoneycombSteamerBlockEntity.this.burnDuration;
-            case DATA_COOK_TIME -> HoneycombSteamerBlockEntity.this.cookTime;
+            case DATA_BURN_TIME -> HoneycombSteamerBlockEntity.this.machine.getBurnTime();
+            case DATA_BURN_DURATION -> HoneycombSteamerBlockEntity.this.machine.getBurnDuration();
+            case DATA_COOK_TIME -> HoneycombSteamerBlockEntity.this.machine.getCookTime();
             case DATA_COOK_DURATION ->
                 HoneycombSteamerBlockEntity.this.level != null
                         && !HoneycombSteamerBlockEntity.this.level.isClientSide
@@ -67,11 +62,11 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
         @Override
         public void set(final int index, final int value) {
           switch (index) {
-            case DATA_CAPACITY -> HoneycombSteamerBlockEntity.this.capacity = Math.max(0, value);
-            case DATA_BURN_TIME -> HoneycombSteamerBlockEntity.this.burnTime = Math.max(0, value);
+            case DATA_CAPACITY -> HoneycombSteamerBlockEntity.this.machine.setStoredCapacity(value);
+            case DATA_BURN_TIME -> HoneycombSteamerBlockEntity.this.machine.setBurnTime(value);
             case DATA_BURN_DURATION ->
-                HoneycombSteamerBlockEntity.this.burnDuration = Math.max(0, value);
-            case DATA_COOK_TIME -> HoneycombSteamerBlockEntity.this.cookTime = Math.max(0, value);
+                HoneycombSteamerBlockEntity.this.machine.setBurnDuration(value);
+            case DATA_COOK_TIME -> HoneycombSteamerBlockEntity.this.machine.setCookTime(value);
             case DATA_COOK_DURATION ->
                 HoneycombSteamerBlockEntity.this.clientSyncedCookDuration = Math.max(1, value);
             case DATA_CAPACITY_MAX ->
@@ -85,11 +80,6 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
           return DATA_COUNT;
         }
       };
-
-  private int capacity;
-  private int burnTime;
-  private int burnDuration;
-  private int cookTime;
 
   // Client-side values received through the menu data slots.
   private int clientSyncedCookDuration = 200;
@@ -113,46 +103,32 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       return;
     }
 
-    final boolean wasLit = steamer.isLit();
-    boolean changed = false;
+    final SteamerMachine.Settings settings =
+        new SteamerMachine.Settings(
+            WaxProtectionConfig.smeltTime(),
+            WaxProtectionConfig.pointsPerHoneycomb(),
+            steamer.getCapacityLimit());
+    final SteamerMachine.TickResult result =
+        steamer.machine.tick(
+            settings,
+            remainder -> {
+              if (steamer.level != null) {
+                Containers.dropItemStack(
+                    steamer.level,
+                    steamer.worldPosition.getX() + 0.5,
+                    steamer.worldPosition.getY() + 1.0,
+                    steamer.worldPosition.getZ() + 0.5,
+                    remainder);
+              }
+            });
 
-    if (steamer.burnTime > 0) {
-      steamer.burnTime--;
-      changed = true;
+    if (result.litChanged()) {
+      updateLitState(level, steamer, steamer.machine.isLit());
     }
-
-    if (steamer.burnTime == 0 && steamer.canCook()) {
-      final ItemStack fuel = steamer.inventory.getStackInSlot(FUEL_SLOT);
-      final int duration = getBurnDuration(fuel);
-      if (duration > 0) {
-        steamer.burnTime = duration;
-        steamer.burnDuration = duration;
-        steamer.consumeFuel(fuel);
-        changed = true;
-      }
+    if (result.capacityChanged()) {
+      steamer.updateComparatorSignals();
     }
-
-    final int smeltTime = WaxProtectionConfig.smeltTime();
-    if (steamer.burnTime > 0 && steamer.canCook()) {
-      steamer.cookTime++;
-      if (steamer.cookTime >= smeltTime) {
-        steamer.cookTime = 0;
-        steamer.finishCooking();
-        changed = true;
-      }
-    } else if (steamer.cookTime > 0) {
-      // Like a furnace, unfinished progress cools down while there is no fuel or no valid input.
-      steamer.cookTime = Math.max(0, steamer.cookTime - 2);
-      changed = true;
-    }
-
-    final boolean lit = steamer.isLit();
-    if (wasLit != lit) {
-      updateLitState(level, steamer, lit);
-      changed = true;
-    }
-
-    if (changed) {
+    if (result.changed()) {
       steamer.setChanged();
     }
   }
@@ -166,61 +142,6 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
         level.setBlock(pos, state.setValue(HoneycombSteamerBlock.LIT, lit), 3);
       }
     }
-  }
-
-  private boolean canCook() {
-    final ItemStack input = this.inventory.getStackInSlot(INPUT_SLOT);
-    return !input.isEmpty()
-        && input.is(ModTags.SMELTABLE_WAX)
-        && this.getCapacity() < this.getCapacityLimit();
-  }
-
-  private void finishCooking() {
-    if (!this.canCook()) {
-      return;
-    }
-
-    final ItemStack input = this.inventory.getStackInSlot(INPUT_SLOT);
-    input.shrink(1);
-    this.setCapacity(
-        CapacityRules.addCapacity(
-            this.getCapacity(), WaxProtectionConfig.pointsPerHoneycomb(), this.getCapacityLimit()));
-  }
-
-  private void consumeFuel(final ItemStack fuel) {
-    final ItemStack remainder = fuel.getCraftingRemainingItem();
-    fuel.shrink(1);
-
-    if (fuel.isEmpty()) {
-      this.inventory.setStackInSlot(FUEL_SLOT, remainder);
-    } else if (!remainder.isEmpty()) {
-      if (ItemStack.isSameItemSameComponents(fuel, remainder)
-          && fuel.getCount() < fuel.getMaxStackSize()) {
-        fuel.grow(1);
-      } else if (this.level != null) {
-        Containers.dropItemStack(
-            this.level,
-            this.worldPosition.getX() + 0.5,
-            this.worldPosition.getY() + 1.0,
-            this.worldPosition.getZ() + 0.5,
-            remainder);
-      }
-    }
-  }
-
-  public static boolean isFuel(final ItemStack stack) {
-    return getBurnDuration(stack) > 0;
-  }
-
-  public static int getBurnDuration(final ItemStack stack) {
-    if (stack.isEmpty()) {
-      return 0;
-    }
-    return stack.getBurnTime(RecipeType.SMELTING);
-  }
-
-  public static boolean isWax(final ItemStack stack) {
-    return !stack.isEmpty() && stack.is(ModTags.SMELTABLE_WAX);
   }
 
   // ---------------------------------------------------------------------
@@ -322,10 +243,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   }
 
   private void resetMachineState() {
-    this.capacity = 0;
-    this.burnTime = 0;
-    this.burnDuration = 0;
-    this.cookTime = 0;
+    this.machine.reset();
   }
 
   // ---------------------------------------------------------------------
@@ -344,9 +262,9 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   @Override
   public int getCapacity() {
     if (this.level != null && !this.level.isClientSide) {
-      return Math.max(0, Math.min(this.getCapacityLimit(), this.capacity));
+      return this.machine.getCapacity(this.getCapacityLimit());
     }
-    return Math.max(0, this.capacity);
+    return this.machine.getStoredCapacity();
   }
 
   @Override
@@ -359,11 +277,12 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       return;
     }
 
-    final int clamped = Math.max(0, Math.min(this.getCapacityLimit(), newCapacity));
-    if (this.capacity == clamped) {
+    final int limit = this.getCapacityLimit();
+    final int oldEffective = this.machine.getCapacity(limit);
+    this.machine.setCapacity(newCapacity, limit);
+    if (oldEffective == this.machine.getCapacity(limit)) {
       return;
     }
-    this.capacity = clamped;
     this.setChanged();
     this.updateComparatorSignals();
   }
@@ -381,19 +300,19 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   }
 
   public boolean isLit() {
-    return this.burnTime > 0;
+    return this.machine.isLit();
   }
 
   public int getBurnTime() {
-    return this.burnTime;
+    return this.machine.getBurnTime();
   }
 
   public int getBurnDuration() {
-    return this.burnDuration;
+    return this.machine.getBurnDuration();
   }
 
   public int getCookTime() {
-    return this.cookTime;
+    return this.machine.getCookTime();
   }
 
   public ContainerData getContainerData() {
@@ -404,7 +323,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
    * Inventory used by menus and capabilities. For a multiblock member this is the controller's
    * inventory.
    */
-  public SteamerItemHandler getInventory() {
+  public SteamerInventory getInventory() {
     final HoneycombSteamerBlockEntity owner = this.containerOwner();
     return owner.inventory;
   }
@@ -413,7 +332,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
    * This block entity's own inventory, used when a block is removed. Members have an empty own
    * inventory after formation; only the controller owns shared items.
    */
-  public SteamerItemHandler getOwnInventory() {
+  public SteamerInventory getOwnInventory() {
     return this.inventory;
   }
 
@@ -441,7 +360,9 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   @Override
   public int[] getSlotsForFace(final Direction side) {
     final HoneycombSteamerBlockEntity owner = this.containerOwner();
-    return owner == this ? new int[] {INPUT_SLOT, FUEL_SLOT} : owner.getSlotsForFace(side);
+    return owner == this
+        ? new int[] {SteamerInventory.INPUT_SLOT, SteamerInventory.FUEL_SLOT}
+        : owner.getSlotsForFace(side);
   }
 
   @Override
@@ -463,7 +384,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   @Override
   public int getContainerSize() {
     final HoneycombSteamerBlockEntity owner = this.containerOwner();
-    return owner == this ? SLOT_COUNT : owner.getContainerSize();
+    return owner == this ? SteamerInventory.SLOT_COUNT : owner.getContainerSize();
   }
 
   @Override
@@ -472,8 +393,8 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (owner != this) {
       return owner.isEmpty();
     }
-    return this.inventory.getStackInSlot(INPUT_SLOT).isEmpty()
-        && this.inventory.getStackInSlot(FUEL_SLOT).isEmpty();
+    return this.inventory.getStackInSlot(SteamerInventory.INPUT_SLOT).isEmpty()
+        && this.inventory.getStackInSlot(SteamerInventory.FUEL_SLOT).isEmpty();
   }
 
   @Override
@@ -496,7 +417,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (owner != this) {
       return owner.removeItemNoUpdate(slot);
     }
-    if (slot < 0 || slot >= SLOT_COUNT) {
+    if (slot < 0 || slot >= SteamerInventory.SLOT_COUNT) {
       return ItemStack.EMPTY;
     }
     final ItemStack stack = this.inventory.getStackInSlot(slot);
@@ -537,8 +458,8 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     // Only clear this block's own inventory. A member owns no shared items, and tools such
     // as /setblock call Clearable.tryClear on the removed block; delegating this to the
     // controller would wipe the shared inventory when a member block is removed.
-    this.inventory.setStackInSlot(INPUT_SLOT, ItemStack.EMPTY);
-    this.inventory.setStackInSlot(FUEL_SLOT, ItemStack.EMPTY);
+    this.inventory.setStackInSlot(SteamerInventory.INPUT_SLOT, ItemStack.EMPTY);
+    this.inventory.setStackInSlot(SteamerInventory.FUEL_SLOT, ItemStack.EMPTY);
   }
 
   // ---------------------------------------------------------------------
@@ -549,10 +470,10 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
     super.saveAdditional(tag, registries);
     tag.put("Inventory", this.inventory.serializeNBT(registries));
-    tag.putInt("Capacity", this.capacity);
-    tag.putInt("BurnTime", this.burnTime);
-    tag.putInt("BurnDuration", this.burnDuration);
-    tag.putInt("CookTime", this.cookTime);
+    tag.putInt("Capacity", this.machine.getStoredCapacity());
+    tag.putInt("BurnTime", this.machine.getBurnTime());
+    tag.putInt("BurnDuration", this.machine.getBurnDuration());
+    tag.putInt("CookTime", this.machine.getCookTime());
     tag.putInt("Tier", this.tier.ordinal());
     if (this.controllerOffset != null) {
       tag.putLong("ControllerOffset", this.controllerOffset.asLong());
@@ -572,10 +493,11 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (tag.contains("Inventory")) {
       this.inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
     }
-    this.capacity = Math.max(0, tag.getInt("Capacity"));
-    this.burnTime = Math.max(0, tag.getInt("BurnTime"));
-    this.burnDuration = Math.max(0, tag.getInt("BurnDuration"));
-    this.cookTime = Math.max(0, tag.getInt("CookTime"));
+    this.machine.load(
+        tag.getInt("Capacity"),
+        tag.getInt("BurnTime"),
+        tag.getInt("BurnDuration"),
+        tag.getInt("CookTime"));
 
     this.tier = SteamerTier.byOrdinal(tag.getInt("Tier"));
     this.controllerOffset =
@@ -586,30 +508,6 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     }
     if (this.controllerOffset == null && this.tier == SteamerTier.SMALL) {
       this.memberOffsets.clear();
-    }
-  }
-
-  /**
-   * Inventory exposed both to the menu and to NeoForge item handler capabilities (Create funnels,
-   * mechanical arms, hoppers, etc.).
-   */
-  public final class SteamerItemHandler extends ItemStackHandler {
-    private SteamerItemHandler() {
-      super(SLOT_COUNT);
-    }
-
-    @Override
-    public boolean isItemValid(final int slot, final ItemStack stack) {
-      return switch (slot) {
-        case INPUT_SLOT -> isWax(stack);
-        case FUEL_SLOT -> isFuel(stack);
-        default -> false;
-      };
-    }
-
-    @Override
-    protected void onContentsChanged(final int slot) {
-      HoneycombSteamerBlockEntity.this.setChanged();
     }
   }
 }

@@ -15,6 +15,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
+import org.hamster5295.waxprotection.machine.SteamerInventory;
 
 public class HoneycombSteamerMenu extends AbstractContainerMenu {
   public static final int MACHINE_SLOT_COUNT = 2;
@@ -40,13 +41,11 @@ public class HoneycombSteamerMenu extends AbstractContainerMenu {
     } else {
       // The client can open the menu a moment before the block entity is available.
       this.data = new SimpleContainerData(HoneycombSteamerBlockEntity.DATA_COUNT);
-      this.inventory = new ItemStackHandler(HoneycombSteamerBlockEntity.SLOT_COUNT);
+      this.inventory = new ItemStackHandler(SteamerInventory.SLOT_COUNT);
     }
 
-    this.addSlot(
-        new SlotItemHandler(this.inventory, HoneycombSteamerBlockEntity.INPUT_SLOT, 56, 17));
-    this.addSlot(
-        new SlotItemHandler(this.inventory, HoneycombSteamerBlockEntity.FUEL_SLOT, 56, 53));
+    this.addSlot(new SlotItemHandler(this.inventory, SteamerInventory.INPUT_SLOT, 56, 17));
+    this.addSlot(new SlotItemHandler(this.inventory, SteamerInventory.FUEL_SLOT, 56, 53));
 
     for (int row = 0; row < 3; row++) {
       for (int column = 0; column < 9; column++) {
@@ -137,20 +136,14 @@ public class HoneycombSteamerMenu extends AbstractContainerMenu {
       if (!this.moveItemStackTo(stack, PLAYER_INVENTORY_START, PLAYER_HOTBAR_END, true)) {
         return ItemStack.EMPTY;
       }
-    } else if (HoneycombSteamerBlockEntity.isWax(stack)) {
+    } else if (SteamerInventory.isWax(stack)) {
       if (!this.moveItemStackTo(
-          stack,
-          HoneycombSteamerBlockEntity.INPUT_SLOT,
-          HoneycombSteamerBlockEntity.INPUT_SLOT + 1,
-          false)) {
+          stack, SteamerInventory.INPUT_SLOT, SteamerInventory.INPUT_SLOT + 1, false)) {
         return ItemStack.EMPTY;
       }
-    } else if (HoneycombSteamerBlockEntity.isFuel(stack)) {
+    } else if (SteamerInventory.isFuel(stack)) {
       if (!this.moveItemStackTo(
-          stack,
-          HoneycombSteamerBlockEntity.FUEL_SLOT,
-          HoneycombSteamerBlockEntity.FUEL_SLOT + 1,
-          false)) {
+          stack, SteamerInventory.FUEL_SLOT, SteamerInventory.FUEL_SLOT + 1, false)) {
         return ItemStack.EMPTY;
       }
     } else {
