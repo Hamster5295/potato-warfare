@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,6 +35,7 @@ import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
 import org.hamster5295.waxprotection.api.WaxProtectionApi;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
 import org.hamster5295.waxprotection.core.rules.CapacityRules;
+import org.hamster5295.waxprotection.machine.SteamerDrops;
 import org.hamster5295.waxprotection.multiblock.MultiblockManager;
 
 public class HoneycombSteamerBlock extends BaseEntityBlock {
@@ -213,13 +213,13 @@ public class HoneycombSteamerBlock extends BaseEntityBlock {
       // Dissolve the multiblock before the block entity disappears, then drop only this
       // block's own inventory. Members own no shared items; the controller owns them.
       MultiblockManager.onSteamerRemoved(serverLevel, pos, steamer);
-      for (int slot = 0; slot < steamer.getOwnInventory().getSlots(); slot++) {
-        final ItemStack stack = steamer.getOwnInventory().getStackInSlot(slot);
-        if (!stack.isEmpty()) {
-          Containers.dropItemStack(
-              level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
-        }
-      }
+      SteamerDrops.dropInventory(
+          level,
+          steamer.getOwnInventory(),
+          pos.getX() + 0.5,
+          pos.getY() + 0.5,
+          pos.getZ() + 0.5,
+          false);
       level.updateNeighbourForOutputSignal(pos, this);
     }
     super.onRemove(state, level, pos, newState, movedByPiston);

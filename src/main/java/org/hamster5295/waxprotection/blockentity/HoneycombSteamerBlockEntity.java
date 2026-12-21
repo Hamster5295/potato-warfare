@@ -20,12 +20,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
-import org.hamster5295.waxprotection.block.HoneycombSteamerBlock;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
 import org.hamster5295.waxprotection.machine.SteamerInventory;
 import org.hamster5295.waxprotection.machine.SteamerMachine;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
+import org.hamster5295.waxprotection.multiblock.SteamerStructureSync;
 import org.hamster5295.waxprotection.multiblock.SteamerTier;
 
 public class HoneycombSteamerBlockEntity extends BlockEntity
@@ -123,24 +123,13 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
             });
 
     if (result.litChanged()) {
-      updateLitState(level, steamer, steamer.machine.isLit());
+      SteamerStructureSync.setLit(level, steamer.getStructurePositions(), steamer.machine.isLit());
     }
     if (result.capacityChanged()) {
       steamer.updateComparatorSignals();
     }
     if (result.changed()) {
       steamer.setChanged();
-    }
-  }
-
-  private static void updateLitState(
-      final Level level, final HoneycombSteamerBlockEntity steamer, final boolean lit) {
-    for (final BlockPos pos : steamer.getStructurePositions()) {
-      final BlockState state = level.getBlockState(pos);
-      if (state.getBlock() instanceof HoneycombSteamerBlock
-          && state.getValue(HoneycombSteamerBlock.LIT) != lit) {
-        level.setBlock(pos, state.setValue(HoneycombSteamerBlock.LIT, lit), 3);
-      }
     }
   }
 
@@ -291,12 +280,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (this.level == null || this.level.isClientSide) {
       return;
     }
-    for (final BlockPos pos : this.getStructurePositions()) {
-      if (this.level.getBlockEntity(pos) instanceof HoneycombSteamerBlockEntity) {
-        this.level.updateNeighbourForOutputSignal(
-            pos, CreateAeronauticsWaxProtection.HONEYCOMB_STEAMER.get());
-      }
-    }
+    SteamerStructureSync.updateComparators(this.level, this.getStructurePositions());
   }
 
   public boolean isLit() {
