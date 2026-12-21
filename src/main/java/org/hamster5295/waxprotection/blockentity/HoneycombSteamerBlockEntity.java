@@ -112,8 +112,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     final int currentLimit = steamer.getCapacityLimit();
     if (steamer.lastSyncedCapacityLimit != currentLimit) {
       steamer.lastSyncedCapacityLimit = currentLimit;
-      steamer.syncToClient();
-      SteamerStateChangedEvent.post(level, steamer.getStructurePositions());
+      steamer.onCapacityChanged();
     }
 
     final SteamerMachine.Settings settings = SteamerSettings.forTier(steamer.getTier());
@@ -135,7 +134,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       SteamerStructureSync.setLit(level, steamer.getStructurePositions(), steamer.machine.isLit());
     }
     if (result.capacityChanged()) {
-      steamer.updateComparatorSignals();
+      steamer.onCapacityChanged();
     }
     if (result.changed()) {
       steamer.setChanged();
@@ -285,6 +284,10 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (oldEffective == this.machine.getCapacity(limit)) {
       return;
     }
+    this.onCapacityChanged();
+  }
+
+  private void onCapacityChanged() {
     this.setChanged();
     this.updateComparatorSignals();
     this.syncToClient();
