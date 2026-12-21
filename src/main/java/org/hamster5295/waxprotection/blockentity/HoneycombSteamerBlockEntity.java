@@ -1,5 +1,6 @@
 package org.hamster5295.waxprotection.blockentity;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
+import org.hamster5295.waxprotection.compat.create.CreateGogglesCompat;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
 import org.hamster5295.waxprotection.machine.SteamerInventory;
@@ -30,7 +32,7 @@ import org.hamster5295.waxprotection.multiblock.SteamerStructureSync;
 import org.hamster5295.waxprotection.multiblock.SteamerTier;
 
 public class HoneycombSteamerBlockEntity extends BlockEntity
-    implements MenuProvider, WorldlyContainer, ProtectionParticipant {
+    implements MenuProvider, WorldlyContainer, ProtectionParticipant, IHaveGoggleInformation {
   public static final int DATA_CAPACITY = 0;
   public static final int DATA_BURN_TIME = 1;
   public static final int DATA_BURN_DURATION = 2;
@@ -85,6 +87,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   // Client-side values received through the menu data slots.
   private int clientSyncedCookDuration = 200;
   private int clientSyncedCapacityMax = 1600;
+  private int lastSyncedCapacityLimit = -1;
 
   private SteamerTier tier = SteamerTier.SMALL;
   // Offsets are relative to this block, so Sable assembly and other translations keep links valid.
@@ -102,6 +105,12 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       final HoneycombSteamerBlockEntity steamer) {
     if (steamer.isMember()) {
       return;
+    }
+
+    final int currentLimit = steamer.getCapacityLimit();
+    if (steamer.lastSyncedCapacityLimit != currentLimit) {
+      steamer.lastSyncedCapacityLimit = currentLimit;
+      steamer.syncToClient();
     }
 
     final SteamerMachine.Settings settings = SteamerSettings.forTier(steamer.getTier());
@@ -242,6 +251,10 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       final SteamerTier effectiveTier = controller != null ? controller.tier : SteamerTier.SMALL;
       return SteamerSettings.capacityFor(effectiveTier);
     }
+    final HoneycombSteamerBlockEntity controller = this.resolveController();
+    if (controller != null && controller != this) {
+      return controller.getCapacityLimit();
+    }
     return this.clientSyncedCapacityMax;
   }
 
@@ -271,6 +284,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     }
     this.setChanged();
     this.updateComparatorSignals();
+    this.syncToClient();
   }
 
   private void updateComparatorSignals() {
@@ -447,6 +461,28 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
   // Persistence
   // ---------------------------------------------------------------------
 
+  public void syncToClient() {
+    if (this.level != null && !this.level.isClientSide) {
+      final BlockState state = this.getBlockState();
+      this.level.sendBlockUpdated(this.worldPosition, state, state, 3);
+    }
+  }
+
+  @Override
+  public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    final CompoundTag tag = super.getUpdateTag(registries);
+    if (this.level != null && !this.level.isClientSide) {
+      tag.putInt("Capacity", this.getCapacity());
+      tag.putInt("CapacityLimit", this.getCapacityLimit());
+    }
+    return tag;
+  }
+
+  @Override
+  public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
+    return CreateGogglesCompat.addCapacityTooltip(tooltip, this);
+  }
+
   @Override
   protected void saveAdditional(final CompoundTag tag, final HolderLookup.Provider registries) {
     super.saveAdditional(tag, registries);
@@ -479,6 +515,9 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
         tag.getInt("BurnTime"),
         tag.getInt("BurnDuration"),
         tag.getInt("CookTime"));
+    if (tag.contains("CapacityLimit")) {
+      this.clientSyncedCapacityMax = Math.max(1, tag.getInt("CapacityLimit"));
+    }
 
     this.tier = SteamerTier.byOrdinal(tag.getInt("Tier"));
     this.controllerOffset =

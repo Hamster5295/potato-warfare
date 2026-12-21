@@ -37,4 +37,19 @@ public final class SteamerStructureSync {
           pos, CreateAeronauticsWaxProtection.HONEYCOMB_STEAMER.get());
     }
   }
+
+  public static void syncToClient(final Level level, final Iterable<BlockPos> positions) {
+    for (final BlockPos pos : positions) {
+      syncToClient(level, pos);
+    }
+  }
+
+  public static void syncToClient(final Level level, final BlockPos pos) {
+    if (!level.isClientSide) {
+      final BlockState state = level.getBlockState(pos);
+      if (state.getBlock() instanceof HoneycombSteamerBlock) {
+        level.sendBlockUpdated(pos, state, state, 3);
+      }
+    }
+  }
 }

@@ -167,6 +167,9 @@ dependencies {
     // Sable supplies the physics sub-level API used to detect Aeronautics physical bodies.
     compileOnly "dev.ryanhcode.sable:sable-common-1.21.1:2.0.7"
 
+    // Create supplies goggle and display-link APIs. It is already required by Create: Aeronautics.
+    compileOnly("com.simibubi.create:create-1.21.1:6.0.10-280") { transitive = false }
+
     // Create Big Cannons is an optional compatibility target; it is never required at runtime.
     compileOnly("com.rbasamoyai:createbigcannons:5.11.7+mc.1.21.1") { transitive = false }
 

@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
+import org.hamster5295.waxprotection.machine.CapacityDisplay;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
 
 public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSteamerMenu> {
@@ -117,10 +118,10 @@ public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSte
     if (this.isHovering(GAUGE_X, GAUGE_Y, GAUGE_WIDTH, GAUGE_HEIGHT, mouseX, mouseY)) {
       graphics.renderTooltip(
           this.font,
-          Component.translatable(
-              "gui.create_aeronautics_wax_protection.honeycomb_steamer.capacity",
+          CapacityDisplay.line(
               this.menu.getCapacity(),
-              this.menu.getCapacityMax()),
+              this.menu.getCapacityMax(),
+              CapacityDisplay.TOOLTIP_BAR_WIDTH),
           mouseX,
           mouseY);
     }

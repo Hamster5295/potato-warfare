@@ -65,6 +65,7 @@ public final class MultiblockManager {
       }
       SteamerStructureSync.setLit(level, pos, false);
       SteamerStructureSync.updateComparator(level, pos);
+      SteamerStructureSync.syncToClient(level, pos);
     }
     controller.setChanged();
   }
@@ -108,6 +109,7 @@ public final class MultiblockManager {
       steamer.resetToStandalone();
       SteamerStructureSync.setLit(level, pos, false);
       SteamerStructureSync.updateComparator(level, pos);
+      SteamerStructureSync.syncToClient(level, pos);
     }
   }
 }
