@@ -1,6 +1,6 @@
 {
   "block.create_aeronautics_wax_protection.honeycomb_steamer": "Honeycomb Steamer",
-  "create.display_source.honeycomb_steamer": "Honeycomb Steamer",
+  "create_aeronautics_wax_protection.display_source.honeycomb_steamer": "Current Volume",
   "create_aeronautics_wax_protection.configuration.cbcDirectHitSeverity": "CBC direct hit severity (0.0–1.0)",
   "create_aeronautics_wax_protection.configuration.honeycombSmeltTime": "Honeycomb smelt time (ticks)",
   "create_aeronautics_wax_protection.configuration.pointsPerHoneycomb": "Points per honeycomb",

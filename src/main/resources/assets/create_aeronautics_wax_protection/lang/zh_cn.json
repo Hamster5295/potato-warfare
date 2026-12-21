@@ -1,6 +1,6 @@
 {
   "block.create_aeronautics_wax_protection.honeycomb_steamer": "蜜脾蒸炉",
-  "create.display_source.honeycomb_steamer": "蜜脾蒸炉",
+  "create_aeronautics_wax_protection.display_source.honeycomb_steamer": "当前容量",
   "create_aeronautics_wax_protection.configuration.cbcDirectHitSeverity": "CBC 直接命中破坏度（0.0–1.0）",
   "create_aeronautics_wax_protection.configuration.honeycombSmeltTime": "蜜脾烧炼耗时（tick）",
   "create_aeronautics_wax_protection.configuration.pointsPerHoneycomb": "每个蜜脾获得的点数",
