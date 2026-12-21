@@ -79,7 +79,7 @@ public class CreateAeronauticsWaxProtection {
     final ExplosionProtectionHandler explosionHandler =
         new ExplosionProtectionHandler(protectionService);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOW, explosionHandler::onExplosionDetonate);
-    CompatLoader.registerOptional(modContainer, protectionService);
+    CompatLoader.registerOptional(modEventBus, modContainer, protectionService);
 
     BLOCKS.register(modEventBus);
     ITEMS.register(modEventBus);
