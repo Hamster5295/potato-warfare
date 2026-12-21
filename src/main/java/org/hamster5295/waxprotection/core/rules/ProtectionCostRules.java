@@ -1,28 +1,8 @@
-package org.hamster5295.waxprotection;
+package org.hamster5295.waxprotection.core.rules;
 
-/**
- * Numeric rules shared by the steamer, the GUI and the protection service. Capacity limits,
- * smelting time, honeycomb points and protection cost come from {@code WaxProtectionConfig}; these
- * helpers only apply the arithmetic.
- */
-public final class WaxProtectionRules {
-  private WaxProtectionRules() {}
-
-  /** One honeycomb adds points, but the stored capacity never exceeds the current limit. */
-  public static int addCapacity(final int current, final int amount, final int maxCapacity) {
-    final int max = Math.max(0, maxCapacity);
-    final int clampedCurrent = Math.max(0, Math.min(max, current));
-    return (int) Math.min(max, (long) clampedCurrent + Math.max(0, amount));
-  }
-
-  /** Comparator output is linear in the stored capacity: 0 at empty, 15 at full. */
-  public static int comparatorSignal(final int capacity, final int maxCapacity) {
-    if (maxCapacity <= 0) {
-      return 0;
-    }
-    final int clamped = Math.max(0, Math.min(maxCapacity, capacity));
-    return (int) ((long) clamped * 15L / maxCapacity);
-  }
+/** Pure arithmetic converting a destruction severity into a protection cost. */
+public final class ProtectionCostRules {
+  private ProtectionCostRules() {}
 
   /**
    * Whether the severity represents actual destruction. Only zero, negative and NaN are skipped.

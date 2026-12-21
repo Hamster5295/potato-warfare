@@ -14,8 +14,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
-import org.hamster5295.waxprotection.protection.ProtectionBody;
-import org.hamster5295.waxprotection.protection.ProtectionTargetResolver;
+import org.hamster5295.waxprotection.core.protection.ProtectionBody;
+import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
+import org.hamster5295.waxprotection.core.protection.ProtectionTargetResolver;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -81,14 +82,14 @@ public final class SableTargetResolver implements ProtectionTargetResolver {
   }
 
   @Override
-  public List<HoneycombSteamerBlockEntity> findSteamers(
+  public List<ProtectionParticipant> findParticipants(
       final ServerLevel level, final ProtectionBody body) {
     if (!(body instanceof SableProtectionBody sableBody)) {
       return List.of();
     }
 
     final SubLevel subLevel = sableBody.subLevel();
-    final List<HoneycombSteamerBlockEntity> result = new ArrayList<>();
+    final List<ProtectionParticipant> result = new ArrayList<>();
     final LevelPlot plot = subLevel.getPlot();
 
     for (final PlotChunkHolder holder : plot.getLoadedChunks()) {

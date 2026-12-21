@@ -23,14 +23,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
 import org.hamster5295.waxprotection.ModTags;
-import org.hamster5295.waxprotection.WaxProtectionRules;
 import org.hamster5295.waxprotection.block.HoneycombSteamerBlock;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
+import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
+import org.hamster5295.waxprotection.core.rules.CapacityRules;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
 import org.hamster5295.waxprotection.multiblock.SteamerTier;
 
 public class HoneycombSteamerBlockEntity extends BlockEntity
-    implements MenuProvider, WorldlyContainer {
+    implements MenuProvider, WorldlyContainer, ProtectionParticipant {
   public static final int INPUT_SLOT = 0;
   public static final int FUEL_SLOT = 1;
   public static final int SLOT_COUNT = 2;
@@ -182,7 +183,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     final ItemStack input = this.inventory.getStackInSlot(INPUT_SLOT);
     input.shrink(1);
     this.setCapacity(
-        WaxProtectionRules.addCapacity(
+        CapacityRules.addCapacity(
             this.getCapacity(), WaxProtectionConfig.pointsPerHoneycomb(), this.getCapacityLimit()));
   }
 
@@ -340,6 +341,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     return this.clientSyncedCapacityMax;
   }
 
+  @Override
   public int getCapacity() {
     if (this.level != null && !this.level.isClientSide) {
       return Math.max(0, Math.min(this.getCapacityLimit(), this.capacity));
@@ -347,6 +349,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     return Math.max(0, this.capacity);
   }
 
+  @Override
   public void setCapacity(final int newCapacity) {
     if (this.isMember()) {
       final HoneycombSteamerBlockEntity controller = this.resolveController();

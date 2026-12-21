@@ -1,4 +1,4 @@
-package org.hamster5295.waxprotection.protection;
+package org.hamster5295.waxprotection.core.protection;
 
 public record ProtectionResult(ProtectionOutcome outcome, float severity, int cost) {
   public static ProtectionResult skipped() {

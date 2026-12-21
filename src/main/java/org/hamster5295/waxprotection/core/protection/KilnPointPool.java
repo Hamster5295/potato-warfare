@@ -1,9 +1,9 @@
-package org.hamster5295.waxprotection;
+package org.hamster5295.waxprotection.core.protection;
 
 /**
- * The shared points of all steamers on one physical body during a single explosion.
+ * The shared points of all participants on one physical body during a single protection session.
  *
- * <p>Spending is atomic: either every steamer can pay the cost and all of them are charged, or
+ * <p>Spending is atomic: either every participant can pay the cost and all of them are charged, or
  * nobody is charged at all.
  */
 public final class KilnPointPool {

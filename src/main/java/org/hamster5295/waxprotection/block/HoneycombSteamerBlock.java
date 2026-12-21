@@ -33,10 +33,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
-import org.hamster5295.waxprotection.WaxProtectionRules;
+import org.hamster5295.waxprotection.api.WaxProtectionApi;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
+import org.hamster5295.waxprotection.core.rules.CapacityRules;
 import org.hamster5295.waxprotection.multiblock.MultiblockManager;
-import org.hamster5295.waxprotection.protection.ProtectionService;
 
 public class HoneycombSteamerBlock extends BaseEntityBlock {
   public static final MapCodec<HoneycombSteamerBlock> CODEC =
@@ -111,7 +111,7 @@ public class HoneycombSteamerBlock extends BaseEntityBlock {
       return InteractionResult.PASS;
     }
 
-    if (!ProtectionService.isOnPhysicalBody(level, pos)) {
+    if (!WaxProtectionApi.isOnPhysicalBody(level, pos)) {
       if (level instanceof ServerLevel serverLevel) {
         emitRefusalSmoke(serverLevel, pos);
       }
@@ -129,7 +129,7 @@ public class HoneycombSteamerBlock extends BaseEntityBlock {
   protected MenuProvider getMenuProvider(
       final BlockState state, final Level level, final BlockPos pos) {
     // Spectators and mods querying the menu provider must not bypass the physical-body requirement.
-    if (!ProtectionService.isOnPhysicalBody(level, pos)) {
+    if (!WaxProtectionApi.isOnPhysicalBody(level, pos)) {
       return null;
     }
     if (!(level.getBlockEntity(pos) instanceof HoneycombSteamerBlockEntity steamer)) {
@@ -174,7 +174,7 @@ public class HoneycombSteamerBlock extends BaseEntityBlock {
     if (level.getBlockEntity(pos) instanceof HoneycombSteamerBlockEntity steamer) {
       final HoneycombSteamerBlockEntity controller = steamer.resolveController();
       if (controller != null) {
-        return WaxProtectionRules.comparatorSignal(
+        return CapacityRules.comparatorSignal(
             controller.getCapacity(), controller.getCapacityLimit());
       }
     }

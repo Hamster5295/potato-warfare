@@ -6,21 +6,27 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.hamster5295.waxprotection.api.WaxProtectionApi;
 import org.hamster5295.waxprotection.block.HoneycombSteamerBlock;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
 import org.hamster5295.waxprotection.compat.CompatLoader;
+import org.hamster5295.waxprotection.compat.sable.SableTargetResolver;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
+import org.hamster5295.waxprotection.core.protection.ProtectionService;
+import org.hamster5295.waxprotection.event.ExplosionProtectionHandler;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
 import org.slf4j.Logger;
 
@@ -65,8 +71,15 @@ public class CreateAeronauticsWaxProtection {
 
   public CreateAeronauticsWaxProtection(
       final IEventBus modEventBus, final ModContainer modContainer) {
-    CompatLoader.install(modContainer);
     WaxProtectionConfig.register(modContainer);
+    final ProtectionService protectionService =
+        new ProtectionService(
+            SableTargetResolver.INSTANCE, WaxProtectionConfig::protectionCostPerBlock);
+    WaxProtectionApi.install(protectionService);
+    final ExplosionProtectionHandler explosionHandler =
+        new ExplosionProtectionHandler(protectionService);
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOW, explosionHandler::onExplosionDetonate);
+    CompatLoader.registerOptional(modContainer, protectionService);
 
     BLOCKS.register(modEventBus);
     ITEMS.register(modEventBus);

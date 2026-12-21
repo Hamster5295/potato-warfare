@@ -4,9 +4,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
-import org.hamster5295.waxprotection.WaxProtectionRules;
-import org.hamster5295.waxprotection.api.WaxProtectionApi;
-import org.hamster5295.waxprotection.protection.ProtectionResult;
+import org.hamster5295.waxprotection.core.protection.ProtectionResult;
+import org.hamster5295.waxprotection.core.protection.ProtectionService;
+import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
 import rbasamoyai.createbigcannons.events.ProjectileDamageEvent;
 
 /**
@@ -28,14 +28,20 @@ public final class CbcCompat {
   private static final String CBC_CLASS = "rbasamoyai.createbigcannons.CreateBigCannons";
   private static final String EXPLOSION_METHOD = "handleCustomExplosion";
 
-  private CbcCompat() {}
+  private final ProtectionService protectionService;
 
-  public static void register(final ModContainer modContainer) {
-    CbcConfig.register(modContainer);
-    NeoForge.EVENT_BUS.addListener(EventPriority.LOW, CbcCompat::onProjectileDamage);
+  private CbcCompat(final ProtectionService protectionService) {
+    this.protectionService = protectionService;
   }
 
-  private static void onProjectileDamage(final ProjectileDamageEvent event) {
+  public static void register(
+      final ModContainer modContainer, final ProtectionService protectionService) {
+    CbcConfig.register(modContainer);
+    final CbcCompat compat = new CbcCompat(protectionService);
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOW, compat::onProjectileDamage);
+  }
+
+  private void onProjectileDamage(final ProjectileDamageEvent event) {
     if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level)) {
       return;
     }
@@ -44,11 +50,12 @@ public final class CbcCompat {
     }
 
     final float severity = CbcConfig.directHitSeverity();
-    if (!WaxProtectionRules.isPositiveSeverity(severity)) {
+    if (!ProtectionCostRules.isPositiveSeverity(severity)) {
       return;
     }
 
-    final ProtectionResult result = WaxProtectionApi.tryProtect(level, event.getPos(), severity);
+    final ProtectionResult result =
+        this.protectionService.tryProtect(level, event.getPos(), severity);
     if (result.protectedBlock()) {
       event.setCanceled(true);
     }

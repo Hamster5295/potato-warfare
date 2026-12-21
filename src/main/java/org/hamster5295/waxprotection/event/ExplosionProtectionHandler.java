@@ -13,16 +13,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
-import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
-import org.hamster5295.waxprotection.protection.ProtectionBody;
-import org.hamster5295.waxprotection.protection.ProtectionOutcome;
-import org.hamster5295.waxprotection.protection.ProtectionResult;
-import org.hamster5295.waxprotection.protection.ProtectionService;
-import org.hamster5295.waxprotection.protection.ProtectionSession;
+import org.hamster5295.waxprotection.core.protection.ProtectionBody;
+import org.hamster5295.waxprotection.core.protection.ProtectionOutcome;
+import org.hamster5295.waxprotection.core.protection.ProtectionResult;
+import org.hamster5295.waxprotection.core.protection.ProtectionService;
+import org.hamster5295.waxprotection.core.protection.ProtectionSession;
 import org.joml.Vector3dc;
 
 /**
@@ -33,12 +29,14 @@ import org.joml.Vector3dc;
  * before vanilla destroys the blocks. Removing a protected position from that list keeps the block
  * intact and skips its explosion callback.
  */
-@EventBusSubscriber(modid = CreateAeronauticsWaxProtection.MODID)
 public final class ExplosionProtectionHandler {
-  private ExplosionProtectionHandler() {}
+  private final ProtectionService protectionService;
 
-  @SubscribeEvent(priority = EventPriority.LOW)
-  public static void onExplosionDetonate(final ExplosionEvent.Detonate event) {
+  public ExplosionProtectionHandler(final ProtectionService protectionService) {
+    this.protectionService = protectionService;
+  }
+
+  public void onExplosionDetonate(final ExplosionEvent.Detonate event) {
     final Level eventLevel = event.getLevel();
     if (!(eventLevel instanceof ServerLevel level)) {
       return;
@@ -57,7 +55,7 @@ public final class ExplosionProtectionHandler {
       if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
         continue;
       }
-      final ProtectionBody body = ProtectionService.findBody(level, pos);
+      final ProtectionBody body = this.protectionService.findBody(level, pos);
       if (body != null) {
         blocksByBody.computeIfAbsent(body, ignored -> new LinkedHashSet<>()).add(pos.immutable());
       }
@@ -71,7 +69,7 @@ public final class ExplosionProtectionHandler {
 
     for (final Map.Entry<ProtectionBody, Set<BlockPos>> entry : blocksByBody.entrySet()) {
       final ProtectionBody body = entry.getKey();
-      final ProtectionSession session = ProtectionService.begin(level, body);
+      final ProtectionSession session = this.protectionService.begin(level, body);
       if (!session.hasSteamers()) {
         continue;
       }

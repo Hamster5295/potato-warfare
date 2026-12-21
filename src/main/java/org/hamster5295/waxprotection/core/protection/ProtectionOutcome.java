@@ -1,4 +1,4 @@
-package org.hamster5295.waxprotection.protection;
+package org.hamster5295.waxprotection.core.protection;
 
 public enum ProtectionOutcome {
   /** Severity was zero or invalid; nothing was checked or changed. */

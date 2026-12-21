@@ -1,4 +1,4 @@
-package org.hamster5295.waxprotection.protection;
+package org.hamster5295.waxprotection.core.protection;
 
 import net.minecraft.core.BlockPos;
 import org.joml.Vector3dc;
