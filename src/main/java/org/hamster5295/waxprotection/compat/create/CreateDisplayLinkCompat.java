@@ -21,6 +21,10 @@ public final class CreateDisplayLinkCompat {
   private static final DeferredHolder<DisplaySource, SteamerDisplaySource> STEAMER_DISPLAY_SOURCE =
       DISPLAY_SOURCES.register("honeycomb_steamer", SteamerDisplaySource::new);
 
+  private static final DeferredHolder<DisplaySource, VolumeBarDisplaySource>
+      VOLUME_BAR_DISPLAY_SOURCE =
+          DISPLAY_SOURCES.register("volume_bar", VolumeBarDisplaySource::new);
+
   private CreateDisplayLinkCompat() {}
 
   public static void register(final IEventBus modEventBus) {
@@ -37,9 +41,10 @@ public final class CreateDisplayLinkCompat {
 
   private static void onCommonSetup(final FMLCommonSetupEvent event) {
     event.enqueueWork(
-        () ->
-            DisplaySource.BY_BLOCK_ENTITY.add(
-                CreateAeronauticsWaxProtection.HONEYCOMB_STEAMER_BE.get(),
-                STEAMER_DISPLAY_SOURCE.get()));
+        () -> {
+          final var steamerType = CreateAeronauticsWaxProtection.HONEYCOMB_STEAMER_BE.get();
+          DisplaySource.BY_BLOCK_ENTITY.add(steamerType, STEAMER_DISPLAY_SOURCE.get());
+          DisplaySource.BY_BLOCK_ENTITY.add(steamerType, VOLUME_BAR_DISPLAY_SOURCE.get());
+        });
   }
 }
