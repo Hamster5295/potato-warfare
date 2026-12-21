@@ -1,0 +1,11 @@
+{
+  "block.create_aeronautics_wax_protection.honeycomb_steamer": "蜜脾蒸炉",
+  "gui.create_aeronautics_wax_protection.honeycomb_steamer.capacity": "容量：%s / %s",
+  "create_aeronautics_wax_protection.configuration.cbcDirectHitSeverity": "CBC 直接命中破坏度（0.0–1.0）",
+  "create_aeronautics_wax_protection.configuration.honeycombSmeltTime": "蜜脾烧炼耗时（tick）",
+  "create_aeronautics_wax_protection.configuration.pointsPerHoneycomb": "每个蜜脾获得的点数",
+  "create_aeronautics_wax_protection.configuration.protectionCostPerBlock": "完全破坏一个方块的保护开销",
+  "create_aeronautics_wax_protection.configuration.smallSteamerCapacity": "小蒸炉容量上限",
+  "create_aeronautics_wax_protection.configuration.mediumSteamerCapacity": "中等蒸炉容量上限",
+  "create_aeronautics_wax_protection.configuration.largeSteamerCapacity": "大蒸炉容量上限"
+}

@@ -1,0 +1,111 @@
+package org.hamster5295.waxprotection.client;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
+import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
+
+public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSteamerMenu> {
+  private static final ResourceLocation TEXTURE =
+      ResourceLocation.fromNamespaceAndPath(
+          CreateAeronauticsWaxProtection.MODID, "textures/gui/honeycomb_steamer.png");
+
+  private static final int FLAME_X = 56;
+  private static final int FLAME_Y = 36;
+  private static final int FLAME_WIDTH = 14;
+  private static final int FLAME_HEIGHT = 13;
+
+  private static final int ARROW_X = 79;
+  private static final int ARROW_Y = 34;
+  private static final int ARROW_HEIGHT = 16;
+
+  // Frame area in the GUI texture; the dark inner area is filled dynamically.
+  private static final int GAUGE_X = 108;
+  private static final int GAUGE_Y = 16;
+  private static final int GAUGE_WIDTH = 22;
+  private static final int GAUGE_HEIGHT = 58;
+
+  private static final int GAUGE_INNER_X = 111;
+  private static final int GAUGE_INNER_Y = 19;
+  private static final int GAUGE_INNER_WIDTH = 16;
+  private static final int GAUGE_INNER_HEIGHT = 52;
+
+  private static final int CAPACITY_COLOR = 0xFFE0A526;
+  private static final int CAPACITY_HIGHLIGHT = 0xFFFFD76A;
+  private static final int CAPACITY_SHADOW = 0xFFB77A12;
+
+  public HoneycombSteamerScreen(
+      final HoneycombSteamerMenu menu, final Inventory inventory, final Component title) {
+    super(menu, inventory, title);
+    this.imageWidth = 176;
+    this.imageHeight = 166;
+  }
+
+  @Override
+  protected void renderBg(
+      final GuiGraphics graphics, final float partialTick, final int mouseX, final int mouseY) {
+    final int x = this.leftPos;
+    final int y = this.topPos;
+    graphics.blit(TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight);
+
+    final int flameHeight = this.menu.getBurnProgressHeight(FLAME_HEIGHT);
+    if (flameHeight > 0) {
+      graphics.blit(
+          TEXTURE,
+          x + FLAME_X,
+          y + FLAME_Y + FLAME_HEIGHT - flameHeight,
+          176,
+          FLAME_HEIGHT - flameHeight,
+          FLAME_WIDTH,
+          flameHeight);
+    }
+
+    final int arrowWidth = this.menu.getCookProgressWidth(24);
+    if (arrowWidth > 0) {
+      graphics.blit(TEXTURE, x + ARROW_X, y + ARROW_Y, 176, 14, arrowWidth, ARROW_HEIGHT);
+    }
+
+    final int fillHeight = this.menu.getCapacityFillHeight(GAUGE_INNER_HEIGHT);
+    if (fillHeight > 0) {
+      final int left = x + GAUGE_INNER_X;
+      final int right = left + GAUGE_INNER_WIDTH;
+      final int top = y + GAUGE_INNER_Y + GAUGE_INNER_HEIGHT - fillHeight;
+      final int bottom = top + fillHeight;
+
+      graphics.fill(left, top, right, bottom, CAPACITY_COLOR);
+      graphics.fill(left, top, left + 2, bottom, CAPACITY_HIGHLIGHT);
+      graphics.fill(right - 2, top, right, bottom, CAPACITY_SHADOW);
+    }
+  }
+
+  @Override
+  protected void renderLabels(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 0x404040, false);
+    graphics.drawString(
+        this.font,
+        this.playerInventoryTitle,
+        this.inventoryLabelX,
+        this.inventoryLabelY,
+        0x404040,
+        false);
+  }
+
+  @Override
+  protected void renderTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+    super.renderTooltip(graphics, mouseX, mouseY);
+
+    if (this.isHovering(GAUGE_X, GAUGE_Y, GAUGE_WIDTH, GAUGE_HEIGHT, mouseX, mouseY)) {
+      graphics.renderTooltip(
+          this.font,
+          Component.translatable(
+              "gui.create_aeronautics_wax_protection.honeycomb_steamer.capacity",
+              this.menu.getCapacity(),
+              this.menu.getCapacityMax()),
+          mouseX,
+          mouseY);
+    }
+  }
+}

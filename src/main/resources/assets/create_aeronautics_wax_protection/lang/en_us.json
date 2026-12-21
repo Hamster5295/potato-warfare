@@ -1,0 +1,11 @@
+{
+  "block.create_aeronautics_wax_protection.honeycomb_steamer": "Honeycomb Steamer",
+  "gui.create_aeronautics_wax_protection.honeycomb_steamer.capacity": "Capacity: %s / %s",
+  "create_aeronautics_wax_protection.configuration.cbcDirectHitSeverity": "CBC direct hit severity (0.0–1.0)",
+  "create_aeronautics_wax_protection.configuration.honeycombSmeltTime": "Honeycomb smelt time (ticks)",
+  "create_aeronautics_wax_protection.configuration.pointsPerHoneycomb": "Points per honeycomb",
+  "create_aeronautics_wax_protection.configuration.protectionCostPerBlock": "Protection cost per fully destroyed block",
+  "create_aeronautics_wax_protection.configuration.smallSteamerCapacity": "Small steamer capacity",
+  "create_aeronautics_wax_protection.configuration.mediumSteamerCapacity": "Medium steamer capacity",
+  "create_aeronautics_wax_protection.configuration.largeSteamerCapacity": "Large steamer capacity"
+}
