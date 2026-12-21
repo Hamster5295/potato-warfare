@@ -11,7 +11,6 @@ import org.hamster5295.waxprotection.machine.CapacityDisplay;
 
 /** Create display-link source showing steamer capacity as a colored progress bar and value. */
 public final class SteamerDisplaySource extends DisplaySource {
-  private static final int PASSIVE_REFRESH_TICKS = 20;
   private static final int MIN_BAR_WIDTH = 4;
 
   @Override
@@ -42,11 +41,12 @@ public final class SteamerDisplaySource extends DisplaySource {
 
   @Override
   public int getPassiveRefreshTicks() {
-    return PASSIVE_REFRESH_TICKS;
+    // Refreshes are triggered explicitly when the steamer state changes.
+    return Integer.MAX_VALUE;
   }
 
   @Override
   public boolean shouldPassiveReset() {
-    return true;
+    return false;
   }
 }

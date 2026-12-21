@@ -24,6 +24,7 @@ import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
 import org.hamster5295.waxprotection.compat.create.CreateGogglesCompat;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
+import org.hamster5295.waxprotection.event.SteamerStateChangedEvent;
 import org.hamster5295.waxprotection.machine.SteamerInventory;
 import org.hamster5295.waxprotection.machine.SteamerMachine;
 import org.hamster5295.waxprotection.machine.SteamerSettings;
@@ -111,6 +112,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (steamer.lastSyncedCapacityLimit != currentLimit) {
       steamer.lastSyncedCapacityLimit = currentLimit;
       steamer.syncToClient();
+      SteamerStateChangedEvent.post(level, steamer.getStructurePositions());
     }
 
     final SteamerMachine.Settings settings = SteamerSettings.forTier(steamer.getTier());
@@ -285,6 +287,9 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     this.setChanged();
     this.updateComparatorSignals();
     this.syncToClient();
+    if (this.level != null) {
+      SteamerStateChangedEvent.post(this.level, this.getStructurePositions());
+    }
   }
 
   private void updateComparatorSignals() {

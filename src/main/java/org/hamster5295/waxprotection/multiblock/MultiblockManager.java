@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.hamster5295.waxprotection.blockentity.HoneycombSteamerBlockEntity;
+import org.hamster5295.waxprotection.event.SteamerStateChangedEvent;
 import org.hamster5295.waxprotection.machine.SteamerDrops;
 
 /**
@@ -67,6 +68,7 @@ public final class MultiblockManager {
       SteamerStructureSync.syncToClient(level, pos);
     }
     controller.setChanged();
+    SteamerStateChangedEvent.post(level, positions);
   }
 
   /**
@@ -87,6 +89,8 @@ public final class MultiblockManager {
     } else if (steamer.isController()) {
       dropControllerInventoryAtTop(level, steamer);
       dissolve(level, steamer, pos);
+    } else {
+      SteamerStateChangedEvent.post(level, List.of(pos));
     }
   }
 
@@ -123,5 +127,6 @@ public final class MultiblockManager {
       SteamerStructureSync.updateComparator(level, pos);
       SteamerStructureSync.syncToClient(level, pos);
     }
+    SteamerStateChangedEvent.post(level, positions);
   }
 }
