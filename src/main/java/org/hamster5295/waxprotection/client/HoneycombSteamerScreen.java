@@ -34,6 +34,8 @@ public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSte
   private static final int GAUGE_Y = 16;
   private static final int GAUGE_WIDTH = 22;
   private static final int GAUGE_HEIGHT = 58;
+  private static final int CAPACITY_LABEL_Y = 75;
+  private static final int CAPACITY_LABEL_COLOR = 0xB77A12;
 
   private static final int GAUGE_INNER_X = 111;
   private static final int GAUGE_INNER_Y = 19;
@@ -109,6 +111,11 @@ public class HoneycombSteamerScreen extends AbstractContainerScreen<HoneycombSte
         this.inventoryLabelY,
         0x404040,
         false);
+
+    final String capacityText = this.menu.getCapacity() + " / " + this.menu.getCapacityMax();
+    final int capacityTextX = GAUGE_X + GAUGE_WIDTH / 2 - this.font.width(capacityText) / 2;
+    graphics.drawString(
+        this.font, capacityText, capacityTextX, CAPACITY_LABEL_Y, CAPACITY_LABEL_COLOR, false);
   }
 
   @Override
