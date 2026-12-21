@@ -47,11 +47,10 @@ public final class MultiblockManager {
 
     // Formation never inherits points or items: all existing items are dropped above the
     // new structure and every member starts with an empty inventory and zero capacity.
-    final double dropX = origin.getX() + edge / 2.0;
-    final double dropY = origin.getY() + edge + 0.5;
-    final double dropZ = origin.getZ() + edge / 2.0;
+    final MultiblockGeometry.DropPoint dropPoint = MultiblockGeometry.topCenter(positions);
     for (final HoneycombSteamerBlockEntity steamer : steamers) {
-      SteamerDrops.dropInventory(level, steamer.getOwnInventory(), dropX, dropY, dropZ, true);
+      SteamerDrops.dropInventory(
+          level, steamer.getOwnInventory(), dropPoint.x(), dropPoint.y(), dropPoint.z(), true);
     }
 
     final HoneycombSteamerBlockEntity controller = steamers.getFirst();
@@ -80,13 +79,26 @@ public final class MultiblockManager {
     if (steamer.isMember()) {
       final HoneycombSteamerBlockEntity controller = steamer.resolveController();
       if (controller != null) {
+        dropControllerInventoryAtTop(level, controller);
         dissolve(level, controller, pos);
       } else {
         steamer.resetToStandalone();
       }
     } else if (steamer.isController()) {
+      dropControllerInventoryAtTop(level, steamer);
       dissolve(level, steamer, pos);
     }
+  }
+
+  private static void dropControllerInventoryAtTop(
+      final ServerLevel level, final HoneycombSteamerBlockEntity controller) {
+    final List<BlockPos> positions = new ArrayList<>(controller.getMemberPositions());
+    if (!positions.contains(controller.getBlockPos())) {
+      positions.add(controller.getBlockPos());
+    }
+    final MultiblockGeometry.DropPoint dropPoint = MultiblockGeometry.topCenter(positions);
+    SteamerDrops.dropInventory(
+        level, controller.getOwnInventory(), dropPoint.x(), dropPoint.y(), dropPoint.z(), true);
   }
 
   private static void dissolve(

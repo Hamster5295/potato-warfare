@@ -50,4 +50,26 @@ public final class MultiblockGeometry {
         && pos.getZ() >= origin.getZ()
         && pos.getZ() < origin.getZ() + edgeLength;
   }
+
+  public record DropPoint(double x, double y, double z) {}
+
+  /** Top-centre drop point above the bounding box of the given structure blocks. */
+  public static DropPoint topCenter(final List<BlockPos> positions) {
+    if (positions.isEmpty()) {
+      throw new IllegalArgumentException("positions must not be empty");
+    }
+    int minX = Integer.MAX_VALUE;
+    int minZ = Integer.MAX_VALUE;
+    int maxX = Integer.MIN_VALUE;
+    int maxY = Integer.MIN_VALUE;
+    int maxZ = Integer.MIN_VALUE;
+    for (final BlockPos pos : positions) {
+      minX = Math.min(minX, pos.getX());
+      minZ = Math.min(minZ, pos.getZ());
+      maxX = Math.max(maxX, pos.getX());
+      maxY = Math.max(maxY, pos.getY());
+      maxZ = Math.max(maxZ, pos.getZ());
+    }
+    return new DropPoint((minX + maxX + 1) / 2.0, maxY + 1.5, (minZ + maxZ + 1) / 2.0);
+  }
 }
