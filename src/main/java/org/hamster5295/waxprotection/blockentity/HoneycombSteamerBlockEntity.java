@@ -24,6 +24,7 @@ import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
 import org.hamster5295.waxprotection.machine.SteamerInventory;
 import org.hamster5295.waxprotection.machine.SteamerMachine;
+import org.hamster5295.waxprotection.machine.SteamerSettings;
 import org.hamster5295.waxprotection.menu.HoneycombSteamerMenu;
 import org.hamster5295.waxprotection.multiblock.SteamerStructureSync;
 import org.hamster5295.waxprotection.multiblock.SteamerTier;
@@ -103,11 +104,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
       return;
     }
 
-    final SteamerMachine.Settings settings =
-        new SteamerMachine.Settings(
-            WaxProtectionConfig.smeltTime(),
-            WaxProtectionConfig.pointsPerHoneycomb(),
-            steamer.getCapacityLimit());
+    final SteamerMachine.Settings settings = SteamerSettings.forTier(steamer.getTier());
     final SteamerMachine.TickResult result =
         steamer.machine.tick(
             settings,
@@ -243,7 +240,7 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (this.level != null && !this.level.isClientSide) {
       final HoneycombSteamerBlockEntity controller = this.resolveController();
       final SteamerTier effectiveTier = controller != null ? controller.tier : SteamerTier.SMALL;
-      return WaxProtectionConfig.capacityFor(effectiveTier);
+      return SteamerSettings.capacityFor(effectiveTier);
     }
     return this.clientSyncedCapacityMax;
   }

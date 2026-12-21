@@ -3,7 +3,6 @@ package org.hamster5295.waxprotection.config;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import org.hamster5295.waxprotection.multiblock.SteamerTier;
 
 /** Server gameplay configuration. File: {@code wax-protection-server.toml}. */
 public final class WaxProtectionConfig {
@@ -63,11 +62,15 @@ public final class WaxProtectionConfig {
     return PROTECTION_COST_PER_BLOCK.get();
   }
 
-  public static int capacityFor(final SteamerTier tier) {
-    return switch (tier) {
-      case SMALL -> SMALL_STEAMER_CAPACITY.get();
-      case MEDIUM -> MEDIUM_STEAMER_CAPACITY.get();
-      case LARGE -> LARGE_STEAMER_CAPACITY.get();
-    };
+  public static int smallSteamerCapacity() {
+    return SMALL_STEAMER_CAPACITY.get();
+  }
+
+  public static int mediumSteamerCapacity() {
+    return MEDIUM_STEAMER_CAPACITY.get();
+  }
+
+  public static int largeSteamerCapacity() {
+    return LARGE_STEAMER_CAPACITY.get();
   }
 }
