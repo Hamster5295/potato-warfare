@@ -1,8 +1,9 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/orientable_with_bottom",
   "textures": {
-    "front": "minecraft:block/furnace_front",
-    "side": "minecraft:block/furnace_side",
-    "top": "minecraft:block/furnace_top"
+    "bottom": "create_aeronautics_wax_protection:block/honeycomb_steamer_bottom",
+    "front": "create_aeronautics_wax_protection:block/honeycomb_steamer_front",
+    "side": "create_aeronautics_wax_protection:block/honeycomb_steamer_side",
+    "top": "create_aeronautics_wax_protection:block/honeycomb_steamer_top"
   }
 }
