@@ -1,10 +1,10 @@
 package org.hamster5295.waxprotection;
 
 import com.mojang.logging.LogUtils;
+import dev.eriksonn.aeronautics.Aeronautics;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -14,7 +14,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -88,7 +87,8 @@ public class CreateAeronauticsWaxProtection {
     ModParticles.PARTICLES.register(modEventBus);
 
     modEventBus.addListener(CreateAeronauticsWaxProtection::registerCapabilities);
-    modEventBus.addListener(CreateAeronauticsWaxProtection::addCreative);
+
+    Aeronautics.getRegistrate().addExtraItem(HONEYCOMB_STEAMER_ITEM.getId());
   }
 
   private static void registerCapabilities(final RegisterCapabilitiesEvent event) {
@@ -97,11 +97,5 @@ public class CreateAeronauticsWaxProtection {
         Capabilities.ItemHandler.BLOCK,
         HONEYCOMB_STEAMER_BE.get(),
         (steamer, side) -> steamer.getInventory());
-  }
-
-  private static void addCreative(final BuildCreativeModeTabContentsEvent event) {
-    if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-      event.accept(HONEYCOMB_STEAMER_ITEM);
-    }
   }
 }

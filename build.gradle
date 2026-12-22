@@ -167,6 +167,11 @@ dependencies {
     // Sable supplies the physics sub-level API used to detect Aeronautics physical bodies.
     compileOnly "dev.ryanhcode.sable:sable-common-1.21.1:2.0.7"
 
+    // Create: Simulated and Create: Aeronautics own the creative tab this add-on adds items to.
+    compileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.3.2") { transitive = false }
+    compileOnly("dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.3.2") { transitive = false }
+    compileOnly("com.tterrag.registrate:Registrate:MC1.21-1.3.0+67") { transitive = false }
+
     // Create supplies goggle and display-link APIs. It is already required by Create: Aeronautics.
     compileOnly("com.simibubi.create:create-1.21.1:6.0.10-280") { transitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1") { transitive = false }
