@@ -51,3 +51,6 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Local tools ###
+tools/
