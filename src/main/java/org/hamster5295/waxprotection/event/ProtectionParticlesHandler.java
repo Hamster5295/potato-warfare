@@ -13,7 +13,7 @@ import org.hamster5295.waxprotection.core.protection.BlockProtectedEvent;
 /** Spawns a radial burst of honey particles whenever a block is protected. */
 @EventBusSubscriber(modid = CreateAeronauticsWaxProtection.MODID)
 public final class ProtectionParticlesHandler {
-  private static final int HONEY_PARTICLE_COUNT = 24;
+  private static final int HONEY_PARTICLE_COUNT = 8;
   private static final float FULL_TURN = (float) (Math.PI * 2.0);
 
   private ProtectionParticlesHandler() {}
