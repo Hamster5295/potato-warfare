@@ -1,6 +1,7 @@
 package org.hamster5295.waxprotection.multiblock;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
@@ -50,6 +51,14 @@ public final class SteamerStructureSync {
       if (state.getBlock() instanceof HoneycombSteamerBlock) {
         level.sendBlockUpdated(pos, state, state, 3);
       }
+    }
+  }
+
+  public static void setFacing(final Level level, final BlockPos pos, final Direction facing) {
+    final BlockState state = level.getBlockState(pos);
+    if (state.getBlock() instanceof HoneycombSteamerBlock
+        && state.getValue(HoneycombSteamerBlock.FACING) != facing) {
+      level.setBlock(pos, state.setValue(HoneycombSteamerBlock.FACING, facing), 3);
     }
   }
 }

@@ -64,6 +64,8 @@ public final class MultiblockManager {
         steamer.becomeMember(tier, origin);
       }
       SteamerStructureSync.setLit(level, pos, false);
+      SteamerStructureSync.setFacing(
+          level, pos, MultiblockFrontLayout.facingFor(origin, tier, pos));
       SteamerStructureSync.updateComparator(level, pos);
       SteamerStructureSync.syncToClient(level, pos);
     }
