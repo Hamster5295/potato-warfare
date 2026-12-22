@@ -9,8 +9,8 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /**
- * Golden honey splash particle. It moves outward, falls under gravity and collides with the ground
- * through the vanilla particle physics.
+ * Golden honey splash particle. It moves outward and falls under gravity without colliding with
+ * blocks.
  */
 public class HoneyParticle extends TextureSheetParticle {
   protected HoneyParticle(
@@ -25,7 +25,7 @@ public class HoneyParticle extends TextureSheetParticle {
     super(level, x, y, z, xSpeed, ySpeed, zSpeed);
     this.friction = 0.9F;
     this.gravity = 0.5F;
-    this.hasPhysics = true;
+    this.hasPhysics = false;
     this.lifetime = 18 + this.random.nextInt(10);
     this.quadSize = 0.09F + this.random.nextFloat() * 0.05F;
     this.setColor(
