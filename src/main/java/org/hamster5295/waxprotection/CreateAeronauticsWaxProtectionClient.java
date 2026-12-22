@@ -4,7 +4,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import org.hamster5295.waxprotection.client.HoneycombSteamerScreen;
+import org.hamster5295.waxprotection.client.particle.HoneyParticle;
+import org.hamster5295.waxprotection.client.particle.HoneySmokeParticle;
 
 @EventBusSubscriber(modid = CreateAeronauticsWaxProtection.MODID, value = Dist.CLIENT)
 public final class CreateAeronauticsWaxProtectionClient {
@@ -14,5 +17,11 @@ public final class CreateAeronauticsWaxProtectionClient {
   static void registerScreens(final RegisterMenuScreensEvent event) {
     event.register(
         CreateAeronauticsWaxProtection.HONEYCOMB_STEAMER_MENU.get(), HoneycombSteamerScreen::new);
+  }
+
+  @SubscribeEvent
+  static void registerParticleProviders(final RegisterParticleProvidersEvent event) {
+    event.registerSpriteSet(ModParticles.HONEY_SMOKE.get(), HoneySmokeParticle.Provider::new);
+    event.registerSpriteSet(ModParticles.HONEY_PARTICLE.get(), HoneyParticle.Provider::new);
   }
 }

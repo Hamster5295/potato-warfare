@@ -7,9 +7,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -22,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
+import org.hamster5295.waxprotection.ModParticles;
 import org.hamster5295.waxprotection.compat.create.CreateGogglesCompat;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipant;
@@ -139,6 +143,28 @@ public class HoneycombSteamerBlockEntity extends BlockEntity
     if (result.changed()) {
       steamer.setChanged();
     }
+    if (steamer.machine.isLit() && level instanceof ServerLevel serverLevel) {
+      steamer.emitSmoke(serverLevel, result.cooking());
+    }
+  }
+
+  private void emitSmoke(final ServerLevel level, final boolean cooking) {
+    if ((level.getGameTime() + this.worldPosition.hashCode()) % 4L != 0L) {
+      return;
+    }
+
+    final int edge = this.tier.edgeLength();
+    final double spread = Math.max(0.0, edge - 0.6);
+    final double x =
+        this.worldPosition.getX() + edge / 2.0 + (level.random.nextDouble() - 0.5) * spread;
+    final double y = this.worldPosition.getY() + edge + 0.1;
+    final double z =
+        this.worldPosition.getZ() + edge / 2.0 + (level.random.nextDouble() - 0.5) * spread;
+    final double vx = (level.random.nextDouble() - 0.5) * 0.012;
+    final double vy = 0.035 + level.random.nextDouble() * 0.015;
+    final double vz = (level.random.nextDouble() - 0.5) * 0.012;
+    final ParticleOptions particle = cooking ? ModParticles.HONEY_SMOKE.get() : ParticleTypes.SMOKE;
+    level.sendParticles(particle, x, y, z, 0, vx, vy, vz, 1.0);
   }
 
   // ---------------------------------------------------------------------

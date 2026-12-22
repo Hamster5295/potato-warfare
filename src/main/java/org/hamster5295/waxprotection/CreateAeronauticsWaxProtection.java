@@ -85,6 +85,7 @@ public class CreateAeronauticsWaxProtection {
     ITEMS.register(modEventBus);
     BLOCK_ENTITIES.register(modEventBus);
     MENUS.register(modEventBus);
+    ModParticles.PARTICLES.register(modEventBus);
 
     modEventBus.addListener(CreateAeronauticsWaxProtection::registerCapabilities);
     modEventBus.addListener(CreateAeronauticsWaxProtection::addCreative);

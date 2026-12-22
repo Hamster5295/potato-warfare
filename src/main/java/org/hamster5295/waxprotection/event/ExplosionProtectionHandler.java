@@ -103,7 +103,7 @@ public final class ExplosionProtectionHandler {
 
       for (final Candidate candidate : candidates) {
         // An explosion destroys each affected block completely: severity 1.0.
-        final ProtectionResult result = session.tryProtect(1.0F);
+        final ProtectionResult result = session.tryProtect(candidate.pos(), 1.0F);
         if (result.outcome() == ProtectionOutcome.INSUFFICIENT) {
           // Points only decrease during this explosion, so no later block can be protected either.
           break;

@@ -2,6 +2,8 @@ package org.hamster5295.waxprotection.core.protection;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
 
 /**
@@ -10,11 +12,14 @@ import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
  * its blocks. A direct hit creates a fresh session so it always sees the current participants.
  */
 public final class ProtectionSession {
+  private final ServerLevel level;
   private final List<ProtectionParticipant> participants;
   private final KilnPointPool pool;
   private final int fullCost;
 
-  ProtectionSession(final List<ProtectionParticipant> participants, final int fullCost) {
+  ProtectionSession(
+      final ServerLevel level, final List<ProtectionParticipant> participants, final int fullCost) {
+    this.level = level;
     this.participants = new ArrayList<>(participants);
     this.fullCost = fullCost;
     final int[] initialPoints = new int[this.participants.size()];
@@ -29,7 +34,7 @@ public final class ProtectionSession {
   }
 
   /** Attempts to block one destructive event with the given severity. */
-  public ProtectionResult tryProtect(final float severity) {
+  public ProtectionResult tryProtect(final BlockPos pos, final float severity) {
     if (!ProtectionCostRules.isPositiveSeverity(severity)) {
       return ProtectionResult.skipped();
     }
@@ -49,6 +54,7 @@ public final class ProtectionSession {
     for (int i = 0; i < this.participants.size(); i++) {
       this.participants.get(i).setCapacity(this.pool.getPoints(i));
     }
+    BlockProtectedEvent.post(this.level, pos, normalizedSeverity, cost);
     return new ProtectionResult(ProtectionOutcome.PROTECTED, normalizedSeverity, cost);
   }
 }

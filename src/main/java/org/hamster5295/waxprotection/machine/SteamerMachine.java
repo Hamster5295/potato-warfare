@@ -11,7 +11,8 @@ import org.hamster5295.waxprotection.core.rules.CapacityRules;
 public final class SteamerMachine {
   public record Settings(int smeltTime, int pointsPerHoneycomb, int capacityLimit) {}
 
-  public record TickResult(boolean changed, boolean litChanged, boolean capacityChanged) {}
+  public record TickResult(
+      boolean changed, boolean litChanged, boolean capacityChanged, boolean cooking) {}
 
   private final SteamerInventory inventory;
   private int capacity;
@@ -117,7 +118,11 @@ public final class SteamerMachine {
       changed = true;
     }
 
-    return new TickResult(changed, wasLit != this.isLit(), capacityChanged);
+    return new TickResult(
+        changed,
+        wasLit != this.isLit(),
+        capacityChanged,
+        this.burnTime > 0 && this.canCook(settings));
   }
 
   private boolean canCook(final Settings settings) {

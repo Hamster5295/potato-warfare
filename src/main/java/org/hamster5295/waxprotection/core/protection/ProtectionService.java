@@ -34,7 +34,7 @@ public final class ProtectionService {
 
   public ProtectionSession begin(final ServerLevel level, final ProtectionBody body) {
     return new ProtectionSession(
-        this.resolver.findParticipants(level, body), this.protectionCost.getAsInt());
+        level, this.resolver.findParticipants(level, body), this.protectionCost.getAsInt());
   }
 
   @Nullable
@@ -56,6 +56,6 @@ public final class ProtectionService {
           ProtectionOutcome.NOT_ON_BODY, ProtectionCostRules.normalizedSeverity(severity), 0);
     }
 
-    return this.begin(level, body).tryProtect(severity);
+    return this.begin(level, body).tryProtect(pos, severity);
   }
 }
