@@ -1,10 +1,10 @@
-# Create Aeronautics: Wax Protection
+# Create Aeronautics: Farming Warfare
 
 An add-on for **Create: Aeronautics** (Minecraft 1.21.1, NeoForge) that adds the **Honeycomb Steamer**, a furnace-like machine that stores protective points for a Sable physical body.
 
 ## Features
 
-- **Honeycomb Steamer** (`create_aeronautics_wax_protection:honeycomb_steamer`)
+- **Honeycomb Steamer** (`create_aeronautics_farming_warfare:honeycomb_steamer`)
   - Uses the vanilla furnace model and textures until custom art is available.
   - Placed in the world: right-clicking emits gray smoke and does not open a GUI.
   - Placed on a Create: Aeronautics physical body (a Sable sub-level): right-clicking opens the GUI.
@@ -21,7 +21,7 @@ An add-on for **Create: Aeronautics** (Minecraft 1.21.1, NeoForge) that adds the
   - Formation resets points to zero and drops all member inventories as item entities above the structure.
   - Breaking any member dissolves the structure: remaining blocks become standalone small steamers with zero points and are not automatically regrouped.
   - Breaking the controller drops its shared inventory; breaking an ordinary member keeps the controller's inventory on the surviving controller.
-- **Server configuration** (`wax-protection-server.toml`)
+- **Server configuration** (`farming-warfare-server.toml`)
   - `honeycombSmeltTime` (default 200 ticks)
   - `pointsPerHoneycomb` (default 100)
   - `protectionCostPerBlock` (default 20; 0 means free protection)
@@ -43,7 +43,7 @@ An add-on for **Create: Aeronautics** (Minecraft 1.21.1, NeoForge) that adds the
   - CBC's own explosions continue through the explosion settlement path.
   - CBC is optional: the mod loads normally without it.
 - **Public API**
-  - Other mods can call `WaxProtectionApi.tryProtect(level, pos, severity)` before destroying a block.
+  - Other mods can call `FarmingWarfareApi.tryProtect(level, pos, severity)` before destroying a block.
 - **Comparator output**
   - A redstone comparator outputs `capacity * 15 / 1600` (integer division), from 0 at empty to 15 at full.
 - **Creative tab**

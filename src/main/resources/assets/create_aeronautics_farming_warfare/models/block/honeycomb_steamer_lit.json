@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "create_aeronautics_farming_warfare:block/honeycomb_steamer_bottom",
+    "front": "create_aeronautics_farming_warfare:block/honeycomb_steamer_front_on",
+    "side": "create_aeronautics_farming_warfare:block/honeycomb_steamer_side",
+    "top": "create_aeronautics_farming_warfare:block/honeycomb_steamer_top"
+  }
+}

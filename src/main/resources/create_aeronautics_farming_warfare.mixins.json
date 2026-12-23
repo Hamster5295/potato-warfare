@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.hamster5295.farmingwarfare.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PotatoCannonItemMixin",
+    "MountedPotatoCannonBlockEntityMixin",
+    "PotatoProjectileEntityMixin",
+    "PotatoCannonProjectileTypeMixin",
+    "MountedPotatoCannonInventoryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
