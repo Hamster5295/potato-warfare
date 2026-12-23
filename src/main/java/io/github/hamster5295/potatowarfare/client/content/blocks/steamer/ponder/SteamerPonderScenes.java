@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.steamer.ponder;
 
+import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.ponder.SmoothMovementUtils;
@@ -22,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -353,48 +355,33 @@ public final class SteamerPonderScenes {
 
   public static void protection(final SceneBuilder scene, final SceneBuildingUtil util) {
     scene.title("honeycomb_steamer_protection", "Protection & Automation");
+    final CreateSceneBuilder createScene = new CreateSceneBuilder(scene);
     scene.configureBasePlate(0, 0, 7);
     scene.showBasePlate();
     scene.idle(10);
 
-    final BlockPos leftSteamer = util.grid().at(2, 2, 3);
-    final BlockPos rightSteamer = util.grid().at(4, 2, 3);
+    final BlockPos steamerPos = util.grid().at(2, 2, 3);
     final BlockPos leftBlock = util.grid().at(1, 2, 3);
     final BlockPos centerBlock = util.grid().at(3, 2, 3);
     final BlockPos rightBlock = util.grid().at(5, 2, 3);
-    final BlockPos hopperPos = util.grid().at(2, 3, 3);
-    final BlockPos chestPos = util.grid().at(2, 4, 3);
     final BlockPos tntPos = util.grid().at(6, 1, 3);
+    final BlockPos displayBoardControllerPos = util.grid().at(2, 2, 1);
+    final BlockPos displayLinkPos = util.grid().at(2, 3, 3);
 
     final Selection platform = util.select().fromTo(1, 1, 2, 5, 1, 4);
-    final Selection steamers =
-        util.select().position(leftSteamer).add(util.select().position(rightSteamer));
+    final Selection steamer = util.select().position(steamerPos);
     final Selection protectedBlocks =
         util.select()
             .position(leftBlock)
             .add(util.select().position(centerBlock))
             .add(util.select().position(rightBlock));
-    final Selection automation =
-        util.select().position(hopperPos).add(util.select().position(chestPos));
+    final Selection displayBoard = util.select().fromTo(2, 2, 1, 4, 2, 1);
+    final Selection displayLink = util.select().position(displayLinkPos);
 
     scene.world().showSection(platform, Direction.UP);
     scene.idle(10);
     scene.world().showSection(protectedBlocks, Direction.DOWN);
-    scene.world().showSection(steamers, Direction.DOWN);
-    scene.idle(20);
-    scene.world().showSection(automation, Direction.DOWN);
-    scene.idle(20);
-
-    scene
-        .overlay()
-        .showText(80)
-        .text("Hoppers, funnels and mechanical arms can insert honeycomb and fuel from any side")
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(leftSteamer))
-        .attachKeyFrame();
-    scene.idle(90);
-
-    scene.world().hideSection(automation, Direction.UP);
+    scene.world().showSection(steamer, Direction.DOWN);
     scene.idle(20);
 
     final Selection tnt = util.select().position(tntPos);
@@ -403,8 +390,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text(
-            "When explosions or supported projectiles would destroy blocks, the steamer uses stored protection to save them")
+        .text("When the physical body is about to be destroyed...")
         .colored(PonderPalette.RED)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(tntPos))
@@ -432,29 +418,29 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Protected blocks remain intact")
+        .text("...the steamer will protect its blocks")
         .colored(PonderPalette.GREEN)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(centerBlock));
     scene.idle(90);
 
-    scene.overlay().showOutline(PonderPalette.OUTPUT, steamers, steamers, 80);
+    scene.world().showSection(displayBoard, Direction.NORTH);
+    scene.idle(20);
+    scene.world().showSection(displayLink, Direction.DOWN);
+    scene.idle(20);
+    createScene.world().flashDisplayLink(displayLinkPos);
+    createScene
+        .world()
+        .setDisplayBoardText(displayBoardControllerPos, 0, Component.literal("300 / 1600"));
     scene
         .overlay()
-        .showText(80)
-        .text(
-            "Steamers on the same body share the burden; if any lacks protection, protection fails")
+        .showText(100)
+        .text("Comparators and Display Links can show the steamer's status")
+        .colored(PonderPalette.OUTPUT)
         .placeNearTarget()
-        .pointAt(util.vector().centerOf(centerBlock));
-    scene.idle(90);
-
-    scene
-        .overlay()
-        .showText(80)
-        .text("Comparators and Create Display Links can read the stored protection")
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(leftSteamer));
-    scene.idle(90);
+        .pointAt(util.vector().centerOf(3, 2, 1))
+        .attachKeyFrame();
+    scene.idle(110);
     scene.markAsFinished();
   }
 

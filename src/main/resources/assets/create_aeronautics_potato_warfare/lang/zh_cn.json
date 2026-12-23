@@ -12,11 +12,6 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "蜜脾蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "多方块蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.header": "保护与自动化",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "漏斗、机械漏斗和动力臂可以从任意面输入蜜脾和燃料",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "当爆炸或受支持的弹射物即将破坏方块时，蒸炉会消耗储存的保护来保住它们",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_3": "被保护的方块会保持完整",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_4": "同一物理结构上的蒸炉会共同承担保护消耗；只要有一个储量不足，保护就会失败",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_5": "比较器和机械动力的显示链接器可以读取已储存的保护",
   "create_aeronautics_potato_warfare.ponder.mod_name": "航空学: 土豆战争",
   "itemGroup.create_aeronautics_potato_warfare": "航空学: 土豆战争",
   "item.create_aeronautics_potato_warfare.boosted_carrot": "加力萝卜",
@@ -35,5 +30,8 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.header": "多个蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_1": "在物理结构上放置多个独立的蒸炉是不明智的……",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_2": "防御时，两个蒸炉均会被消耗",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "任意一个蒸炉防御失效都会导致结构被炸毁"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "任意一个蒸炉防御失效都会导致结构被炸毁",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "当物理结构即将被破坏时……",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "……蒸炉将保护方块",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_3": "比较器和显示链接器可以展示蒸炉的状态"
 }

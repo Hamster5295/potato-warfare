@@ -12,11 +12,6 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "Honeycomb Steamer",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "Multiblock Steamers",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.header": "Protection & Automation",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "Hoppers, funnels and mechanical arms can insert honeycomb and fuel from any side",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "When explosions or supported projectiles would destroy blocks, the steamer uses stored protection to save them",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_3": "Protected blocks remain intact",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_4": "Steamers on the same body share the burden; if any lacks protection, protection fails",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_5": "Comparators and Create Display Links can read the stored protection",
   "create_aeronautics_potato_warfare.ponder.mod_name": "Create Aeronautics: Potato Warfare",
   "itemGroup.create_aeronautics_potato_warfare": "Create Aeronautics: Potato Warfare",
   "item.create_aeronautics_potato_warfare.boosted_carrot": "Boosted Carrot",
@@ -35,5 +30,8 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.header": "Multiple Steamers",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_1": "Placing multiple separate steamers on a physical body is unwise...",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_2": "When defending, both steamers are drained",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "If any one steamer fails to defend, the structure will be destroyed"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "If any one steamer fails to defend, the structure will be destroyed",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "When the physical body is about to be destroyed...",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "...the steamer will protect its blocks",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_3": "Comparators and Display Links can show the steamer's status"
 }
