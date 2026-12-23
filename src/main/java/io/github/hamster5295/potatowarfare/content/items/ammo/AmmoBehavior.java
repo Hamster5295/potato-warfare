@@ -47,4 +47,9 @@ public record AmmoBehavior(
   public boolean hasBurst() {
     return this.burstCount > 1;
   }
+
+  /** Whether this ammo needs the mod's custom firing pipeline instead of vanilla Create firing. */
+  public boolean requiresCustomHandling() {
+    return this.hasBurst() || this.tracking();
+  }
 }
