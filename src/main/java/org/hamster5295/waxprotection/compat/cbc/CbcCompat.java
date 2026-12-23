@@ -4,7 +4,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
-import org.hamster5295.waxprotection.core.protection.ProtectionResult;
+import org.hamster5295.waxprotection.api.ProtectionResult;
+import org.hamster5295.waxprotection.config.CbcConfig;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
 import rbasamoyai.createbigcannons.events.ProjectileDamageEvent;
 

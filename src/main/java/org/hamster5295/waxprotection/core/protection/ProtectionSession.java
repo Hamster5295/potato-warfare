@@ -2,31 +2,38 @@ package org.hamster5295.waxprotection.core.protection;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
+import org.hamster5295.waxprotection.api.ProtectionOutcome;
+import org.hamster5295.waxprotection.api.ProtectionResult;
 import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
 
 /**
  * A settlement context for one physical body. The participants and their points are snapshotted
  * when the session is created, so a single explosion uses a stable set of participants for all of
  * its blocks. A direct hit creates a fresh session so it always sees the current participants.
+ *
+ * <p>This class has no knowledge of levels, events or compatibility mods. Successful protections
+ * are reported through the injected {@link ProtectionEventSink}.
  */
 public final class ProtectionSession {
-  private final ServerLevel level;
   private final List<ProtectionParticipant> participants;
-  private final KilnPointPool pool;
+  private final ProtectionPointPool pool;
   private final int fullCost;
+  private final ProtectionEventSink eventSink;
 
   ProtectionSession(
-      final ServerLevel level, final List<ProtectionParticipant> participants, final int fullCost) {
-    this.level = level;
+      final List<ProtectionParticipant> participants,
+      final int fullCost,
+      final ProtectionEventSink eventSink) {
     this.participants = new ArrayList<>(participants);
     this.fullCost = fullCost;
+    this.eventSink = Objects.requireNonNull(eventSink, "eventSink");
     final int[] initialPoints = new int[this.participants.size()];
     for (int i = 0; i < this.participants.size(); i++) {
       initialPoints[i] = this.participants.get(i).getCapacity();
     }
-    this.pool = new KilnPointPool(initialPoints);
+    this.pool = new ProtectionPointPool(initialPoints);
   }
 
   public boolean hasSteamers() {
@@ -54,7 +61,7 @@ public final class ProtectionSession {
     for (int i = 0; i < this.participants.size(); i++) {
       this.participants.get(i).setCapacity(this.pool.getPoints(i));
     }
-    BlockProtectedEvent.post(this.level, pos, normalizedSeverity, cost);
+    this.eventSink.onBlockProtected(pos, normalizedSeverity, cost);
     return new ProtectionResult(ProtectionOutcome.PROTECTED, normalizedSeverity, cost);
   }
 }

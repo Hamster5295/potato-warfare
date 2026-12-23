@@ -3,7 +3,6 @@ package org.hamster5295.waxprotection.api;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import org.hamster5295.waxprotection.core.protection.ProtectionResult;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
 
 /**

@@ -6,21 +6,32 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import org.hamster5295.waxprotection.api.ProtectionOutcome;
+import org.hamster5295.waxprotection.api.ProtectionResult;
 import org.hamster5295.waxprotection.core.rules.ProtectionCostRules;
 
 /**
  * Core protection settlement service. It is independent of any specific mod, block entity or
- * configuration class: physical bodies and protection cost are supplied through constructor
- * dependencies.
+ * configuration class: physical bodies, protection cost and protection listeners are supplied
+ * through constructor dependencies.
  */
 public final class ProtectionService {
   private final ProtectionTargetResolver resolver;
   private final IntSupplier protectionCost;
+  private final ProtectionListener listener;
 
   public ProtectionService(
       final ProtectionTargetResolver resolver, final IntSupplier protectionCost) {
+    this(resolver, protectionCost, ProtectionListener.NOOP);
+  }
+
+  public ProtectionService(
+      final ProtectionTargetResolver resolver,
+      final IntSupplier protectionCost,
+      final ProtectionListener listener) {
     this.resolver = Objects.requireNonNull(resolver, "resolver");
     this.protectionCost = Objects.requireNonNull(protectionCost, "protectionCost");
+    this.listener = Objects.requireNonNull(listener, "listener");
   }
 
   @Nullable
@@ -34,7 +45,9 @@ public final class ProtectionService {
 
   public ProtectionSession begin(final ServerLevel level, final ProtectionBody body) {
     return new ProtectionSession(
-        level, this.resolver.findParticipants(level, body), this.protectionCost.getAsInt());
+        this.resolver.findParticipants(level, body),
+        this.protectionCost.getAsInt(),
+        (pos, severity, cost) -> this.listener.onBlockProtected(level, pos, severity, cost));
   }
 
   @Nullable

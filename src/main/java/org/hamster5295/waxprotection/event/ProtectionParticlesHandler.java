@@ -6,12 +6,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.hamster5295.waxprotection.CreateAeronauticsWaxProtection;
-import org.hamster5295.waxprotection.ModParticles;
-import org.hamster5295.waxprotection.core.protection.BlockProtectedEvent;
+import org.hamster5295.waxprotection.bootstrap.WaxProtectionMod;
+import org.hamster5295.waxprotection.common.particles.ModParticles;
 
 /** Spawns a radial burst of honey particles whenever a block is protected. */
-@EventBusSubscriber(modid = CreateAeronauticsWaxProtection.MODID)
+@EventBusSubscriber(modid = WaxProtectionMod.MODID)
 public final class ProtectionParticlesHandler {
   private static final int HONEY_PARTICLE_COUNT = 8;
   private static final float FULL_TURN = (float) (Math.PI * 2.0);
