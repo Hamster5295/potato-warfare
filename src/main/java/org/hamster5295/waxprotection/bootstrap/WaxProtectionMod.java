@@ -11,7 +11,7 @@ import org.hamster5295.waxprotection.common.particles.ModParticles;
 import org.hamster5295.waxprotection.config.ProtectionConfig;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.content.blocks.steamer.SteamerContent;
-import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoComponents;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipantRegistry;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
 import org.hamster5295.waxprotection.event.BlockProtectedEvent;
@@ -47,16 +47,11 @@ public class WaxProtectionMod {
     CompatLoader.registerOptional(modContainer, protectionService);
 
     SteamerContent.register(modEventBus);
-    AmmoContent.register(modEventBus);
+    AmmoComponents.register(modEventBus);
     ModParticles.register(modEventBus);
     CreateDisplayLinkIntegration.register(modEventBus);
     PotatoProjectileIntegration.register(modEventBus);
 
-    AeronauticsCreativeTabIntegration.addCreativeTabItems(
-        SteamerContent.ITEM.getId(),
-        AmmoContent.INCENDIARY_HONEYCOMB_SHELL.getId(),
-        AmmoContent.EXPLOSIVE_HONEYCOMB_SHELL.getId(),
-        AmmoContent.TRACKING_HONEYCOMB_SHELL.getId(),
-        AmmoContent.BURST_HONEYCOMB_SHELL.getId());
+    AeronauticsCreativeTabIntegration.addCreativeTabItem(SteamerContent.ITEM.getId());
   }
 }

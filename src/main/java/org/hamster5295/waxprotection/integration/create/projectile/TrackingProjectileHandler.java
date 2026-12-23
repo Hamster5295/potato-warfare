@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.hamster5295.waxprotection.bootstrap.WaxProtectionMod;
 import org.hamster5295.waxprotection.content.items.ammo.AmmoBehavior;
-import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoComponents;
 import org.hamster5295.waxprotection.integration.sable.SableProjectileRaycast;
 
 /** Acquires launch-time tracking targets and steers tracking projectiles on the server. */
@@ -63,7 +63,7 @@ public final class TrackingProjectileHandler {
       return;
     }
 
-    final AmmoBehavior behavior = AmmoContent.behavior(projectile.getItem());
+    final AmmoBehavior behavior = AmmoComponents.behavior(projectile.getItem());
     if (behavior.tracking()
         || (projectile.getProjectileType() != null
             && projectile.getProjectileType().gravityMultiplier() == 0.0F)) {

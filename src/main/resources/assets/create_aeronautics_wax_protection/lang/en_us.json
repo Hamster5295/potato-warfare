@@ -31,9 +31,5 @@
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_3": "Each protected block bursts with honey particles",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_4": "Every steamer on the body pays the cost; if any cannot pay, protection fails",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_5": "Comparators and Create Display Links can read the stored capacity",
-  "create_aeronautics_wax_protection.ponder.mod_name": "Create Aeronautics: Wax Protection",
-  "item.create_aeronautics_wax_protection.incendiary_honeycomb_shell": "Incendiary Honeycomb Shell",
-  "item.create_aeronautics_wax_protection.explosive_honeycomb_shell": "Explosive Honeycomb Shell",
-  "item.create_aeronautics_wax_protection.tracking_honeycomb_shell": "Tracking Honeycomb Shell",
-  "item.create_aeronautics_wax_protection.burst_honeycomb_shell": "Burst Honeycomb Shell"
+  "create_aeronautics_wax_protection.ponder.mod_name": "Create Aeronautics: Wax Protection"
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.hamster5295.waxprotection.content.items.ammo.AmmoBehavior;
-import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoComponents;
 import org.hamster5295.waxprotection.integration.create.projectile.CreateHandheldBurst;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +32,7 @@ public abstract class PotatoCannonItemMixin {
     if (ammo == null) {
       return;
     }
-    final AmmoBehavior behavior = AmmoContent.behavior(ammo.stack());
+    final AmmoBehavior behavior = AmmoComponents.behavior(ammo.stack());
     if (!behavior.hasBurst()) {
       return;
     }

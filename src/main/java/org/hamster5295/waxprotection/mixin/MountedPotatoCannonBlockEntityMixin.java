@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.hamster5295.waxprotection.common.ammo.BurstFireController;
 import org.hamster5295.waxprotection.content.items.ammo.AmmoBehavior;
-import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoComponents;
 import org.hamster5295.waxprotection.integration.create.projectile.PotatoProjectileSpawner;
 import org.hamster5295.waxprotection.integration.sable.SableProjectileRaycast;
 import org.spongepowered.asm.mixin.Mixin;
@@ -75,7 +75,7 @@ public abstract class MountedPotatoCannonBlockEntityMixin {
     this.wax$burstType = null;
 
     final AmmoBehavior behavior =
-        ammoStack != null ? AmmoContent.behavior(ammoStack) : AmmoBehavior.DEFAULT;
+        ammoStack != null ? AmmoComponents.behavior(ammoStack) : AmmoBehavior.DEFAULT;
     if (ammoStack == null
         || type == null
         || !behavior.hasBurst()

@@ -31,9 +31,5 @@
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_3": "每个被保护的方块都会向四周迸发蜂蜜粒子",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_4": "同一物理结构上的每个蒸炉都会支付费用；只要有一个点数不足，保护就会失败",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_5": "比较器和机械动力的显示链接器可以读取储存的容量",
-  "create_aeronautics_wax_protection.ponder.mod_name": "机械动力航空学：蜂蜡保护",
-  "item.create_aeronautics_wax_protection.incendiary_honeycomb_shell": "燃烧蜜脾弹",
-  "item.create_aeronautics_wax_protection.explosive_honeycomb_shell": "爆裂蜜脾弹",
-  "item.create_aeronautics_wax_protection.tracking_honeycomb_shell": "追踪蜜脾弹",
-  "item.create_aeronautics_wax_protection.burst_honeycomb_shell": "连发蜜脾弹"
+  "create_aeronautics_wax_protection.ponder.mod_name": "机械动力航空学：蜂蜡保护"
 }
