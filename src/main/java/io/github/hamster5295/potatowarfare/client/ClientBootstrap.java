@@ -1,5 +1,7 @@
 package io.github.hamster5295.potatowarfare.client;
 
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.SteamerScreen;
 import io.github.hamster5295.potatowarfare.client.particle.HoneyParticle;
@@ -7,7 +9,10 @@ import io.github.hamster5295.potatowarfare.client.particle.HoneySmokeParticle;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
+import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +27,16 @@ public final class ClientBootstrap {
   @SubscribeEvent
   static void onClientSetup(final FMLClientSetupEvent event) {
     PonderIndex.addPlugin(new PotatoWarfarePonderPlugin());
+    event.enqueueWork(
+        () -> {
+          registerTooltipModifier(AmmoContent.BOOSTED_CARROT.get());
+          registerTooltipModifier(AmmoContent.EMBER_POTATO.get());
+        });
+  }
+
+  private static void registerTooltipModifier(final Item item) {
+    TooltipModifier.REGISTRY.register(
+        item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
   }
 
   @SubscribeEvent
