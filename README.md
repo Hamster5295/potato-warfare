@@ -71,4 +71,10 @@ Regenerate the Honeycomb Steamer block textures from the vanilla smoker textures
 python3 tools/generate_honeycomb_steamer_textures.py
 ```
 
+Regenerate the ammo item textures from the vanilla carrot and potato textures:
+
+```bash
+python3 tools/generate_ammo_textures.py
+```
+
 Create: Aeronautics 1.3.2, Sable 2.0.7 and Create Big Cannons 5.11.7 are configured as development runtime dependencies for `runClient`.
