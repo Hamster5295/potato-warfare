@@ -22,9 +22,9 @@ public final class PotatoWarfarePonderPlugin implements PonderPlugin {
     helper
         .forComponents(steamer)
         .addStoryBoard("honeycomb_steamer/basics", SteamerPonderScenes::basics)
+        .addStoryBoard("honeycomb_steamer/protection", SteamerPonderScenes::protection)
         .addStoryBoard("honeycomb_steamer/multiple_steamers", SteamerPonderScenes::multipleSteamers)
-        .addStoryBoard("honeycomb_steamer/multiblock", SteamerPonderScenes::multiblock)
-        .addStoryBoard("honeycomb_steamer/protection", SteamerPonderScenes::protection);
+        .addStoryBoard("honeycomb_steamer/multiblock", SteamerPonderScenes::multiblock);
   }
 
   @Override
