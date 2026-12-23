@@ -33,7 +33,7 @@ public abstract class PotatoCannonItemMixin {
       return;
     }
     final AmmoBehavior behavior = AmmoComponents.behavior(ammo.stack());
-    if (!behavior.hasBurst()) {
+    if (!behavior.hasBurst() && !behavior.tracking()) {
       return;
     }
     if (ShootableGadgetItemMethods.shouldSwap(
