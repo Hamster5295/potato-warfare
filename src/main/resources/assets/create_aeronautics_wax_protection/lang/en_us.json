@@ -31,5 +31,8 @@
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_3": "Each protected block bursts with honey particles",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_4": "Every steamer on the body pays the cost; if any cannot pay, protection fails",
   "create_aeronautics_wax_protection.ponder.honeycomb_steamer_protection.text_5": "Comparators and Create Display Links can read the stored capacity",
-  "create_aeronautics_wax_protection.ponder.mod_name": "Create Aeronautics: Wax Protection"
+  "create_aeronautics_wax_protection.ponder.mod_name": "Create Aeronautics: Wax Protection",
+  "itemGroup.create_aeronautics_wax_protection": "Create Aeronautics: Wax Protection",
+  "item.create_aeronautics_wax_protection.boosted_carrot": "Boosted Carrot",
+  "item.create_aeronautics_wax_protection.ember_potato": "Ember Potato"
 }

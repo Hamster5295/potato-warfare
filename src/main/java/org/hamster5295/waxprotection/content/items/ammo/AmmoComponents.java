@@ -25,7 +25,6 @@ public final class AmmoComponents {
   }
 
   public static AmmoBehavior behavior(final ItemStack stack) {
-    final AmmoBehavior behavior = stack.get(AMMO_BEHAVIOR.get());
-    return behavior != null ? behavior : AmmoBehavior.DEFAULT;
+    return AmmoBehaviors.resolve(stack);
   }
 }

@@ -23,5 +23,9 @@ public final class PotatoProjectileIntegration {
         CreateRegistries.POTATO_PROJECTILE_BLOCK_HIT_ACTION,
         ResourceLocation.fromNamespaceAndPath(WaxProtectionMod.MODID, "explode"),
         () -> ExplodeBlockAction.CODEC);
+    event.register(
+        CreateRegistries.POTATO_PROJECTILE_ENTITY_HIT_ACTION,
+        ResourceLocation.fromNamespaceAndPath(WaxProtectionMod.MODID, "explode_entity"),
+        () -> ExplodeEntityAction.CODEC);
   }
 }

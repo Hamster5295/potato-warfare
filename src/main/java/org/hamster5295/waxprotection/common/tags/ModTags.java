@@ -12,5 +12,9 @@ public final class ModTags {
       ItemTags.create(
           ResourceLocation.fromNamespaceAndPath(WaxProtectionMod.MODID, "smeltable_wax"));
 
+  /** Vanilla seeds and NeoForge common seeds that can be fired as seed ammo. */
+  public static final TagKey<Item> SEED_AMMO =
+      ItemTags.create(ResourceLocation.fromNamespaceAndPath(WaxProtectionMod.MODID, "seed_ammo"));
+
   private ModTags() {}
 }

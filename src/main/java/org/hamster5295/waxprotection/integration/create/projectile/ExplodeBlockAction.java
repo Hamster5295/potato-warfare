@@ -6,14 +6,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoProjectileBlockHitAction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import org.hamster5295.waxprotection.common.ammo.ExplosionHelper;
 import org.hamster5295.waxprotection.integration.sable.SableImpactResolver;
 
 /** Creates an explosion at the impact point, relying on Sable's explosion adapters for bodies. */
-public record ExplodeBlockAction(float power, boolean fire)
+public record ExplodeBlockAction(float radius, boolean fire)
     implements PotatoProjectileBlockHitAction {
   public static final MapCodec<ExplodeBlockAction> CODEC =
       RecordCodecBuilder.mapCodec(
@@ -21,8 +20,8 @@ public record ExplodeBlockAction(float power, boolean fire)
               instance
                   .group(
                       Codec.floatRange(0.0F, 20.0F)
-                          .optionalFieldOf("power", 2.0F)
-                          .forGetter(ExplodeBlockAction::power),
+                          .optionalFieldOf("radius", 2.0F)
+                          .forGetter(ExplodeBlockAction::radius),
                       Codec.BOOL.optionalFieldOf("fire", false).forGetter(ExplodeBlockAction::fire))
                   .apply(instance, ExplodeBlockAction::new));
 
@@ -34,15 +33,7 @@ public record ExplodeBlockAction(float power, boolean fire)
     }
 
     final SableImpactResolver.ImpactLocation impact = SableImpactResolver.resolve(level, ray);
-    final Vec3 worldHit = impact.worldHitPos();
-    serverLevel.explode(
-        null,
-        worldHit.x,
-        worldHit.y,
-        worldHit.z,
-        this.power,
-        this.fire,
-        Level.ExplosionInteraction.TNT);
+    ExplosionHelper.explode(serverLevel, null, impact.worldHitPos(), this.radius, this.fire);
     return true;
   }
 

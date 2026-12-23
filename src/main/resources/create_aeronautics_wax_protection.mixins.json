@@ -6,7 +6,9 @@
   "mixins": [
     "PotatoCannonItemMixin",
     "MountedPotatoCannonBlockEntityMixin",
-    "PotatoProjectileEntityMixin"
+    "PotatoProjectileEntityMixin",
+    "PotatoCannonProjectileTypeMixin",
+    "MountedPotatoCannonInventoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

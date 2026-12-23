@@ -7,16 +7,17 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import org.hamster5295.waxprotection.api.WaxProtectionApi;
+import org.hamster5295.waxprotection.common.creative.ModCreativeTabs;
 import org.hamster5295.waxprotection.common.particles.ModParticles;
 import org.hamster5295.waxprotection.config.ProtectionConfig;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.content.blocks.steamer.SteamerContent;
 import org.hamster5295.waxprotection.content.items.ammo.AmmoComponents;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipantRegistry;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
 import org.hamster5295.waxprotection.event.BlockProtectedEvent;
 import org.hamster5295.waxprotection.event.ExplosionProtectionHandler;
-import org.hamster5295.waxprotection.integration.aeronautics.AeronauticsCreativeTabIntegration;
 import org.hamster5295.waxprotection.integration.create.CreateDisplayLinkIntegration;
 import org.hamster5295.waxprotection.integration.create.projectile.PotatoProjectileIntegration;
 import org.hamster5295.waxprotection.integration.sable.SableTargetResolver;
@@ -48,10 +49,10 @@ public class WaxProtectionMod {
 
     SteamerContent.register(modEventBus);
     AmmoComponents.register(modEventBus);
+    AmmoContent.register(modEventBus);
+    ModCreativeTabs.register(modEventBus);
     ModParticles.register(modEventBus);
     CreateDisplayLinkIntegration.register(modEventBus);
     PotatoProjectileIntegration.register(modEventBus);
-
-    AeronauticsCreativeTabIntegration.addCreativeTabItem(SteamerContent.ITEM.getId());
   }
 }
