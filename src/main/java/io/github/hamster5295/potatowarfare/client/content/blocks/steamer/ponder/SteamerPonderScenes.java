@@ -1,11 +1,9 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.steamer.ponder;
 
-import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock.MultiblockFrontLayout;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock.SteamerTier;
-import java.util.List;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.scene.SceneBuilder;
@@ -13,7 +11,6 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,8 +20,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Ponder storyboards explaining the Honeycomb Steamer's gameplay. */
 public final class SteamerPonderScenes {
-  private static final int HONEY_BURST_PARTICLES = 8;
-
   private SteamerPonderScenes() {}
 
   public static void basics(final SceneBuilder scene, final SceneBuildingUtil util) {
@@ -59,18 +54,11 @@ public final class SteamerPonderScenes {
         .showControls(util.vector().blockSurface(offBodyPos, Direction.UP), Pointing.DOWN, 30)
         .rightClick();
     scene.idle(5);
-    scene
-        .effects()
-        .emitParticles(
-            util.vector().topOf(offBodyPos).add(0, 0.1, 0),
-            scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, 0.05, 0)),
-            1.5F,
-            20);
-    scene.idle(20);
+    scene.overlay().showOutline(PonderPalette.RED, offBody, offBody, 80);
     scene
         .overlay()
         .showText(80)
-        .text("Outside a physical body, it only puffs smoke and will not open")
+        .text("A steamer must be placed on a physical body to work")
         .colored(PonderPalette.RED)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(offBodyPos));
@@ -112,45 +100,28 @@ public final class SteamerPonderScenes {
 
     scene.world().setBlock(steamerPos, steamerState(Direction.SOUTH, true), false);
     scene
-        .effects()
-        .emitParticles(
-            util.vector().topOf(steamerPos).add(0, 0.1, 0),
-            scene
-                .effects()
-                .simpleParticleEmitter(ModParticles.HONEY_SMOKE.get(), new Vec3(0, 0.05, 0)),
-            1.0F,
-            80);
-    scene
         .overlay()
         .showText(80)
-        .text(
-            "While burning honeycomb, it produces honey-colored smoke and stores protection points")
+        .text("While burning honeycomb, it builds up protection for its physical body")
         .colored(PonderPalette.OUTPUT)
         .placeNearTarget()
-        .pointAt(util.vector().topOf(steamerPos))
+        .pointAt(util.vector().centerOf(steamerPos))
         .attachKeyFrame();
     scene.idle(90);
 
     scene
-        .effects()
-        .emitParticles(
-            util.vector().topOf(steamerPos).add(0, 0.1, 0),
-            scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0, 0.05, 0)),
-            1.0F,
-            60);
-    scene
         .overlay()
         .showText(80)
-        .text("With fuel but no honeycomb to smelt, it only emits dark smoke")
+        .text("Fuel alone is not enough; honeycomb is required to build protection")
         .colored(PonderPalette.RED)
         .placeNearTarget()
-        .pointAt(util.vector().topOf(steamerPos));
+        .pointAt(util.vector().centerOf(steamerPos));
     scene.idle(90);
 
     scene
         .overlay()
         .showText(80)
-        .text("By default, each honeycomb adds 100 points; a single steamer stores up to 1600")
+        .text("A standalone steamer provides basic protection; build a multiblock for more")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(steamerPos));
     scene.idle(90);
@@ -185,7 +156,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("A complete 2×2×2 cube forms a Medium Steamer (12800 capacity by default)")
+        .text("A complete 2×2×2 cube forms a Medium Steamer with higher protection capacity")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(controller))
         .attachKeyFrame();
@@ -231,8 +202,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text(
-            "Adding the surrounding blocks upgrades it to a 3×3×3 Large Steamer (43200 capacity by default)")
+        .text("Adding the surrounding blocks upgrades it to a 3×3×3 Large Steamer")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(3, 2, 3))
         .attachKeyFrame();
@@ -256,7 +226,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Formation resets stored points and drops inventories above the structure")
+        .text("Formation clears stored protection and drops inventories above the structure")
         .placeNearTarget()
         .pointAt(util.vector().topOf(3, 3, 3));
     scene.idle(90);
@@ -272,7 +242,7 @@ public final class SteamerPonderScenes {
   }
 
   public static void protection(final SceneBuilder scene, final SceneBuildingUtil util) {
-    scene.title("honeycomb_steamer_protection", "Protection Points");
+    scene.title("honeycomb_steamer_protection", "Protection & Automation");
     scene.configureBasePlate(0, 0, 7);
     scene.showBasePlate();
     scene.idle(10);
@@ -324,7 +294,7 @@ public final class SteamerPonderScenes {
         .overlay()
         .showText(80)
         .text(
-            "When explosions or supported projectiles would destroy blocks, the steamer spends points to protect them")
+            "When explosions or supported projectiles would destroy blocks, the steamer uses stored protection to save them")
         .colored(PonderPalette.RED)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(tntPos))
@@ -348,14 +318,11 @@ public final class SteamerPonderScenes {
             10);
     scene.idle(10);
 
-    for (final BlockPos pos : List.of(leftBlock, centerBlock, rightBlock)) {
-      emitHoneyBurst(scene, util.vector().centerOf(pos));
-    }
     scene.overlay().showOutline(PonderPalette.GREEN, protectedBlocks, protectedBlocks, 80);
     scene
         .overlay()
         .showText(80)
-        .text("Each protected block bursts with honey particles")
+        .text("Protected blocks remain intact")
         .colored(PonderPalette.GREEN)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(centerBlock));
@@ -365,7 +332,8 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Every steamer on the body pays the cost; if any cannot pay, protection fails")
+        .text(
+            "Steamers on the same body share the burden; if any lacks protection, protection fails")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(centerBlock));
     scene.idle(90);
@@ -373,7 +341,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Comparators and Create Display Links can read the stored capacity")
+        .text("Comparators and Create Display Links can read the stored protection")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(leftSteamer));
     scene.idle(90);
@@ -386,16 +354,5 @@ public final class SteamerPonderScenes {
         .defaultBlockState()
         .setValue(SteamerBlock.FACING, facing)
         .setValue(SteamerBlock.LIT, lit);
-  }
-
-  private static void emitHoneyBurst(final SceneBuilder scene, final Vec3 center) {
-    final ParticleOptions particle = ModParticles.HONEY_PARTICLE.get();
-    for (int i = 0; i < HONEY_BURST_PARTICLES; i++) {
-      final double angle = Math.PI * 2.0 * i / HONEY_BURST_PARTICLES;
-      final Vec3 velocity = new Vec3(Math.cos(angle) * 0.12, 0.10, Math.sin(angle) * 0.12);
-      scene
-          .effects()
-          .emitParticles(center, scene.effects().simpleParticleEmitter(particle, velocity), 1, 1);
-    }
   }
 }
