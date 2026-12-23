@@ -3,6 +3,8 @@ package io.github.hamster5295.potatowarfare.integration.sable;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.mixinterface.clip_overwrite.ClipContextExtension;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import java.util.Optional;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -17,6 +19,22 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 
 /** Sable-aware launch raycast used to acquire tracking targets while ignoring the source body. */
 public final class SableProjectileRaycast {
+  private static final double ENTITY_HIT_INFLATION = 0.3;
+  private static final double RAY_OFFSET = 0.75;
+  private static final double[][] AIM_OFFSETS = {
+    {0.0, 0.0},
+    {RAY_OFFSET, 0.0},
+    {-RAY_OFFSET, 0.0},
+    {0.0, RAY_OFFSET},
+    {0.0, -RAY_OFFSET},
+    {RAY_OFFSET, RAY_OFFSET},
+    {-RAY_OFFSET, RAY_OFFSET},
+    {RAY_OFFSET, -RAY_OFFSET},
+    {-RAY_OFFSET, -RAY_OFFSET},
+  };
+
+  private record RayHit(TrackingTarget target, double distanceSq) {}
+
   public record TrackingTarget(@Nullable Entity entity, @Nullable SubLevel body, Vec3 localPoint) {
     public static TrackingTarget ofEntity(final Entity entity) {
       return new TrackingTarget(entity, null, Vec3.ZERO);
@@ -79,7 +97,45 @@ public final class SableProjectileRaycast {
     if (direction.lengthSqr() < 1.0E-6) {
       return null;
     }
-    final Vec3 end = origin.add(direction.normalize().scale(range));
+    final Vec3 forward = direction.normalize();
+    Vec3 right = forward.cross(new Vec3(0, 1, 0));
+    if (right.lengthSqr() < 1.0E-6) {
+      right = new Vec3(1, 0, 0);
+    } else {
+      right = right.normalize();
+    }
+    final Vec3 up = right.cross(forward).normalize();
+
+    RayHit best = null;
+    double bestOffsetSq = Double.MAX_VALUE;
+    for (final double[] offset : AIM_OFFSETS) {
+      final double offsetSq = offset[0] * offset[0] + offset[1] * offset[1];
+      final Vec3 rayOrigin = origin.add(right.scale(offset[0])).add(up.scale(offset[1]));
+      final RayHit hit =
+          findTargetOnRay(level, projectile, rayOrigin, forward, range, owner, sourceBody);
+      if (hit == null) {
+        continue;
+      }
+      if (best == null
+          || hit.distanceSq() < best.distanceSq()
+          || (hit.distanceSq() == best.distanceSq() && offsetSq < bestOffsetSq)) {
+        best = hit;
+        bestOffsetSq = offsetSq;
+      }
+    }
+    return best != null ? best.target() : null;
+  }
+
+  @Nullable
+  private static RayHit findTargetOnRay(
+      final Level level,
+      final Entity projectile,
+      final Vec3 origin,
+      final Vec3 direction,
+      final double range,
+      @Nullable final Entity owner,
+      @Nullable final SubLevel sourceBody) {
+    final Vec3 end = origin.add(direction.scale(range));
 
     final ClipContext clipContext =
         new ClipContext(
@@ -115,7 +171,8 @@ public final class SableProjectileRaycast {
 
     final AABB searchBox = new AABB(origin, end).inflate(1.0);
     final EntityHitResult entityHit =
-        net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+        findEntityHit(
+            level,
             projectile,
             origin,
             end,
@@ -143,7 +200,7 @@ public final class SableProjectileRaycast {
               }
               return true;
             },
-            0.3);
+            ENTITY_HIT_INFLATION);
 
     double entityDistanceSq = Double.MAX_VALUE;
     if (entityHit != null) {
@@ -152,11 +209,40 @@ public final class SableProjectileRaycast {
     }
 
     if (entityHit != null && entityDistanceSq <= blockDistanceSq) {
-      return TrackingTarget.ofEntity(entityHit.getEntity());
+      return new RayHit(TrackingTarget.ofEntity(entityHit.getEntity()), entityDistanceSq);
     }
     if (hitBody != null && bodyLocalPoint != null) {
-      return TrackingTarget.ofBody(hitBody, bodyLocalPoint);
+      return new RayHit(TrackingTarget.ofBody(hitBody, bodyLocalPoint), blockDistanceSq);
     }
     return null;
+  }
+
+  @Nullable
+  private static EntityHitResult findEntityHit(
+      final Level level,
+      final Entity projectile,
+      final Vec3 origin,
+      final Vec3 end,
+      final AABB searchBox,
+      final Predicate<Entity> predicate,
+      final double inflation) {
+    Entity nearestEntity = null;
+    Vec3 nearestHit = null;
+    double nearestDistanceSq = Double.MAX_VALUE;
+    for (final Entity candidate : level.getEntities(projectile, searchBox, predicate)) {
+      final AABB hitBox = candidate.getBoundingBox().inflate(inflation);
+      final Optional<Vec3> clipped = hitBox.clip(origin, end);
+      if (clipped.isEmpty() && !hitBox.contains(origin)) {
+        continue;
+      }
+      final Vec3 hit = clipped.orElse(origin);
+      final double distanceSq = origin.distanceToSqr(hit);
+      if (distanceSq < nearestDistanceSq) {
+        nearestEntity = candidate;
+        nearestHit = hit;
+        nearestDistanceSq = distanceSq;
+      }
+    }
+    return nearestEntity == null ? null : new EntityHitResult(nearestEntity, nearestHit);
   }
 }
