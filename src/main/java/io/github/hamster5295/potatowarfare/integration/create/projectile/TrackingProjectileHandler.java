@@ -11,10 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -52,27 +49,6 @@ public final class TrackingProjectileHandler {
             sourceBody);
     if (target != null) {
       TARGETS.put(projectile.getUUID(), target);
-      logLockOn(projectile, target);
-    }
-  }
-
-  private static void logLockOn(
-      final PotatoProjectileEntity projectile, final SableProjectileRaycast.TrackingTarget target) {
-    final Vec3 targetPosition = target.worldPosition();
-    final String targetName =
-        target.entity() != null ? target.entity().getName().getString() : "Sable sub-level";
-    final double distance =
-        targetPosition != null ? projectile.position().distanceTo(targetPosition) : 0.0;
-    final String message =
-        projectile.getItem().getHoverName().getString()
-            + " locked onto "
-            + targetName
-            + " ("
-            + Math.round(distance * 10.0) / 10.0
-            + " blocks)";
-    PotatoWarfareMod.LOGGER.info("[Tracking] {}", message);
-    if (projectile.getOwner() instanceof ServerPlayer player) {
-      player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.GOLD));
     }
   }
 
