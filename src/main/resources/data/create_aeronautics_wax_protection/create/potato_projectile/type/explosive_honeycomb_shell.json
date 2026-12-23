@@ -1,0 +1,17 @@
+{
+  "items": "create_aeronautics_wax_protection:explosive_honeycomb_shell",
+  "damage": 4,
+  "reload_ticks": 30,
+  "knockback": 1.0,
+  "velocity_multiplier": 1.1,
+  "gravity_multiplier": 0.9,
+  "drag": 0.99,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "on_block_hit": {
+    "type": "create_aeronautics_wax_protection:explode",
+    "power": 2.0,
+    "fire": false
+  }
+}

@@ -1,0 +1,166 @@
+package org.hamster5295.waxprotection.mixin;
+
+import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
+import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
+import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
+import dev.eriksonn.aeronautics.config.AeroConfig;
+import dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon.MountedPotatoCannonBlockEntity;
+import dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon.MountedPotatoCannonInventory;
+import dev.eriksonn.aeronautics.mixinterface.PotatoProjectileEntityExtension;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.hamster5295.waxprotection.common.ammo.BurstFireController;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoBehavior;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
+import org.hamster5295.waxprotection.integration.create.projectile.PotatoProjectileSpawner;
+import org.hamster5295.waxprotection.integration.sable.SableProjectileRaycast;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(MountedPotatoCannonBlockEntity.class)
+public abstract class MountedPotatoCannonBlockEntityMixin {
+  @Shadow private int initialAmmoReloadTicks;
+  @Shadow private int barrelTimer;
+  @Shadow private float recoilMagnitude;
+  @Shadow private boolean blocked;
+  @Shadow private double blockedLength;
+
+  @Unique @Nullable private ItemStack wax$burstAmmoStack;
+  @Unique @Nullable private PotatoCannonProjectileType wax$burstType;
+
+  @Shadow
+  private void resetToCharging() {
+    throw new AssertionError();
+  }
+
+  @Redirect(
+      method = "tick",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Ldev/eriksonn/aeronautics/content/blocks/mounted_potato_cannon/MountedPotatoCannonInventory;getAmmo()Lcom/simibubi/create/content/equipment/potatoCannon/PotatoCannonItem$Ammo;"))
+  private PotatoCannonItem.Ammo wax$captureAmmo(final MountedPotatoCannonInventory inventory) {
+    final PotatoCannonItem.Ammo ammo = inventory.getAmmo();
+    if (ammo != null) {
+      this.wax$burstAmmoStack = ammo.stack().copyWithCount(1);
+      this.wax$burstType = ammo.type();
+    } else {
+      this.wax$burstAmmoStack = null;
+      this.wax$burstType = null;
+    }
+    return ammo;
+  }
+
+  @Redirect(
+      method = "tick",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Ldev/eriksonn/aeronautics/content/blocks/mounted_potato_cannon/MountedPotatoCannonBlockEntity;resetToCharging()V"))
+  private void wax$onResetToCharging(final MountedPotatoCannonBlockEntity instance) {
+    final ItemStack ammoStack = this.wax$burstAmmoStack;
+    final PotatoCannonProjectileType type = this.wax$burstType;
+    this.wax$burstAmmoStack = null;
+    this.wax$burstType = null;
+
+    final AmmoBehavior behavior =
+        ammoStack != null ? AmmoContent.behavior(ammoStack) : AmmoBehavior.DEFAULT;
+    if (ammoStack == null
+        || type == null
+        || !behavior.hasBurst()
+        || !(instance.getLevel() instanceof ServerLevel serverLevel)) {
+      this.resetToCharging();
+      return;
+    }
+
+    this.resetToCharging();
+    this.initialAmmoReloadTicks = -1;
+    final ItemStack snapshot = ammoStack.copyWithCount(1);
+    final int remaining = behavior.burstCount() - 1;
+    final int[] left = {remaining};
+    BurstFireController.schedule(
+        serverLevel,
+        behavior.burstInterval(),
+        remaining,
+        behavior.burstInterval(),
+        () -> {
+          if (instance.isRemoved()) {
+            return false;
+          }
+          if (!(instance.getLevel() instanceof ServerLevel currentLevel)
+              || currentLevel != serverLevel) {
+            return false;
+          }
+          if (currentLevel.getBlockEntity(instance.getBlockPos()) != instance) {
+            return false;
+          }
+          this.wax$fireMountedVolley(instance, serverLevel, snapshot, type, behavior);
+          left[0]--;
+          if (left[0] <= 0) {
+            instance.resetAndUpdate();
+            instance.sendData();
+          }
+          return true;
+        });
+  }
+
+  @Unique
+  private void wax$fireMountedVolley(
+      final MountedPotatoCannonBlockEntity cannon,
+      final ServerLevel level,
+      final ItemStack ammoStack,
+      final PotatoCannonProjectileType type,
+      final AmmoBehavior behavior) {
+    Vec3 barrelPos = cannon.getBarrelPos();
+    final BlockState front =
+        level.getBlockState(
+            cannon
+                .getBlockPos()
+                .relative(cannon.getBlockState().getValue(DirectionalKineticBlock.FACING)));
+    if (this.blocked && Blocks.MANGROVE_TRAPDOOR == front.getBlock()) {
+      barrelPos =
+          new Vec3(
+                  cannon.getBlockPos().getX() + 0.5,
+                  cannon.getBlockPos().getY() + 0.5,
+                  cannon.getBlockPos().getZ() + 0.5)
+              .add(cannon.getAimingVector().scale(this.blockedLength / 1.725F));
+    }
+    final Vec3 motion = cannon.getAimingVector().scale((double) type.velocityMultiplier() * 2.0);
+    final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, cannon);
+    PotatoProjectileSpawner.spawnVolley(
+        level,
+        null,
+        barrelPos,
+        motion,
+        ammoStack,
+        null,
+        type,
+        false,
+        sourceBody,
+        behavior,
+        projectile -> {
+          if (projectile instanceof PotatoProjectileEntityExtension extension) {
+            extension.aeronautics$setDamageMultiplier(2);
+            extension.aeronautics$setIsFromMountedPotatoCannon(true);
+          }
+        });
+    this.recoilMagnitude =
+        ((float) type.split() / 2.0F)
+            * AeroConfig.server().physics.mountedPotatoCannonMagnitude.getF();
+    AllSoundEvents.FWOOMP.playOnServer(
+        level, cannon.getBlockPos(), 1, type.soundPitch() + level.random.nextFloat() * 0.2F);
+    this.barrelTimer = 0;
+    cannon.sendData();
+  }
+}

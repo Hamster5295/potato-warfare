@@ -11,12 +11,14 @@ import org.hamster5295.waxprotection.common.particles.ModParticles;
 import org.hamster5295.waxprotection.config.ProtectionConfig;
 import org.hamster5295.waxprotection.config.WaxProtectionConfig;
 import org.hamster5295.waxprotection.content.blocks.steamer.SteamerContent;
+import org.hamster5295.waxprotection.content.items.ammo.AmmoContent;
 import org.hamster5295.waxprotection.core.protection.ProtectionParticipantRegistry;
 import org.hamster5295.waxprotection.core.protection.ProtectionService;
 import org.hamster5295.waxprotection.event.BlockProtectedEvent;
 import org.hamster5295.waxprotection.event.ExplosionProtectionHandler;
 import org.hamster5295.waxprotection.integration.aeronautics.AeronauticsCreativeTabIntegration;
 import org.hamster5295.waxprotection.integration.create.CreateDisplayLinkIntegration;
+import org.hamster5295.waxprotection.integration.create.projectile.PotatoProjectileIntegration;
 import org.hamster5295.waxprotection.integration.sable.SableTargetResolver;
 import org.slf4j.Logger;
 
@@ -45,9 +47,16 @@ public class WaxProtectionMod {
     CompatLoader.registerOptional(modContainer, protectionService);
 
     SteamerContent.register(modEventBus);
+    AmmoContent.register(modEventBus);
     ModParticles.register(modEventBus);
     CreateDisplayLinkIntegration.register(modEventBus);
+    PotatoProjectileIntegration.register(modEventBus);
 
-    AeronauticsCreativeTabIntegration.addCreativeTabItem(SteamerContent.ITEM.getId());
+    AeronauticsCreativeTabIntegration.addCreativeTabItems(
+        SteamerContent.ITEM.getId(),
+        AmmoContent.INCENDIARY_HONEYCOMB_SHELL.getId(),
+        AmmoContent.EXPLOSIVE_HONEYCOMB_SHELL.getId(),
+        AmmoContent.TRACKING_HONEYCOMB_SHELL.getId(),
+        AmmoContent.BURST_HONEYCOMB_SHELL.getId());
   }
 }

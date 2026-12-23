@@ -10,4 +10,10 @@ public final class AeronauticsCreativeTabIntegration {
   public static void addCreativeTabItem(final ResourceLocation itemId) {
     Aeronautics.getRegistrate().addExtraItem(itemId);
   }
+
+  public static void addCreativeTabItems(final ResourceLocation... itemIds) {
+    for (final ResourceLocation itemId : itemIds) {
+      addCreativeTabItem(itemId);
+    }
+  }
 }

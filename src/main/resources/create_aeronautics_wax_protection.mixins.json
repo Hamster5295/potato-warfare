@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.hamster5295.waxprotection.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PotatoCannonItemMixin",
+    "MountedPotatoCannonBlockEntityMixin",
+    "PotatoProjectileEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
