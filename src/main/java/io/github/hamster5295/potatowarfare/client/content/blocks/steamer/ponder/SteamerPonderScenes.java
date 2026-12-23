@@ -1,21 +1,32 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.steamer.ponder;
 
+import dev.simulated_team.simulated.index.SimBlocks;
+import dev.simulated_team.simulated.index.SimItems;
+import dev.simulated_team.simulated.ponder.SmoothMovementUtils;
+import dev.simulated_team.simulated.ponder.instructions.CustomAnimateWorldSectionInstruction;
+import dev.simulated_team.simulated.ponder.instructions.OffsetBreakParticlesInstruction;
+import dev.simulated_team.simulated.ponder.instructions.PullTheAssemblerKronkInstruction;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock.MultiblockFrontLayout;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock.SteamerTier;
 import net.createmod.catnip.math.Pointing;
+import net.createmod.catnip.theme.Color;
 import net.createmod.ponder.api.PonderPalette;
+import net.createmod.ponder.api.element.ElementLink;
+import net.createmod.ponder.api.element.WorldSectionElement;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.createmod.ponder.api.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Ponder storyboards explaining the Honeycomb Steamer's gameplay. */
@@ -29,15 +40,15 @@ public final class SteamerPonderScenes {
     scene.idle(10);
 
     final BlockPos steamerPos = util.grid().at(2, 2, 3);
-    final BlockPos offBodyPos = util.grid().at(5, 1, 3);
+    final BlockPos assemblerPos = util.grid().at(5, 1, 3);
     final Selection platform = util.select().fromTo(1, 1, 2, 3, 1, 4);
     final Selection steamer = util.select().position(steamerPos);
-    final Selection offBody = util.select().position(offBodyPos);
+    final Selection assembly = platform.add(steamer);
+    final Selection assembler = util.select().position(assemblerPos);
 
     scene.world().showSection(platform, Direction.UP);
     scene.idle(10);
     scene.world().showSection(steamer, Direction.DOWN);
-    scene.world().showSection(offBody, Direction.DOWN);
     scene.idle(20);
 
     scene
@@ -51,17 +62,83 @@ public final class SteamerPonderScenes {
 
     scene
         .overlay()
-        .showControls(util.vector().blockSurface(offBodyPos, Direction.UP), Pointing.DOWN, 30)
+        .showControls(util.vector().blockSurface(steamerPos, Direction.UP), Pointing.DOWN, 30)
         .rightClick();
-    scene.idle(5);
-    scene.overlay().showOutline(PonderPalette.RED, offBody, offBody, 80);
+    scene.idle(10);
+    scene.overlay().showOutline(PonderPalette.RED, steamer, steamer, 80);
     scene
         .overlay()
         .showText(80)
-        .text("A steamer must be placed on a physical body to work")
+        .text("A steamer not placed on a physical body cannot be used")
         .colored(PonderPalette.RED)
         .placeNearTarget()
-        .pointAt(util.vector().centerOf(offBodyPos));
+        .pointAt(util.vector().centerOf(steamerPos));
+    scene.idle(90);
+
+    scene
+        .overlay()
+        .showControls(util.vector().centerOf(1, 1, 2), Pointing.RIGHT, 20)
+        .withItem(SimItems.HONEY_GLUE.asStack())
+        .rightClick();
+    scene.idle(6);
+    emitHoneyGlueDust(scene, new Vec3(1, 1, 2));
+    scene.idle(24);
+    scene
+        .overlay()
+        .showControls(util.vector().centerOf(steamerPos), Pointing.RIGHT, 20)
+        .withItem(SimItems.HONEY_GLUE.asStack())
+        .rightClick();
+    scene.idle(6);
+    emitHoneyGlueDust(scene, new Vec3(2, 2, 3));
+    scene.idle(10);
+    final AABB gluedArea = new AABB(1, 1, 2, 4, 3, 5);
+    scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "honey_glue", gluedArea, 80);
+    scene.idle(60);
+
+    scene.world().showSection(assembler, Direction.DOWN);
+    scene.idle(20);
+    scene
+        .overlay()
+        .showControls(util.vector().centerOf(assemblerPos), Pointing.RIGHT, 20)
+        .rightClick();
+    scene.idle(5);
+    final ElementLink<WorldSectionElement> assemblyLink =
+        scene.world().makeSectionIndependent(assembly);
+    scene.world().configureCenterOfRotation(assemblyLink, util.vector().centerOf(steamerPos));
+    scene.addInstruction(new PullTheAssemblerKronkInstruction(assemblerPos, true, false));
+    scene.idle(5);
+
+    scene.addInstruction(
+        CustomAnimateWorldSectionInstruction.rotate(
+            assemblyLink, new Vec3(0, 0, 18), 25, SmoothMovementUtils.cubicRise()));
+    scene.addInstruction(
+        CustomAnimateWorldSectionInstruction.move(
+            assemblyLink, new Vec3(0, 0.5, 0), 25, SmoothMovementUtils.quadraticRise()));
+    scene.idle(25);
+    scene.addInstruction(
+        CustomAnimateWorldSectionInstruction.rotate(
+            assemblyLink, new Vec3(0, 0, -18), 15, SmoothMovementUtils.cubicSmoothing()));
+    scene.addInstruction(
+        CustomAnimateWorldSectionInstruction.move(
+            assemblyLink, new Vec3(0, -0.5, 0), 15, SmoothMovementUtils.quadraticRise()));
+    scene.idle(15);
+
+    scene.world().setBlock(assemblerPos, Blocks.AIR.defaultBlockState(), false);
+    scene.addInstruction(
+        new OffsetBreakParticlesInstruction(
+            AABB.unitCubeFromLowerCorner(new Vec3(5, 1, 3)),
+            SimBlocks.PHYSICS_ASSEMBLER.getDefaultState()));
+
+    scene.overlay().showOutline(PonderPalette.GREEN, assembly, assembly, 80);
+    scene
+        .overlay()
+        .showText(80)
+        .text(
+            "Honeycomb Steamers must be placed on a physical body; they only work on a physical body!")
+        .colored(PonderPalette.GREEN)
+        .placeNearTarget()
+        .pointAt(util.vector().centerOf(steamerPos))
+        .attachKeyFrame();
     scene.idle(90);
 
     scene
@@ -72,7 +149,7 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Right-click a steamer on a physical body to open its interface")
+        .text("Right-click the steamer to open its interface")
         .colored(PonderPalette.INPUT)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(steamerPos))
@@ -102,28 +179,11 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("While burning honeycomb, it builds up protection for its physical body")
+        .text("While smelting honeycomb, it builds up protection for its physical body")
         .colored(PonderPalette.OUTPUT)
         .placeNearTarget()
         .pointAt(util.vector().centerOf(steamerPos))
         .attachKeyFrame();
-    scene.idle(90);
-
-    scene
-        .overlay()
-        .showText(80)
-        .text("Fuel alone is not enough; honeycomb is required to build protection")
-        .colored(PonderPalette.RED)
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(steamerPos));
-    scene.idle(90);
-
-    scene
-        .overlay()
-        .showText(80)
-        .text("A standalone steamer provides basic protection; build a multiblock for more")
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(steamerPos));
     scene.idle(90);
     scene.markAsFinished();
   }
@@ -354,5 +414,14 @@ public final class SteamerPonderScenes {
         .defaultBlockState()
         .setValue(SteamerBlock.FACING, facing)
         .setValue(SteamerBlock.LIT, lit);
+  }
+
+  private static void emitHoneyGlueDust(final SceneBuilder scene, final Vec3 pos) {
+    final DustParticleOptions particle =
+        new DustParticleOptions(new Color(255, 232, 142).asVectorF(), 1.0F);
+    scene
+        .effects()
+        .emitParticles(
+            pos, scene.effects().particleEmitterWithinBlockSpace(particle, Vec3.ZERO), 10.0F, 2);
   }
 }

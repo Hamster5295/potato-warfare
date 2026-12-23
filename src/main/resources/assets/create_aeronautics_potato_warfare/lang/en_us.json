@@ -10,13 +10,6 @@
   "create_aeronautics_potato_warfare.configuration.mediumSteamerCapacity": "Medium steamer capacity",
   "create_aeronautics_potato_warfare.configuration.largeSteamerCapacity": "Large steamer capacity",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "Honeycomb Steamer",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1": "Honeycomb Steamers protect blocks on a Sable physical body",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_2": "A steamer must be placed on a physical body to work",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "Right-click a steamer on a physical body to open its interface",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "Insert honeycomb as input and any furnace fuel",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "While burning honeycomb, it builds up protection for its physical body",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "Fuel alone is not enough; honeycomb is required to build protection",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_7": "A standalone steamer provides basic protection; build a multiblock for more",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "Multiblock Steamers",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "A complete 2×2×2 cube forms a Medium Steamer with higher protection capacity",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "Only the bottom-right block of each side shows the front face",
@@ -34,5 +27,11 @@
   "create_aeronautics_potato_warfare.ponder.mod_name": "Create Aeronautics: Potato Warfare",
   "itemGroup.create_aeronautics_potato_warfare": "Create Aeronautics: Potato Warfare",
   "item.create_aeronautics_potato_warfare.boosted_carrot": "Boosted Carrot",
-  "item.create_aeronautics_potato_warfare.ember_potato": "Ember Potato"
+  "item.create_aeronautics_potato_warfare.ember_potato": "Ember Potato",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1": "Honeycomb Steamers protect blocks on a Sable physical body",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_2": "A steamer not placed on a physical body cannot be used",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "Honeycomb Steamers must be placed on a physical body; they only work on a physical body!",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "Right-click the steamer to open its interface",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "Insert honeycomb as input and any furnace fuel",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "While smelting honeycomb, it builds up protection for its physical body"
 }

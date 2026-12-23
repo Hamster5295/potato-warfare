@@ -10,13 +10,6 @@
   "create_aeronautics_potato_warfare.configuration.mediumSteamerCapacity": "中等蒸炉容量上限",
   "create_aeronautics_potato_warfare.configuration.largeSteamerCapacity": "大蒸炉容量上限",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "蜜脾蒸炉",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1": "蜜脾蒸炉可以保护物理结构上的方块",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_2": "蜜脾蒸炉必须放置在物理结构上才能工作",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "右键物理结构上的蒸炉可以打开界面",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "放入蜜脾作为原料，并加入任意熔炉燃料",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "燃烧蜜脾时，蒸炉会为所在物理结构积累保护能力",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "只有燃料还不够；必须加入蜜脾才能积累保护能力",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_7": "单个蒸炉提供基础保护；搭建多方块结构可以储存更多保护",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "多方块蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "完整的 2×2×2 立方体组成中型蒸炉，可储存更多保护",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "每个侧面只有右下角方块显示正面纹理",
@@ -34,5 +27,11 @@
   "create_aeronautics_potato_warfare.ponder.mod_name": "航空学: 土豆战争",
   "itemGroup.create_aeronautics_potato_warfare": "航空学: 土豆战争",
   "item.create_aeronautics_potato_warfare.boosted_carrot": "加力萝卜",
-  "item.create_aeronautics_potato_warfare.ember_potato": "余烬马铃薯"
+  "item.create_aeronautics_potato_warfare.ember_potato": "余烬马铃薯",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1": "蜜脾蒸炉可以保护物理结构上的方块",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_2": "未放在物理结构上的蒸炉无法使用",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "蜜脾蒸炉必须放在物理结构上，它只能在物理结构上工作！",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "右键蒸炉打开界面",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "放入蜜脾作为原料，并加入任意熔炉燃料",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "烧炼蜜脾时，蒸炉会为所在物理结构积累保护能力"
 }
