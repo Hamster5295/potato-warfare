@@ -22,7 +22,7 @@ public final class ModCreativeTabs {
           () ->
               CreativeModeTab.builder()
                   .title(Component.translatable("itemGroup.create_aeronautics_potato_warfare"))
-                  .icon(() -> new ItemStack(SteamerContent.ITEM.get()))
+                  .icon(() -> new ItemStack(AmmoContent.EMBER_POTATO.get()))
                   .displayItems(
                       (parameters, output) -> {
                         output.accept(SteamerContent.ITEM.get());
