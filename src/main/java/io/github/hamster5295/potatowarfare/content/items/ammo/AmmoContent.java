@@ -26,8 +26,8 @@ public final class AmmoContent {
                               .build())
                       .component(
                           AmmoComponents.AMMO_BEHAVIOR.get(),
-                          new AmmoBehavior(1, 1, true, 64.0, 0.18F)),
-                  1.0F));
+                          new AmmoBehavior(1, 1, true, 64.0, 0.36F)),
+                  2.0F));
 
   public static final DeferredItem<Item> EMBER_POTATO =
       ITEMS.register(

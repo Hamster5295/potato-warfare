@@ -1,9 +1,9 @@
 {
   "items": "create_aeronautics_potato_warfare:boosted_carrot",
-  "damage": 4,
+  "damage": 8,
   "knockback": 0.1,
   "reload_ticks": 10,
-  "velocity_multiplier": 2.0,
+  "velocity_multiplier": 0.6,
   "gravity_multiplier": 0.0,
   "drag": 1.0,
   "render_mode": {
@@ -13,12 +13,12 @@
   },
   "on_block_hit": {
     "type": "create_aeronautics_potato_warfare:explode",
-    "radius": 1.0,
+    "radius": 2.0,
     "fire": false
   },
   "on_entity_hit": {
     "type": "create_aeronautics_potato_warfare:explode_entity",
-    "radius": 1.0,
+    "radius": 2.0,
     "fire": false
   }
 }

@@ -12,7 +12,7 @@ public final class AmmoBehaviors {
   private static final List<Rule> RULES = new ArrayList<>();
 
   static {
-    register(ModTags.SEED_AMMO, new AmmoBehavior(3, 1, false, 64.0, 0.15F));
+    register(ModTags.SEED_AMMO, new AmmoBehavior(3, 2, false, 64.0, 0.15F));
   }
 
   private AmmoBehaviors() {}
