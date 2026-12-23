@@ -40,7 +40,7 @@ public final class SteamerPonderScenes {
     scene.idle(10);
 
     final BlockPos steamerPos = util.grid().at(2, 2, 3);
-    final BlockPos assemblerPos = util.grid().at(5, 1, 3);
+    final BlockPos assemblerPos = util.grid().at(3, 2, 3);
     final Selection platform = util.select().fromTo(1, 1, 2, 3, 1, 4);
     final Selection steamer = util.select().position(steamerPos);
     final Selection assembly = platform.add(steamer);
@@ -82,6 +82,8 @@ public final class SteamerPonderScenes {
         .rightClick();
     scene.idle(6);
     emitHoneyGlueDust(scene, new Vec3(1, 1, 2));
+    final AABB glueStart = AABB.unitCubeFromLowerCorner(new Vec3(1, 1, 2));
+    scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, glueStart, glueStart, 30);
     scene.idle(24);
     scene
         .overlay()
@@ -90,9 +92,8 @@ public final class SteamerPonderScenes {
         .rightClick();
     scene.idle(6);
     emitHoneyGlueDust(scene, new Vec3(2, 2, 3));
-    scene.idle(10);
     final AABB gluedArea = new AABB(1, 1, 2, 4, 3, 5);
-    scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, "honey_glue", gluedArea, 80);
+    scene.overlay().chaseBoundingBoxOutline(PonderPalette.OUTPUT, glueStart, gluedArea, 80);
     scene.idle(60);
 
     scene.world().showSection(assembler, Direction.DOWN);
@@ -103,7 +104,7 @@ public final class SteamerPonderScenes {
         .rightClick();
     scene.idle(5);
     final ElementLink<WorldSectionElement> assemblyLink =
-        scene.world().makeSectionIndependent(assembly);
+        scene.world().makeSectionIndependent(assembly.add(assembler));
     scene.world().configureCenterOfRotation(assemblyLink, util.vector().centerOf(steamerPos));
     scene.addInstruction(new PullTheAssemblerKronkInstruction(assemblerPos, true, false));
     scene.idle(5);
@@ -126,7 +127,8 @@ public final class SteamerPonderScenes {
     scene.world().setBlock(assemblerPos, Blocks.AIR.defaultBlockState(), false);
     scene.addInstruction(
         new OffsetBreakParticlesInstruction(
-            AABB.unitCubeFromLowerCorner(new Vec3(5, 1, 3)),
+            AABB.unitCubeFromLowerCorner(
+                new Vec3(assemblerPos.getX(), assemblerPos.getY(), assemblerPos.getZ())),
             SimBlocks.PHYSICS_ASSEMBLER.getDefaultState()));
 
     scene.overlay().showOutline(PonderPalette.GREEN, assembly, assembly, 80);
@@ -158,14 +160,14 @@ public final class SteamerPonderScenes {
 
     scene
         .overlay()
-        .showControls(util.vector().blockSurface(steamerPos, Direction.UP), Pointing.DOWN, 50)
+        .showControls(util.vector().blockSurface(steamerPos, Direction.UP), Pointing.DOWN, 30)
         .withItem(new ItemStack(Items.HONEYCOMB));
     scene.idle(30);
     scene
         .overlay()
-        .showControls(util.vector().blockSurface(steamerPos, Direction.UP), Pointing.DOWN, 50)
+        .showControls(util.vector().blockSurface(steamerPos, Direction.UP), Pointing.DOWN, 30)
         .withItem(new ItemStack(Items.COAL));
-    scene.idle(20);
+    scene.idle(30);
     scene
         .overlay()
         .showText(80)
