@@ -46,7 +46,7 @@ authors="Hamster5295"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-A Create: Aeronautics extension adding farming warfare, protection steamers, and custom ammunition.
+A Create: Aeronautics extension adding potato warfare, protection steamers, and custom ammunition.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

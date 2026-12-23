@@ -1,0 +1,58 @@
+package io.github.hamster5295.potatowarfare.bootstrap;
+
+import com.mojang.logging.LogUtils;
+import io.github.hamster5295.potatowarfare.api.PotatoWarfareApi;
+import io.github.hamster5295.potatowarfare.common.creative.ModCreativeTabs;
+import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
+import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
+import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
+import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
+import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipantRegistry;
+import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
+import io.github.hamster5295.potatowarfare.event.BlockProtectedEvent;
+import io.github.hamster5295.potatowarfare.event.ExplosionProtectionHandler;
+import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkIntegration;
+import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
+import io.github.hamster5295.potatowarfare.integration.sable.SableTargetResolver;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+
+@Mod(PotatoWarfareMod.MODID)
+public class PotatoWarfareMod {
+  public static final String MODID = "create_aeronautics_potato_warfare";
+  public static final Logger LOGGER = LogUtils.getLogger();
+
+  public PotatoWarfareMod(final IEventBus modEventBus, final ModContainer modContainer) {
+    PotatoWarfareConfig.register(modContainer);
+
+    final ProtectionParticipantRegistry participantRegistry = new ProtectionParticipantRegistry();
+    SteamerContent.registerProtection(participantRegistry);
+
+    final ProtectionService protectionService =
+        new ProtectionService(
+            new SableTargetResolver(participantRegistry),
+            ProtectionConfig::protectionCostPerBlock,
+            BlockProtectedEvent::post);
+    PotatoWarfareApi.install(protectionService);
+
+    final ExplosionProtectionHandler explosionHandler =
+        new ExplosionProtectionHandler(protectionService);
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOW, explosionHandler::onExplosionDetonate);
+
+    CompatLoader.registerOptional(modContainer, protectionService);
+
+    SteamerContent.register(modEventBus);
+    AmmoComponents.register(modEventBus);
+    AmmoContent.register(modEventBus);
+    ModCreativeTabs.register(modEventBus);
+    ModParticles.register(modEventBus);
+    CreateDisplayLinkIntegration.register(modEventBus);
+    PotatoProjectileIntegration.register(modEventBus);
+  }
+}

@@ -11,7 +11,7 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-rootProject.name = 'create-aeronautics-farming-warfare'
+rootProject.name = 'create-aeronautics-potato-warfare'
 
 def localMavenDir = new File(settingsDir, 'gradle/local-maven')
 def neoForgeMirrorBase = 'https://maven.creeperhost.net/'
