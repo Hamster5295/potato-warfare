@@ -57,9 +57,7 @@ public final class PotatoProjectileSpawner {
       if (!allowRecovery || i != 0) {
         ((AmmoProjectileAccess) projectile).pw$setRecoveryChance(0.0F);
       }
-      if (behavior.tracking() || type.gravityMultiplier() == 0.0F) {
-        projectile.accelerationPower = 0.0;
-      }
+      projectile.accelerationPower = behavior.accelerationPower();
 
       projectile.setPos(barrelPos.x, barrelPos.y, barrelPos.z);
       projectile.setDeltaMovement(splitMotion);

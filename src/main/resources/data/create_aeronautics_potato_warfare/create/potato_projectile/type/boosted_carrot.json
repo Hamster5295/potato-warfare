@@ -3,7 +3,7 @@
   "damage": 8,
   "knockback": 0.1,
   "reload_ticks": 10,
-  "velocity_multiplier": 0.6,
+  "velocity_multiplier": 1.0,
   "gravity_multiplier": 0.0,
   "drag": 1.0,
   "render_mode": {

@@ -12,8 +12,9 @@ public record AmmoBehavior(
     int burstInterval,
     boolean tracking,
     double trackingRange,
-    float trackingTurnRate) {
-  public static final AmmoBehavior DEFAULT = new AmmoBehavior(1, 1, false, 64.0, 0.15F);
+    float trackingTurnRate,
+    double accelerationPower) {
+  public static final AmmoBehavior DEFAULT = new AmmoBehavior(1, 1, false, 64.0, 0.15F, 0.1);
 
   public static final Codec<AmmoBehavior> CODEC =
       RecordCodecBuilder.create(
@@ -34,7 +35,10 @@ public record AmmoBehavior(
                           .forGetter(AmmoBehavior::trackingRange),
                       Codec.FLOAT
                           .optionalFieldOf("tracking_turn_rate", 0.15F)
-                          .forGetter(AmmoBehavior::trackingTurnRate))
+                          .forGetter(AmmoBehavior::trackingTurnRate),
+                      Codec.DOUBLE
+                          .optionalFieldOf("acceleration_power", 0.1)
+                          .forGetter(AmmoBehavior::accelerationPower))
                   .apply(instance, AmmoBehavior::new));
 
   public AmmoBehavior {
@@ -42,6 +46,7 @@ public record AmmoBehavior(
     burstInterval = Math.max(1, burstInterval);
     trackingRange = Math.max(1.0, trackingRange);
     trackingTurnRate = Math.max(0.0F, Math.min(1.0F, trackingTurnRate));
+    accelerationPower = Math.max(0.0, accelerationPower);
   }
 
   public boolean hasBurst() {

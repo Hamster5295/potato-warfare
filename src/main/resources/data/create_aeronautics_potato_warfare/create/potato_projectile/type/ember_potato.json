@@ -2,7 +2,7 @@
   "items": "create_aeronautics_potato_warfare:ember_potato",
   "damage": 10,
   "knockback": 0.2,
-  "reload_ticks": 15,
+  "reload_ticks": 30,
   "velocity_multiplier": 2.0,
   "gravity_multiplier": 0.1,
   "drag": 0.99,

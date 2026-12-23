@@ -37,7 +37,6 @@ public final class TrackingProjectileHandler {
     if (!behavior.tracking()) {
       return;
     }
-    projectile.accelerationPower = 0.0;
     final Vec3 direction = projectile.getDeltaMovement();
     if (direction.lengthSqr() < 1.0E-6) {
       return;
@@ -88,11 +87,6 @@ public final class TrackingProjectileHandler {
     }
 
     final AmmoBehavior behavior = AmmoComponents.behavior(projectile.getItem());
-    if (behavior.tracking()
-        || (projectile.getProjectileType() != null
-            && projectile.getProjectileType().gravityMultiplier() == 0.0F)) {
-      projectile.accelerationPower = 0.0;
-    }
 
     final UUID id = projectile.getUUID();
     final SableProjectileRaycast.TrackingTarget target = TARGETS.get(id);
