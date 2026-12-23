@@ -11,13 +11,6 @@
   "create_aeronautics_potato_warfare.configuration.largeSteamerCapacity": "Large steamer capacity",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "Honeycomb Steamer",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "Multiblock Steamers",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "A complete 2×2×2 cube forms a Medium Steamer with higher protection capacity",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "Only the bottom-right block of each side shows the front face",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "The minimum-corner block becomes the controller; any member opens the shared interface",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "Adding the surrounding blocks upgrades it to a 3×3×3 Large Steamer",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "For a 3×3×3, the middle block of each side shows the front face",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_6": "Formation clears stored protection and drops inventories above the structure",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_7": "Breaking any member dissolves the structure into standalone steamers",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.header": "Protection & Automation",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "Hoppers, funnels and mechanical arms can insert honeycomb and fuel from any side",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "When explosions or supported projectiles would destroy blocks, the steamer uses stored protection to save them",
@@ -33,5 +26,10 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "Honeycomb Steamers must be placed on a physical body; they only work on a physical body!",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "Right-click the steamer to open its interface",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "Insert honeycomb as input and any furnace fuel",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "While smelting honeycomb, it builds up protection for its physical body"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "While smelting honeycomb, it builds up protection for its physical body",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "A complete 2×2×2 cube forms a Medium Steamer with stronger protection capability",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "Right-click any block to open the steamer interface",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "Steamers can be stacked up to 3×3×3",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "When building a larger steamer, items in the original steamer drop out and its stored protection is lost",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "Breaking any member dissolves the structure into standalone steamers"
 }

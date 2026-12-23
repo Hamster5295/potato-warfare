@@ -216,34 +216,17 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("A complete 2×2×2 cube forms a Medium Steamer with higher protection capacity")
+        .text("A complete 2×2×2 cube forms a Medium Steamer with stronger protection capability")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(controller))
         .attachKeyFrame();
     scene.idle(90);
 
-    final Selection mediumFronts =
-        util.select()
-            .position(2, 1, 2)
-            .add(util.select().position(3, 1, 2))
-            .add(util.select().position(2, 1, 3))
-            .add(util.select().position(3, 1, 3));
-    scene.overlay().showOutline(PonderPalette.INPUT, mediumFronts, mediumFronts, 80);
+    scene.overlay().showOutline(PonderPalette.OUTPUT, medium, medium, 80);
     scene
         .overlay()
         .showText(80)
-        .text("Only the bottom-right block of each side shows the front face")
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(3, 1, 3));
-    scene.idle(90);
-
-    final Selection controllerSelection = util.select().position(controller);
-    scene.overlay().showOutline(PonderPalette.OUTPUT, controllerSelection, controllerSelection, 80);
-    scene
-        .overlay()
-        .showText(80)
-        .text(
-            "The minimum-corner block becomes the controller; any member opens the shared interface")
+        .text("Right-click any block to open the steamer interface")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(controller));
     scene.idle(90);
@@ -262,31 +245,17 @@ public final class SteamerPonderScenes {
     scene
         .overlay()
         .showText(80)
-        .text("Adding the surrounding blocks upgrades it to a 3×3×3 Large Steamer")
+        .text("Steamers can be stacked up to 3×3×3")
         .placeNearTarget()
         .pointAt(util.vector().centerOf(3, 2, 3))
         .attachKeyFrame();
     scene.idle(90);
 
-    final Selection largeFronts =
-        util.select()
-            .position(3, 2, 2)
-            .add(util.select().position(3, 2, 4))
-            .add(util.select().position(4, 2, 3))
-            .add(util.select().position(2, 2, 3));
-    scene.overlay().showOutline(PonderPalette.INPUT, largeFronts, largeFronts, 80);
     scene
         .overlay()
         .showText(80)
-        .text("For a 3×3×3, the middle block of each side shows the front face")
-        .placeNearTarget()
-        .pointAt(util.vector().centerOf(3, 2, 3));
-    scene.idle(90);
-
-    scene
-        .overlay()
-        .showText(80)
-        .text("Formation clears stored protection and drops inventories above the structure")
+        .text(
+            "When building a larger steamer, items in the original steamer drop out and its stored protection is lost")
         .placeNearTarget()
         .pointAt(util.vector().topOf(3, 3, 3));
     scene.idle(90);

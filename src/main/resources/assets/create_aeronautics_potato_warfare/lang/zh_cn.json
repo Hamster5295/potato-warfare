@@ -11,13 +11,6 @@
   "create_aeronautics_potato_warfare.configuration.largeSteamerCapacity": "大蒸炉容量上限",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.header": "蜜脾蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.header": "多方块蒸炉",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "完整的 2×2×2 立方体组成中型蒸炉，可储存更多保护",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "每个侧面只有右下角方块显示正面纹理",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "最小角落的方块成为控制器，任意成员都可以打开共享界面",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "补上周围的方块后升级为 3×3×3 大型蒸炉",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "3×3×3 蒸炉的每个侧面中层中心方块显示正面纹理",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_6": "成型会清空已储存的保护，并把库存掉落在结构上方",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_7": "破坏任意成员会解散结构，剩余方块变为独立蒸炉",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.header": "保护与自动化",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_1": "漏斗、机械漏斗和动力臂可以从任意面输入蜜脾和燃料",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "当爆炸或受支持的弹射物即将破坏方块时，蒸炉会消耗储存的保护来保住它们",
@@ -33,5 +26,10 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_3": "蜜脾蒸炉必须放在物理结构上，它只能在物理结构上工作！",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_4": "右键蒸炉打开界面",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_5": "放入蜜脾作为原料，并加入任意熔炉燃料",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "烧炼蜜脾时，蒸炉会为所在物理结构积累保护能力"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_6": "烧炼蜜脾时，蒸炉会为所在物理结构积累保护能力",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_1": "完整的 2×2×2 立方体组成中型蒸炉，有更强的保护能力",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "右键任意方块可打开蒸炉界面",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "蒸炉最大可堆叠到 3×3×3",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "构建更大蒸炉时，原本的小蒸炉内物品将掉出，且原有保护能力丢失",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "破坏任意成员会解散结构，剩余方块变为独立蒸炉"
 }
