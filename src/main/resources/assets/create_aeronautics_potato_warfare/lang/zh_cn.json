@@ -31,5 +31,9 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "右键任意方块可打开蒸炉界面",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "蒸炉最大可堆叠到 3×3×3",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "构建更大蒸炉时，原本的小蒸炉内物品将掉出，且原有保护能力丢失",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "破坏任意成员会解散结构，剩余方块变为独立蒸炉"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "破坏任意成员会解散结构，剩余方块变为独立蒸炉",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.header": "多个蒸炉",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_1": "在物理结构上放置多个独立的蒸炉是不明智的……",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_2": "防御时，两个蒸炉均会被消耗",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "任意一个蒸炉防御失效都会导致结构被炸毁"
 }

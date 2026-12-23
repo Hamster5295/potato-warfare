@@ -188,6 +188,85 @@ public final class SteamerPonderScenes {
     scene.markAsFinished();
   }
 
+  public static void multipleSteamers(final SceneBuilder scene, final SceneBuildingUtil util) {
+    scene.title("honeycomb_steamer_multiple_steamers", "Multiple Steamers");
+    scene.configureBasePlate(0, 0, 7);
+    scene.showBasePlate();
+    scene.idle(10);
+
+    final BlockPos firstSteamerPos = util.grid().at(2, 2, 3);
+    final BlockPos secondSteamerPos = util.grid().at(3, 2, 3);
+    final BlockPos tntPos = util.grid().at(3, 2, 2);
+    final Selection platform = util.select().fromTo(1, 1, 2, 3, 1, 4);
+    final Selection firstSteamer = util.select().position(firstSteamerPos);
+    final Selection secondSteamer = util.select().position(secondSteamerPos);
+    final Selection steamers = firstSteamer.add(secondSteamer);
+    final Selection tnt = util.select().position(tntPos);
+
+    scene.world().showSection(platform, Direction.UP);
+    scene.idle(10);
+    scene.world().showSection(firstSteamer, Direction.DOWN);
+    scene.idle(30);
+
+    scene.world().showSection(secondSteamer, Direction.DOWN);
+    scene.idle(20);
+    scene
+        .overlay()
+        .showText(80)
+        .text("Placing multiple separate steamers on a physical body is unwise...")
+        .colored(PonderPalette.RED)
+        .placeNearTarget()
+        .pointAt(util.vector().centerOf(secondSteamerPos))
+        .attachKeyFrame();
+    scene.idle(90);
+
+    scene.overlay().showOutline(PonderPalette.OUTPUT, steamers, steamers, 80);
+    scene
+        .overlay()
+        .showText(80)
+        .text("When defending, both steamers are drained")
+        .placeNearTarget()
+        .pointAt(util.vector().centerOf(firstSteamerPos));
+    scene.idle(90);
+
+    scene.world().showSection(tnt, Direction.DOWN);
+    scene.idle(20);
+    scene.world().setBlock(tntPos, Blocks.AIR.defaultBlockState(), false);
+    scene.world().setBlock(secondSteamerPos, Blocks.AIR.defaultBlockState(), false);
+    scene.world().setBlock(util.grid().at(3, 1, 2), Blocks.AIR.defaultBlockState(), false);
+    scene.world().setBlock(util.grid().at(3, 1, 3), Blocks.AIR.defaultBlockState(), false);
+    scene.world().setBlock(util.grid().at(3, 1, 4), Blocks.AIR.defaultBlockState(), false);
+    scene
+        .effects()
+        .emitParticles(
+            util.vector().centerOf(tntPos),
+            scene.effects().simpleParticleEmitter(ParticleTypes.EXPLOSION, Vec3.ZERO),
+            1,
+            1);
+    scene
+        .effects()
+        .emitParticles(
+            util.vector().centerOf(secondSteamerPos),
+            scene.effects().simpleParticleEmitter(ParticleTypes.SMOKE, new Vec3(0.1, 0.05, 0.1)),
+            2,
+            10);
+    scene.idle(10);
+
+    scene
+        .overlay()
+        .chaseBoundingBoxOutline(
+            PonderPalette.RED, "explosion_gap", new AABB(3, 1, 2, 4, 3, 5), 80);
+    scene
+        .overlay()
+        .showText(80)
+        .text("If any one steamer fails to defend, the structure will be destroyed")
+        .colored(PonderPalette.RED)
+        .placeNearTarget()
+        .pointAt(util.vector().centerOf(3, 1, 3).add(0, 0.6, 0));
+    scene.idle(90);
+    scene.markAsFinished();
+  }
+
   public static void multiblock(final SceneBuilder scene, final SceneBuildingUtil util) {
     scene.title("honeycomb_steamer_multiblock", "Multiblock Steamers");
     scene.configureBasePlate(0, 0, 7);

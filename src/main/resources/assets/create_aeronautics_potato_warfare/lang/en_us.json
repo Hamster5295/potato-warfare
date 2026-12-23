@@ -31,5 +31,9 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_2": "Right-click any block to open the steamer interface",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_3": "Steamers can be stacked up to 3×3×3",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4": "When building a larger steamer, items in the original steamer drop out and its stored protection is lost",
-  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "Breaking any member dissolves the structure into standalone steamers"
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5": "Breaking any member dissolves the structure into standalone steamers",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.header": "Multiple Steamers",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_1": "Placing multiple separate steamers on a physical body is unwise...",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_2": "When defending, both steamers are drained",
+  "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiple_steamers.text_3": "If any one steamer fails to defend, the structure will be destroyed"
 }
