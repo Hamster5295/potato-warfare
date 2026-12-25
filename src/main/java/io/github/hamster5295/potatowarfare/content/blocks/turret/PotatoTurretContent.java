@@ -2,7 +2,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -30,8 +30,9 @@ public final class PotatoTurretContent {
           "potato_turret_top",
           () -> new PotatoTurretTopBlock(PotatoTurretTopBlock.createProperties()));
 
-  public static final DeferredItem<BlockItem> ITEM =
-      ITEMS.registerSimpleBlockItem("potato_turret", BLOCK);
+  public static final DeferredItem<PotatoTurretBlockItem> ITEM =
+      ITEMS.register(
+          "potato_turret", () -> new PotatoTurretBlockItem(BLOCK.get(), new Item.Properties()));
 
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PotatoTurretBlockEntity>>
       BLOCK_ENTITY =

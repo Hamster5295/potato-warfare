@@ -38,6 +38,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private final PotatoTurretAimController aim = new PotatoTurretAimController();
 
   @Nullable private UUID controllingPlayerId;
+  @Nullable private PotatoTurretSeatBinding seatBinding;
   private boolean clientControlled;
   private float chargeTimer;
   private int burstShotsRemaining;
@@ -396,6 +397,9 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (this.controllingPlayerId != null) {
       tag.putUUID("ControllingPlayer", this.controllingPlayerId);
     }
+    if (this.seatBinding != null) {
+      this.seatBinding.writeTo(tag);
+    }
   }
 
   @Override
@@ -424,6 +428,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
             : ItemStack.EMPTY;
     this.controllingPlayerId =
         tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
+    this.seatBinding = PotatoTurretSeatBinding.readFrom(tag);
   }
 
   @Override

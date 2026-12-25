@@ -7,6 +7,7 @@ import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBindingEvents;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
@@ -45,6 +46,7 @@ public class PotatoWarfareMod {
     final ExplosionProtectionHandler explosionHandler =
         new ExplosionProtectionHandler(protectionService);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOW, explosionHandler::onExplosionDetonate);
+    NeoForge.EVENT_BUS.addListener(PotatoTurretBindingEvents::onRightClickBlock);
 
     CompatLoader.registerOptional(modContainer, protectionService);
 

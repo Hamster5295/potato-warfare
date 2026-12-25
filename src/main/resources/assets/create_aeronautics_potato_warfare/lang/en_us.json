@@ -42,5 +42,9 @@
   "block.create_aeronautics_potato_warfare.potato_turret_top": "Potato Turret Top",
   "message.create_aeronautics_potato_warfare.turret.too_far_away": "You are too far away!",
   "message.create_aeronautics_potato_warfare.turret.controlling": "Controlling: %1$s",
-  "message.create_aeronautics_potato_warfare.turret.stopped_controlling": "Stopped controlling: %1$s"
+  "message.create_aeronautics_potato_warfare.turret.stopped_controlling": "Stopped controlling: %1$s",
+  "tooltip.create_aeronautics_potato_warfare.turret.seat_bound": "Bound to a seat at %1$s, %2$s, %3$s",
+  "tooltip.create_aeronautics_potato_warfare.turret.seat_unbind": "Right-click in the air to clear the binding",
+  "message.create_aeronautics_potato_warfare.turret.seat_bound": "Bound to seat at %1$s, %2$s, %3$s",
+  "message.create_aeronautics_potato_warfare.turret.seat_unbound": "Seat binding cleared"
 }
