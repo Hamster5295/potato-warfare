@@ -8,7 +8,7 @@
   "drag": 1.0,
   "render_mode": {
     "type": "create:toward_motion",
-    "sprite_angle_offset": 0,
+    "sprite_angle_offset": 140,
     "spin": 1.0
   },
   "on_block_hit": {
