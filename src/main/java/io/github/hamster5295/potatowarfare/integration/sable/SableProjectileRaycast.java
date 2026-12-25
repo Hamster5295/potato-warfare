@@ -109,20 +109,21 @@ public final class SableProjectileRaycast {
       }
     }
 
-    final Vec3 worldDirection = body.logicalPose().transformNormal(localDirection);
-    if (worldDirection.lengthSqr() < 1.0E-6) {
+    if (localDirection.lengthSqr() < 1.0E-6) {
       return false;
     }
-    final Vec3 worldOrigin = body.logicalPose().transformPosition(localOrigin);
-    final Vec3 worldEnd = worldOrigin.add(worldDirection.normalize().scale(range));
-    final BlockHitResult hit =
-        level.clip(
-            new ClipContext(
-                worldOrigin,
-                worldEnd,
-                ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE,
-                CollisionContext.empty()));
+    final Vec3 end = localOrigin.add(localDirection.normalize().scale(range));
+    final ClipContext clipContext =
+        new ClipContext(
+            localOrigin,
+            end,
+            ClipContext.Block.COLLIDER,
+            ClipContext.Fluid.NONE,
+            CollisionContext.empty());
+    if (clipContext instanceof ClipContextExtension extension) {
+      extension.sable$setDoNotProject(true);
+    }
+    final BlockHitResult hit = level.clip(clipContext);
     if (hit.getType() == HitResult.Type.MISS) {
       return false;
     }

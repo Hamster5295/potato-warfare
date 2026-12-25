@@ -368,8 +368,9 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final Vec3 localMuzzle =
         this.getMuzzlePosition(
             orientation, this.aim.getHorizontal(1.0F), this.aim.getVertical(1.0F));
+    final Vec3 localAim = orientation.localToWorld(this.aim.getAimVector());
     return SableProjectileRaycast.intersectsSourceBody(
-        level, sourceBody, localMuzzle, this.aim.getAimVector(), SELF_HIT_CHECK_RANGE);
+        level, sourceBody, localMuzzle, localAim, SELF_HIT_CHECK_RANGE);
   }
 
   private static boolean isExplosive(final PotatoCannonProjectileType type) {
