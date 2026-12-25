@@ -27,7 +27,7 @@ public final class AmmoContent {
                       .component(
                           AmmoComponents.AMMO_BEHAVIOR.get(),
                           new AmmoBehavior(1, 1, true, 64.0, 0.72F, 0.2)),
-                  2.0F));
+                  4.0F));
 
   public static final DeferredItem<Item> EMBER_POTATO =
       ITEMS.register(
@@ -41,7 +41,7 @@ public final class AmmoContent {
                               .nutrition(2)
                               .saturationModifier(0.5F)
                               .build()),
-                  3.0F));
+                  6.0F));
 
   public static final DeferredItem<Item> HOT_ROLL =
       ITEMS.register(

@@ -13,12 +13,12 @@
   },
   "on_block_hit": {
     "type": "create_aeronautics_potato_warfare:explode",
-    "radius": 2.0,
+    "radius": 4.0,
     "fire": false
   },
   "on_entity_hit": {
     "type": "create_aeronautics_potato_warfare:explode_entity",
-    "radius": 2.0,
+    "radius": 4.0,
     "fire": false
   }
 }
