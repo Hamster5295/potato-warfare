@@ -16,6 +16,7 @@ import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import io.github.hamster5295.potatowarfare.event.BlockProtectedEvent;
 import io.github.hamster5295.potatowarfare.event.ExplosionProtectionHandler;
 import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkIntegration;
+import io.github.hamster5295.potatowarfare.integration.create.arm.PotatoTurretArmIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
 import io.github.hamster5295.potatowarfare.integration.sable.SableTargetResolver;
 import net.neoforged.bus.api.EventPriority;
@@ -57,6 +58,7 @@ public class PotatoWarfareMod {
     ModCreativeTabs.register(modEventBus);
     ModParticles.register(modEventBus);
     CreateDisplayLinkIntegration.register(modEventBus);
+    PotatoTurretArmIntegration.register(modEventBus);
     PotatoProjectileIntegration.register(modEventBus);
   }
 }
