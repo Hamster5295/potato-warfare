@@ -125,7 +125,7 @@ public class PotatoTurretBlock extends KineticBlock
         }
       }
     }
-    return Shapes.box(minX * 16.0, minY * 16.0, minZ * 16.0, maxX * 16.0, maxY * 16.0, maxZ * 16.0);
+    return Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
   }
 
   @Override
