@@ -39,7 +39,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
 
   @Nullable private UUID controllingPlayerId;
   @Nullable private PotatoTurretSeatBinding seatBinding;
-  private boolean clientControlled;
+  private boolean aimActive;
   private float chargeTimer;
   private int burstShotsRemaining;
   private int burstShotTimer;
@@ -47,6 +47,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   @Nullable private PotatoCannonProjectileType cachedProjectileType;
   private float lastSyncedTargetHorizontal = Float.NaN;
   private float lastSyncedTargetVertical = Float.NaN;
+  private boolean lastSyncedAimActive;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -91,17 +92,17 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       return;
     }
     if (this.level.isClientSide) {
-      this.aim.tick(this.clientControlled);
+      this.aim.tick(this.aimActive);
       return;
     }
     if (!(this.level instanceof ServerLevel serverLevel)) {
       return;
     }
 
-    this.updateControl(serverLevel);
-    final boolean controlled = this.controllingPlayerId != null;
-    this.aim.tick(controlled);
-    this.syncTargetIfChanged();
+    final boolean active = this.updateAiming(serverLevel);
+    this.aimActive = active;
+    this.aim.tick(active);
+    this.syncAimIfChanged();
     this.tickFiring(serverLevel);
   }
 
@@ -143,6 +144,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       return ItemInteractionResult.SUCCESS;
     }
     this.controllingPlayerId = player.getUUID();
+    this.aimActive = true;
     this.aim.setTargetFromPlayer(player);
     player.displayClientMessage(
         Component.translatable(
@@ -179,21 +181,28 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return true;
   }
 
-  private void updateControl(final ServerLevel level) {
-    if (this.controllingPlayerId == null) {
-      return;
+  private boolean updateAiming(final ServerLevel serverLevel) {
+    if (this.controllingPlayerId != null) {
+      final ServerPlayer player = this.resolveControllingPlayer();
+      if (player == null
+          || player.isRemoved()
+          || !player.isAlive()
+          || player.isSpectator()
+          || player.isCrouching()
+          || player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
+        this.stopControlling(player != null);
+      } else {
+        this.aim.setTargetFromPlayer(player);
+        return true;
+      }
     }
-    final ServerPlayer player = this.resolveControllingPlayer();
-    if (player == null
-        || player.isRemoved()
-        || !player.isAlive()
-        || player.isSpectator()
-        || player.isCrouching()
-        || player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
-      this.stopControlling(player != null);
-      return;
+
+    final ServerPlayer seated = this.resolveSeatedPlayer(serverLevel);
+    if (seated != null) {
+      this.aim.setTargetFromPlayer(seated);
+      return true;
     }
-    this.aim.setTargetFromPlayer(player);
+    return false;
   }
 
   private void stopControlling(final boolean notify) {
@@ -209,7 +218,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
             true);
       }
     }
-    this.sync();
+    this.setChanged();
   }
 
   private void sync() {
@@ -219,16 +228,23 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
   }
 
-  private void syncTargetIfChanged() {
+  private void syncAimIfChanged() {
     final float horizontal = this.aim.getTargetedHorizontal();
     final float vertical = this.aim.getTargetedVertical();
     if (Float.isNaN(this.lastSyncedTargetHorizontal)
         || horizontal != this.lastSyncedTargetHorizontal
-        || vertical != this.lastSyncedTargetVertical) {
+        || vertical != this.lastSyncedTargetVertical
+        || this.aimActive != this.lastSyncedAimActive) {
       this.lastSyncedTargetHorizontal = horizontal;
       this.lastSyncedTargetVertical = vertical;
+      this.lastSyncedAimActive = this.aimActive;
       this.sendData();
     }
+  }
+
+  @Nullable
+  private ServerPlayer resolveSeatedPlayer(final ServerLevel serverLevel) {
+    return this.seatBinding != null ? this.seatBinding.findSeatedPlayer(serverLevel) : null;
   }
 
   private void tickFiring(final ServerLevel serverLevel) {
@@ -381,9 +397,9 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     super.write(tag, registries, clientPacket);
     tag.putFloat("TargetedHorizontalRotation", this.aim.getTargetedHorizontal());
     tag.putFloat("TargetedVerticalRotation", this.aim.getTargetedVertical());
+    tag.putBoolean("AimActive", this.aimActive);
 
     if (clientPacket) {
-      tag.putBoolean("Controlling", this.controllingPlayerId != null || this.clientControlled);
       return;
     }
 
@@ -410,11 +426,13 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final float targetVertical = tag.getFloat("TargetedVerticalRotation");
     if (clientPacket) {
       this.aim.setTarget(targetHorizontal, targetVertical);
-      this.clientControlled = tag.getBoolean("Controlling");
+      this.aimActive = tag.getBoolean("AimActive");
       return;
     }
 
-    this.aim.load(targetHorizontal, targetVertical);
+    if (tag.contains("TargetedHorizontalRotation") && tag.contains("TargetedVerticalRotation")) {
+      this.aim.load(targetHorizontal, targetVertical);
+    }
     if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
       this.inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
     }
