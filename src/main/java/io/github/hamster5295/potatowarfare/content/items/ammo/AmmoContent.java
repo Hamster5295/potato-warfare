@@ -18,7 +18,7 @@ public final class AmmoContent {
           () ->
               new ExplosiveFoodItem(
                   new Item.Properties()
-                      .stacksTo(16)
+                      .stacksTo(64)
                       .food(
                           new FoodProperties.Builder()
                               .nutrition(4)
@@ -35,7 +35,7 @@ public final class AmmoContent {
           () ->
               new ExplosiveFoodItem(
                   new Item.Properties()
-                      .stacksTo(16)
+                      .stacksTo(64)
                       .food(
                           new FoodProperties.Builder()
                               .nutrition(2)
@@ -49,7 +49,7 @@ public final class AmmoContent {
           () ->
               new ExplosiveFoodItem(
                   new Item.Properties()
-                      .stacksTo(16)
+                      .stacksTo(64)
                       .food(
                           new FoodProperties.Builder()
                               .nutrition(6)
