@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
+import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretGeometry;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretOrientation;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 
-/** Renders the rotating cog and independently pitched/yawed head of the Potato Turret. */
+/** Renders the rotating cog, shaft and independently aimed cannon of the Potato Turret. */
 public final class PotatoTurretRenderer
     extends KineticBlockEntityRenderer<PotatoTurretBlockEntity> {
   public PotatoTurretRenderer(final BlockEntityRendererProvider.Context context) {
@@ -35,7 +36,7 @@ public final class PotatoTurretRenderer
     final BlockState state = blockEntity.getBlockState();
     final Direction up = PotatoTurretBlock.getUp(state);
     final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
-    final float angle = getKineticAngle(blockEntity, state, up);
+    final float angle = getKineticAngle(blockEntity, up);
 
     poseStack.pushPose();
     applyOrientation(poseStack, orientation);
@@ -52,19 +53,25 @@ public final class PotatoTurretRenderer
 
     final float yaw = blockEntity.getRenderHorizontal(partialTicks);
     final float pitch = blockEntity.getRenderVertical(partialTicks);
-    poseStack.translate(0.5D, 1.5D, 0.5D);
+    poseStack.translate(
+        PotatoTurretGeometry.MOUNT_POINT.x,
+        PotatoTurretGeometry.MOUNT_POINT.y,
+        PotatoTurretGeometry.MOUNT_POINT.z);
     poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-    poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
-    poseStack.translate(-0.5D, -0.5D, -0.5D);
+    poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+    poseStack.translate(
+        -PotatoTurretGeometry.CANNON_PIVOT.x,
+        -PotatoTurretGeometry.CANNON_PIVOT.y,
+        -PotatoTurretGeometry.CANNON_PIVOT.z);
 
-    CachedBuffers.partial(PotatoTurretPartialModels.HEAD, state)
+    CachedBuffers.partial(PotatoTurretPartialModels.CANNON, state)
         .light(light)
         .renderInto(poseStack, buffer.getBuffer(RenderType.cutoutMipped()));
     poseStack.popPose();
   }
 
   private static float getKineticAngle(
-      final PotatoTurretBlockEntity blockEntity, final BlockState state, final Direction up) {
+      final PotatoTurretBlockEntity blockEntity, final Direction up) {
     final float angle =
         KineticBlockEntityRenderer.getAngleForBe(
             blockEntity, blockEntity.getBlockPos(), up.getAxis());
@@ -79,13 +86,13 @@ public final class PotatoTurretRenderer
     final Matrix3f basis =
         new Matrix3f(
             (float) x.x,
-            (float) y.x,
-            (float) z.x,
             (float) x.y,
-            (float) y.y,
-            (float) z.y,
             (float) x.z,
+            (float) y.x,
+            (float) y.y,
             (float) y.z,
+            (float) z.x,
+            (float) z.y,
             (float) z.z);
     poseStack.translate(0.5D, 0.5D, 0.5D);
     poseStack.mulPose(new Quaternionf().setFromNormalized(basis));

@@ -24,14 +24,16 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Kinetic base and controller of the 1x2x1 Potato Turret multiblock. */
+/** Kinetic base and controller of the Potato Turret. */
 public class PotatoTurretBlock extends KineticBlock
     implements IBE<PotatoTurretBlockEntity>, ICogWheel {
   public static final EnumProperty<Direction> UP = EnumProperty.create("up", Direction.class);
+  private static final VoxelShape[] SHAPES = createShapes();
 
   public PotatoTurretBlock(final BlockBehaviour.Properties properties) {
     super(properties);
@@ -80,7 +82,50 @@ public class PotatoTurretBlock extends KineticBlock
       final BlockGetter level,
       final BlockPos pos,
       final CollisionContext context) {
-    return Shapes.block();
+    return SHAPES[state.getValue(UP).ordinal()];
+  }
+
+  private static VoxelShape[] createShapes() {
+    final VoxelShape[] shapes = new VoxelShape[Direction.values().length];
+    for (final Direction up : Direction.values()) {
+      shapes[up.ordinal()] =
+          Shapes.or(
+              createBox(up, 0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
+              createBox(up, 1.0, 6.0, 1.0, 15.0, 15.0, 15.0));
+    }
+    return shapes;
+  }
+
+  private static VoxelShape createBox(
+      final Direction up,
+      final double x1,
+      final double y1,
+      final double z1,
+      final double x2,
+      final double y2,
+      final double z2) {
+    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
+    double minX = Double.POSITIVE_INFINITY;
+    double minY = Double.POSITIVE_INFINITY;
+    double minZ = Double.POSITIVE_INFINITY;
+    double maxX = Double.NEGATIVE_INFINITY;
+    double maxY = Double.NEGATIVE_INFINITY;
+    double maxZ = Double.NEGATIVE_INFINITY;
+    for (final double x : new double[] {x1, x2}) {
+      for (final double y : new double[] {y1, y2}) {
+        for (final double z : new double[] {z1, z2}) {
+          final Vec3 corner = new Vec3(x / 16.0 - 0.5, y / 16.0 - 0.5, z / 16.0 - 0.5);
+          final Vec3 world = orientation.localToWorld(corner).add(0.5, 0.5, 0.5);
+          minX = Math.min(minX, world.x);
+          minY = Math.min(minY, world.y);
+          minZ = Math.min(minZ, world.z);
+          maxX = Math.max(maxX, world.x);
+          maxY = Math.max(maxY, world.y);
+          maxZ = Math.max(maxZ, world.z);
+        }
+      }
+    }
+    return Shapes.box(minX * 16.0, minY * 16.0, minZ * 16.0, maxX * 16.0, maxY * 16.0, maxZ * 16.0);
   }
 
   @Override

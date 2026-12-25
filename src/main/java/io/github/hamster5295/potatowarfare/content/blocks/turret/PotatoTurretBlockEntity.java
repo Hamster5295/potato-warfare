@@ -321,8 +321,14 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       final PotatoCannonProjectileType type,
       final AmmoBehavior behavior) {
     final PotatoTurretOrientation orientation = this.getOrientation();
+    final float yaw = this.aim.getHorizontal(1.0F);
+    final float pitch = this.aim.getVertical(1.0F);
     final Vec3 aimVector = orientation.localToWorld(this.aim.getAimVector());
-    final Vec3 barrelPos = this.getAimPivot(orientation).add(aimVector.scale(1.25));
+    final Vec3 mountPoint =
+        Vec3.atCenterOf(this.worldPosition)
+            .add(orientation.localToWorld(PotatoTurretGeometry.mountOffsetFromCenter()));
+    final Vec3 barrelPos =
+        mountPoint.add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(yaw, pitch)));
     final Vec3 motion = aimVector.scale((double) type.velocityMultiplier() * 2.0);
     final Entity owner = this.resolveControllingPlayer();
     final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, this);
@@ -382,10 +388,6 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
 
   private Vec3 getControlCenter() {
     return Vec3.atCenterOf(this.worldPosition);
-  }
-
-  private Vec3 getAimPivot(final PotatoTurretOrientation orientation) {
-    return Vec3.atCenterOf(this.worldPosition).add(orientation.localY());
   }
 
   @Override

@@ -7,11 +7,12 @@ import net.minecraft.resources.ResourceLocation;
 /** Client-only partial models used by the Potato Turret renderer. */
 public final class PotatoTurretPartialModels {
   public static final PartialModel COG =
-      PartialModel.of(ResourceLocation.fromNamespaceAndPath("create", "block/cogwheel"));
-  public static final PartialModel HEAD =
+      PartialModel.of(
+          ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "block/potato_turret/cog"));
+  public static final PartialModel CANNON =
       PartialModel.of(
           ResourceLocation.fromNamespaceAndPath(
-              PotatoWarfareMod.MODID, "block/potato_turret/head"));
+              PotatoWarfareMod.MODID, "block/potato_turret/cannon"));
   public static final PartialModel SHAFT =
       PartialModel.of(
           ResourceLocation.fromNamespaceAndPath(

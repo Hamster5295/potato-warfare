@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Holds and smooths the Potato Turret's yaw and pitch angles. */
 final class PotatoTurretAimController {
-  private static final float DEFAULT_HORIZONTAL = 180.0F;
+  private static final float DEFAULT_HORIZONTAL = 0.0F;
   private static final float MIN_VERTICAL = -60.0F;
   private static final float MAX_VERTICAL = 60.0F;
 
@@ -22,7 +22,7 @@ final class PotatoTurretAimController {
     final Vec3 localLook = orientation.worldToLocal(player.getLookAngle());
     final double horizontalSq = localLook.x * localLook.x + localLook.z * localLook.z;
     if (horizontalSq > 1.0E-6) {
-      this.targetedHorizontal = (float) Math.toDegrees(Math.atan2(-localLook.x, -localLook.z));
+      this.targetedHorizontal = (float) Math.toDegrees(Math.atan2(localLook.x, localLook.z));
     }
     final float vertical = (float) Math.toDegrees(-Math.asin(Mth.clamp(localLook.y, -1.0, 1.0)));
     this.targetedVertical = Mth.clamp(vertical, MIN_VERTICAL, MAX_VERTICAL);
@@ -67,12 +67,6 @@ final class PotatoTurretAimController {
   }
 
   Vec3 getAimVector() {
-    final double horizontalRad = Math.toRadians(this.horizontal);
-    final double verticalRad = Math.toRadians(this.vertical);
-    final double cosVertical = Math.cos(verticalRad);
-    return new Vec3(
-        -Math.sin(horizontalRad) * cosVertical,
-        -Math.sin(verticalRad),
-        -Math.cos(horizontalRad) * cosVertical);
+    return PotatoTurretGeometry.aimVector(this.horizontal, this.vertical);
   }
 }
