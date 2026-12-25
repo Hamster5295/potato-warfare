@@ -13,6 +13,8 @@ import rbasamoyai.ritchiesprojectilelib.RitchiesProjectileLib;
 /** Keeps chunks loaded around our custom long-range ammo projectiles while they fly. */
 @EventBusSubscriber(modid = PotatoWarfareMod.MODID)
 public final class LongRangeProjectileHandler {
+  private static final int LONG_RANGE_TTL_TICKS = 160;
+
   private LongRangeProjectileHandler() {}
 
   @SubscribeEvent
@@ -23,10 +25,20 @@ public final class LongRangeProjectileHandler {
     if (projectile.level().isClientSide || !(projectile.level() instanceof ServerLevel level)) {
       return;
     }
-    if (projectile.isRemoved() || projectile.getStuckEntity() != null) {
+    if (projectile.isRemoved()) {
       return;
     }
     if (!projectile.getItem().is(ModTags.LONG_RANGE_AMMO)) {
+      return;
+    }
+    final AmmoProjectileAccess access = (AmmoProjectileAccess) projectile;
+    final int age = access.pw$getLongRangeAge() + 1;
+    access.pw$setLongRangeAge(age);
+    if (age >= LONG_RANGE_TTL_TICKS) {
+      projectile.discard();
+      return;
+    }
+    if (projectile.getStuckEntity() != null) {
       return;
     }
     final ChunkPos chunk = projectile.chunkPosition();
