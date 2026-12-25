@@ -34,6 +34,11 @@ public final class PotatoTurretRenderer
       final int overlay) {
     super.renderSafe(blockEntity, partialTicks, poseStack, buffer, light, overlay);
 
+    final SuperByteBuffer shaft =
+        CachedBuffers.partial(PotatoTurretPartialModels.SHAFT, blockEntity.getBlockState());
+    KineticBlockEntityRenderer.renderRotatingBuffer(
+        blockEntity, shaft, poseStack, buffer.getBuffer(RenderType.solid()), light);
+
     final float yaw = blockEntity.getRenderHorizontal(partialTicks);
     final float pitch = blockEntity.getRenderVertical(partialTicks);
     poseStack.pushPose();

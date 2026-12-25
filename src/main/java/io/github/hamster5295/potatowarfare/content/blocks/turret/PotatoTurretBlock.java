@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -45,6 +46,12 @@ public class PotatoTurretBlock extends KineticBlock
   @Override
   public Direction.Axis getRotationAxis(final BlockState state) {
     return Direction.Axis.Y;
+  }
+
+  @Override
+  public boolean hasShaftTowards(
+      final LevelReader level, final BlockPos pos, final BlockState state, final Direction face) {
+    return face == Direction.DOWN;
   }
 
   @Override
