@@ -13,6 +13,18 @@ public final class PotatoTurretPartialModels {
       PartialModel.of(
           ResourceLocation.fromNamespaceAndPath(
               PotatoWarfareMod.MODID, "block/potato_turret/cannon"));
+  public static final PartialModel CANNON_BARREL =
+      PartialModel.of(
+          ResourceLocation.fromNamespaceAndPath(
+              "aeronautics", "block/mounted_potato_cannon/partials/barrel"));
+  public static final PartialModel CANNON_BELLOW =
+      PartialModel.of(
+          ResourceLocation.fromNamespaceAndPath(
+              "aeronautics", "block/mounted_potato_cannon/partials/bellow"));
+  public static final PartialModel CANNON_COG =
+      PartialModel.of(
+          ResourceLocation.fromNamespaceAndPath(
+              "aeronautics", "block/mounted_potato_cannon/partials/cog"));
   public static final PartialModel SHAFT =
       PartialModel.of(
           ResourceLocation.fromNamespaceAndPath(

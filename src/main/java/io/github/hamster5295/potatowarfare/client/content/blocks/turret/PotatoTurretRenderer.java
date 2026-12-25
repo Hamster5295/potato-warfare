@@ -64,9 +64,47 @@ public final class PotatoTurretRenderer
         -PotatoTurretGeometry.CANNON_PIVOT.y,
         -PotatoTurretGeometry.CANNON_PIVOT.z);
 
+    final var cannonBuffer = buffer.getBuffer(RenderType.cutoutMipped());
     CachedBuffers.partial(PotatoTurretPartialModels.CANNON, state)
         .light(light)
-        .renderInto(poseStack, buffer.getBuffer(RenderType.cutoutMipped()));
+        .renderInto(poseStack, cannonBuffer);
+
+    final float barrelDistance = blockEntity.getBarrelDistance(partialTicks);
+    poseStack.pushPose();
+    poseStack.translate(0.0D, 0.0D, barrelDistance);
+    CachedBuffers.partial(PotatoTurretPartialModels.CANNON_BARREL, state)
+        .light(light)
+        .renderInto(poseStack, cannonBuffer);
+    poseStack.popPose();
+
+    final float bellowDistance = blockEntity.getBellowDistance(partialTicks);
+    poseStack.pushPose();
+    poseStack.translate(0.0D, -bellowDistance, 0.0D);
+    CachedBuffers.partial(PotatoTurretPartialModels.CANNON_BELLOW, state)
+        .light(light)
+        .renderInto(poseStack, cannonBuffer);
+    poseStack.popPose();
+
+    poseStack.pushPose();
+    poseStack.translate(0.0D, bellowDistance, 0.0D);
+    poseStack.translate(0.5D, 0.5D, 0.0D);
+    poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+    poseStack.translate(-0.5D, -0.5D, 0.0D);
+    CachedBuffers.partial(PotatoTurretPartialModels.CANNON_BELLOW, state)
+        .light(light)
+        .renderInto(poseStack, cannonBuffer);
+    poseStack.popPose();
+
+    final float cannonCogAngle = blockEntity.getCannonCogAngle(partialTicks);
+    poseStack.pushPose();
+    poseStack.translate(0.5D, 0.5D, 0.0D);
+    poseStack.mulPose(Axis.ZP.rotationDegrees(cannonCogAngle));
+    poseStack.translate(-0.5D, -0.5D, 0.0D);
+    CachedBuffers.partial(PotatoTurretPartialModels.CANNON_COG, state)
+        .light(light)
+        .renderInto(poseStack, cannonBuffer);
+    poseStack.popPose();
+
     poseStack.popPose();
   }
 

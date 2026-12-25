@@ -20,6 +20,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -49,6 +50,10 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float lastSyncedTargetVertical = Float.NaN;
   private boolean lastSyncedAimActive;
   private boolean pendingAimSnap;
+  private int firingAnimationTicks = PotatoTurretFiringAnimation.MAX_TICKS;
+  private float previousCannonCogAngle;
+  private float cannonCogAngle;
+  private float cannonCogAnimationSpeed;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -94,12 +99,16 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     if (this.level.isClientSide) {
       this.aim.tick(this.aimActive);
+      this.tickClientFiringAnimation();
       return;
     }
     if (!(this.level instanceof ServerLevel serverLevel)) {
       return;
     }
 
+    if (this.firingAnimationTicks < PotatoTurretFiringAnimation.MAX_TICKS) {
+      this.firingAnimationTicks++;
+    }
     final boolean active = this.updateAiming(serverLevel);
     this.aimActive = active;
     this.aim.tick(active);
@@ -353,6 +362,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
         sourceBody,
         behavior,
         null);
+    this.firingAnimationTicks = 0;
+    this.sync();
     AllSoundEvents.FWOOMP.playOnServer(
         level, this.worldPosition, 1.0F, type.soundPitch() + level.random.nextFloat() * 0.2F);
   }
@@ -391,6 +402,36 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return level.getServer().getPlayerList().getPlayer(playerId);
   }
 
+  public float getBarrelDistance(final float partialTicks) {
+    return PotatoTurretFiringAnimation.barrelDistance(this.firingAnimationTicks - 1 + partialTicks);
+  }
+
+  public float getBellowDistance(final float partialTicks) {
+    return PotatoTurretFiringAnimation.bellowDistance(this.firingAnimationTicks - 1 + partialTicks);
+  }
+
+  public float getCannonCogAngle(final float partialTicks) {
+    return Mth.lerp(partialTicks, this.previousCannonCogAngle, this.cannonCogAngle);
+  }
+
+  private void tickClientFiringAnimation() {
+    if (this.firingAnimationTicks < PotatoTurretFiringAnimation.MAX_TICKS) {
+      this.firingAnimationTicks++;
+    }
+
+    this.previousCannonCogAngle = this.cannonCogAngle;
+    float targetSpeed = (float) ((1.0 - Math.exp(-Math.abs(this.getSpeed()) / 32.0)) * 32.0 * 0.3);
+    if (this.firingAnimationTicks > 0 && this.firingAnimationTicks <= 3) {
+      targetSpeed = Math.max(targetSpeed, 75.0F * this.firingAnimationTicks);
+    }
+    this.cannonCogAnimationSpeed += (targetSpeed - this.cannonCogAnimationSpeed) * 0.3F;
+    this.cannonCogAngle += this.cannonCogAnimationSpeed;
+    if (this.cannonCogAngle > 360.0F) {
+      this.cannonCogAngle -= 360.0F;
+      this.previousCannonCogAngle -= 360.0F;
+    }
+  }
+
   private PotatoTurretOrientation getOrientation() {
     return PotatoTurretOrientation.of(PotatoTurretBlock.getUp(this.getBlockState()));
   }
@@ -408,6 +449,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     tag.putBoolean("AimActive", this.aimActive);
     final boolean snapAim = this.pendingAimSnap;
     tag.putBoolean("SnapAim", snapAim);
+    tag.putInt("FiringAnimationTicks", this.firingAnimationTicks);
 
     if (clientPacket) {
       if (snapAim) {
@@ -435,6 +477,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   protected void read(
       final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
     super.read(tag, registries, clientPacket);
+    if (tag.contains("FiringAnimationTicks")) {
+      this.firingAnimationTicks = tag.getInt("FiringAnimationTicks");
+    } else {
+      this.firingAnimationTicks = PotatoTurretFiringAnimation.MAX_TICKS;
+    }
     final float targetHorizontal = tag.getFloat("TargetedHorizontalRotation");
     final float targetVertical = tag.getFloat("TargetedVerticalRotation");
     if (clientPacket) {
