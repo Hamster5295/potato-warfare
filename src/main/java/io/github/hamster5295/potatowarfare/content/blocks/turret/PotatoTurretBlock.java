@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -126,6 +127,21 @@ public class PotatoTurretBlock extends KineticBlock
       }
     }
     return Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
+  }
+
+  @Override
+  public void setPlacedBy(
+      final Level level,
+      final BlockPos pos,
+      final BlockState state,
+      @Nullable final LivingEntity placer,
+      final ItemStack stack) {
+    super.setPlacedBy(level, pos, state, placer, stack);
+    if (!level.isClientSide
+        && placer instanceof Player player
+        && level.getBlockEntity(pos) instanceof PotatoTurretBlockEntity turret) {
+      turret.initializeAimFromPlacer(player);
+    }
   }
 
   @Override

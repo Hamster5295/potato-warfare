@@ -48,6 +48,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float lastSyncedTargetHorizontal = Float.NaN;
   private float lastSyncedTargetVertical = Float.NaN;
   private boolean lastSyncedAimActive;
+  private boolean pendingAimSnap;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -127,6 +128,14 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return this.insertAmmo(serverPlayer, stack, hand)
         ? ItemInteractionResult.SUCCESS
         : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+  }
+
+  public void initializeAimFromPlacer(final Player player) {
+    final float yaw = PotatoTurretInitialFacing.initialYaw(this.getOrientation(), player.getYRot());
+    this.aim.load(yaw, 0.0F);
+    this.aimActive = false;
+    this.pendingAimSnap = true;
+    this.sync();
   }
 
   private ItemInteractionResult toggleControl(final ServerPlayer player) {
@@ -397,8 +406,13 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     tag.putFloat("TargetedHorizontalRotation", this.aim.getTargetedHorizontal());
     tag.putFloat("TargetedVerticalRotation", this.aim.getTargetedVertical());
     tag.putBoolean("AimActive", this.aimActive);
+    final boolean snapAim = this.pendingAimSnap;
+    tag.putBoolean("SnapAim", snapAim);
 
     if (clientPacket) {
+      if (snapAim) {
+        this.pendingAimSnap = false;
+      }
       return;
     }
 
@@ -424,7 +438,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final float targetHorizontal = tag.getFloat("TargetedHorizontalRotation");
     final float targetVertical = tag.getFloat("TargetedVerticalRotation");
     if (clientPacket) {
-      this.aim.setTarget(targetHorizontal, targetVertical);
+      if (tag.getBoolean("SnapAim")) {
+        this.aim.load(targetHorizontal, targetVertical);
+      } else {
+        this.aim.setTarget(targetHorizontal, targetVertical);
+      }
       this.aimActive = tag.getBoolean("AimActive");
       return;
     }
