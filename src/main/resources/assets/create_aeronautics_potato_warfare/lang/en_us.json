@@ -45,5 +45,11 @@
   "tooltip.create_aeronautics_potato_warfare.turret.seat_bound": "Bound to a seat at %1$s, %2$s, %3$s",
   "tooltip.create_aeronautics_potato_warfare.turret.seat_unbind": "Right-click in the air to clear the binding",
   "message.create_aeronautics_potato_warfare.turret.seat_bound": "Bound to seat at %1$s, %2$s, %3$s",
-  "message.create_aeronautics_potato_warfare.turret.seat_unbound": "Seat binding cleared"
+  "message.create_aeronautics_potato_warfare.turret.seat_unbound": "Seat binding cleared",
+  "create_aeronautics_potato_warfare.turret.limit.pitch": "Pitch Limits",
+  "create_aeronautics_potato_warfare.turret.limit.yaw": "Yaw Limits",
+  "create_aeronautics_potato_warfare.turret.limit.max_elevation": "Max Elevation",
+  "create_aeronautics_potato_warfare.turret.limit.max_depression": "Max Depression",
+  "create_aeronautics_potato_warfare.turret.limit.max_left_yaw": "Max Left Yaw",
+  "create_aeronautics_potato_warfare.turret.limit.max_right_yaw": "Max Right Yaw"
 }

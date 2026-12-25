@@ -59,6 +59,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float cannonCogAnimationSpeed;
   private int shotSafetyCooldown;
   private boolean seatBindingNormalizationChecked;
+  private float frontYaw;
+  private int maxElevation = 60;
+  private int maxDepression = 60;
+  private int maxLeftYaw = 180;
+  private int maxRightYaw = 180;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -72,7 +77,74 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
 
   @Override
   public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
-    // No Create block entity behaviours are required for this turret.
+    super.addBehaviours(behaviours);
+    for (final PotatoTurretLimitSlot slot : PotatoTurretLimitSlot.values()) {
+      behaviours.add(new PotatoTurretLimitBehaviour(this, slot));
+    }
+  }
+
+  public float getFrontYaw() {
+    return this.frontYaw;
+  }
+
+  public int getMaxElevation() {
+    return this.maxElevation;
+  }
+
+  public int getMaxDepression() {
+    return this.maxDepression;
+  }
+
+  public int getMaxLeftYaw() {
+    return this.maxLeftYaw;
+  }
+
+  public int getMaxRightYaw() {
+    return this.maxRightYaw;
+  }
+
+  public boolean setPitchLimit(final int row, final int value) {
+    final int clamped = Mth.clamp(value, 0, 60);
+    if (row == 0) {
+      if (this.maxElevation == clamped) {
+        return false;
+      }
+      this.maxElevation = clamped;
+    } else {
+      if (this.maxDepression == clamped) {
+        return false;
+      }
+      this.maxDepression = clamped;
+    }
+    this.onAimLimitsChanged();
+    return true;
+  }
+
+  public boolean setYawLimit(final int row, final int value) {
+    final int clamped = Mth.clamp(value, 0, 180);
+    if (row == 0) {
+      if (this.maxLeftYaw == clamped) {
+        return false;
+      }
+      this.maxLeftYaw = clamped;
+    } else {
+      if (this.maxRightYaw == clamped) {
+        return false;
+      }
+      this.maxRightYaw = clamped;
+    }
+    this.onAimLimitsChanged();
+    return true;
+  }
+
+  private PotatoTurretAimLimits getAimLimits() {
+    return new PotatoTurretAimLimits(
+        this.frontYaw, this.maxElevation, this.maxDepression, this.maxLeftYaw, this.maxRightYaw);
+  }
+
+  private void onAimLimitsChanged() {
+    this.aim.setLimits(this.getAimLimits(), true);
+    this.sync();
   }
 
   @Override
@@ -147,6 +219,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
 
   public void initializeAimFromPlacer(final Player player) {
     final float yaw = PotatoTurretInitialFacing.initialYaw(this.getOrientation(), player.getYRot());
+    this.frontYaw = yaw;
+    this.aim.setLimits(this.getAimLimits(), false);
     this.aim.load(yaw, 0.0F);
     this.aimActive = false;
     this.pendingAimSnap = true;
@@ -523,6 +597,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final boolean snapAim = this.pendingAimSnap;
     tag.putBoolean("SnapAim", snapAim);
     tag.putInt("FiringAnimationTicks", this.firingAnimationTicks);
+    tag.putFloat("FrontYaw", this.frontYaw);
+    tag.putInt("MaxElevation", this.maxElevation);
+    tag.putInt("MaxDepression", this.maxDepression);
+    tag.putInt("MaxLeftYaw", this.maxLeftYaw);
+    tag.putInt("MaxRightYaw", this.maxRightYaw);
 
     if (clientPacket) {
       if (snapAim) {
@@ -557,7 +636,18 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     final float targetHorizontal = tag.getFloat("TargetedHorizontalRotation");
     final float targetVertical = tag.getFloat("TargetedVerticalRotation");
+    this.frontYaw = tag.contains("FrontYaw") ? tag.getFloat("FrontYaw") : targetHorizontal;
+    this.maxElevation =
+        Mth.clamp(tag.contains("MaxElevation") ? tag.getInt("MaxElevation") : 60, 0, 60);
+    this.maxDepression =
+        Mth.clamp(tag.contains("MaxDepression") ? tag.getInt("MaxDepression") : 60, 0, 60);
+    this.maxLeftYaw =
+        Mth.clamp(tag.contains("MaxLeftYaw") ? tag.getInt("MaxLeftYaw") : 180, 0, 180);
+    this.maxRightYaw =
+        Mth.clamp(tag.contains("MaxRightYaw") ? tag.getInt("MaxRightYaw") : 180, 0, 180);
+    final PotatoTurretAimLimits limits = this.getAimLimits();
     if (clientPacket) {
+      this.aim.setLimits(limits, true);
       if (tag.getBoolean("SnapAim")) {
         this.aim.load(targetHorizontal, targetVertical);
       } else {
@@ -567,6 +657,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       return;
     }
 
+    this.aim.setLimits(limits, false);
     if (tag.contains("TargetedHorizontalRotation") && tag.contains("TargetedVerticalRotation")) {
       this.aim.load(targetHorizontal, targetVertical);
     }
