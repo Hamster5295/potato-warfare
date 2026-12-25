@@ -179,6 +179,8 @@ dependencies {
 
     // Create Big Cannons is an optional compatibility target; it is never required at runtime.
     compileOnly("com.rbasamoyai:createbigcannons:5.11.7+mc.1.21.1") { transitive = false }
+    // RPL provides long-range projectile chunk loading for our custom ammo.
+    compileOnly("com.rbasamoyai:ritchiesprojectilelib:2.1.2+mc.1.21.1-neoforge") { transitive = false }
 
     // Present only in the development runtime so the mod can be tested with Create: Aeronautics and CBC.
     localRuntime "dev.ryanhcode.sable:sable-neoforge-1.21.1:2.0.7"

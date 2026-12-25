@@ -16,5 +16,10 @@ public final class ModTags {
   public static final TagKey<Item> SEED_AMMO =
       ItemTags.create(ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "seed_ammo"));
 
+  /** Custom ammo whose projectiles keep their current chunk loaded while in flight. */
+  public static final TagKey<Item> LONG_RANGE_AMMO =
+      ItemTags.create(
+          ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "long_range_ammo"));
+
   private ModTags() {}
 }
