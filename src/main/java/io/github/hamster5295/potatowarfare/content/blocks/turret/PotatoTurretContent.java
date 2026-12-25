@@ -25,11 +25,6 @@ public final class PotatoTurretContent {
       BLOCKS.register(
           "potato_turret", () -> new PotatoTurretBlock(PotatoTurretBlock.createProperties()));
 
-  public static final DeferredBlock<PotatoTurretTopBlock> TOP_BLOCK =
-      BLOCKS.register(
-          "potato_turret_top",
-          () -> new PotatoTurretTopBlock(PotatoTurretTopBlock.createProperties()));
-
   public static final DeferredItem<PotatoTurretBlockItem> ITEM =
       ITEMS.register(
           "potato_turret", () -> new PotatoTurretBlockItem(BLOCK.get(), new Item.Properties()));
@@ -41,17 +36,6 @@ public final class PotatoTurretContent {
               () ->
                   BlockEntityType.Builder.of(
                           (pos, state) -> new PotatoTurretBlockEntity(pos, state), BLOCK.get())
-                      .build(null));
-
-  public static final DeferredHolder<
-          BlockEntityType<?>, BlockEntityType<PotatoTurretTopBlockEntity>>
-      TOP_BLOCK_ENTITY =
-          BLOCK_ENTITIES.register(
-              "potato_turret_top",
-              () ->
-                  BlockEntityType.Builder.of(
-                          (pos, state) -> new PotatoTurretTopBlockEntity(pos, state),
-                          TOP_BLOCK.get())
                       .build(null));
 
   private PotatoTurretContent() {}
@@ -68,12 +52,5 @@ public final class PotatoTurretContent {
         Capabilities.ItemHandler.BLOCK,
         BLOCK_ENTITY.get(),
         (turret, side) -> turret.getInventory());
-    event.registerBlockEntity(
-        Capabilities.ItemHandler.BLOCK,
-        TOP_BLOCK_ENTITY.get(),
-        (top, side) -> {
-          final PotatoTurretBlockEntity controller = top.getController();
-          return controller != null ? controller.getInventory() : null;
-        });
   }
 }

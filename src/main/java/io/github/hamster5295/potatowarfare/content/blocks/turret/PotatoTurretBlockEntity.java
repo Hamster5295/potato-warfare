@@ -254,10 +254,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       }
       return;
     }
-    final boolean powered =
-        serverLevel.hasNeighborSignal(this.worldPosition)
-            || serverLevel.hasNeighborSignal(
-                this.worldPosition.relative(PotatoTurretBlock.getUp(this.getBlockState())));
+    final boolean powered = serverLevel.hasNeighborSignal(this.worldPosition);
     if (!powered
         || Math.abs(this.getSpeed()) <= 0.0F
         || !this.inventory.hasAmmo()
@@ -384,7 +381,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   }
 
   private Vec3 getControlCenter() {
-    return Vec3.atCenterOf(this.worldPosition).add(this.getOrientation().localY().scale(0.5));
+    return Vec3.atCenterOf(this.worldPosition);
   }
 
   private Vec3 getAimPivot(final PotatoTurretOrientation orientation) {

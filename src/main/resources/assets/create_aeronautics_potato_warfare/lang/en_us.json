@@ -39,7 +39,6 @@
   "item.create_aeronautics_potato_warfare.hot_roll": "Hot Roll",
   "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary": "When fired from a Potato Cannon, _explodes on impact and ignites nearby blocks_",
   "block.create_aeronautics_potato_warfare.potato_turret": "Potato Turret",
-  "block.create_aeronautics_potato_warfare.potato_turret_top": "Potato Turret Top",
   "message.create_aeronautics_potato_warfare.turret.too_far_away": "You are too far away!",
   "message.create_aeronautics_potato_warfare.turret.controlling": "Controlling: %1$s",
   "message.create_aeronautics_potato_warfare.turret.stopped_controlling": "Stopped controlling: %1$s",

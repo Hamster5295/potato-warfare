@@ -39,7 +39,6 @@
   "item.create_aeronautics_potato_warfare.hot_roll": "烫烫卷",
   "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary": "被加农炮发射时，_命中爆炸且点燃周围方块_",
   "block.create_aeronautics_potato_warfare.potato_turret": "土豆炮塔",
-  "block.create_aeronautics_potato_warfare.potato_turret_top": "土豆炮塔上部",
   "message.create_aeronautics_potato_warfare.turret.too_far_away": "距离过远！",
   "message.create_aeronautics_potato_warfare.turret.controlling": "正在控制：%1$s",
   "message.create_aeronautics_potato_warfare.turret.stopped_controlling": "停止控制：%1$s",
