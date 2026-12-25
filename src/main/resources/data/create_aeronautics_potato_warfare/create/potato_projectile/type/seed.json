@@ -6,5 +6,8 @@
   "velocity_multiplier": 1.5,
   "render_mode": {
     "type": "create:tumble"
+  },
+  "pre_entity_hit": {
+    "type": "create_aeronautics_potato_warfare:burst_bypass"
   }
 }
