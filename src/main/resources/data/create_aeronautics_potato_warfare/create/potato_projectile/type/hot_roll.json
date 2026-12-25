@@ -1,0 +1,24 @@
+{
+  "items": "create_aeronautics_potato_warfare:hot_roll",
+  "damage": 6,
+  "knockback": 0.1,
+  "reload_ticks": 15,
+  "velocity_multiplier": 2.0,
+  "gravity_multiplier": 0.0,
+  "drag": 0.99,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "on_block_hit": {
+    "type": "create_aeronautics_potato_warfare:explode_ignite",
+    "radius": 2.0,
+    "ignite_radius": 2,
+    "ignite_chance": 0.5
+  },
+  "on_entity_hit": {
+    "type": "create_aeronautics_potato_warfare:explode_ignite_entity",
+    "radius": 2.0,
+    "ignite_radius": 2,
+    "ignite_chance": 0.5
+  }
+}

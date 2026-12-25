@@ -24,8 +24,16 @@ public final class PotatoProjectileIntegration {
         ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "explode"),
         () -> ExplodeBlockAction.CODEC);
     event.register(
+        CreateRegistries.POTATO_PROJECTILE_BLOCK_HIT_ACTION,
+        ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "explode_ignite"),
+        () -> ExplodeIgniteBlockAction.CODEC);
+    event.register(
         CreateRegistries.POTATO_PROJECTILE_ENTITY_HIT_ACTION,
         ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "explode_entity"),
         () -> ExplodeEntityAction.CODEC);
+    event.register(
+        CreateRegistries.POTATO_PROJECTILE_ENTITY_HIT_ACTION,
+        ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "explode_ignite_entity"),
+        () -> ExplodeIgniteEntityAction.CODEC);
   }
 }

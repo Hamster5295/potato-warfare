@@ -1,6 +1,7 @@
 package io.github.hamster5295.potatowarfare.content.items.ammo;
 
 import io.github.hamster5295.potatowarfare.common.ammo.ExplosionHelper;
+import io.github.hamster5295.potatowarfare.common.ammo.IgnitionHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,10 +12,25 @@ import net.minecraft.world.level.Level;
 /** Edible ammo item that explodes at the eater's head after being consumed. */
 public class ExplosiveFoodItem extends Item {
   private final float explosionRadius;
+  private final int igniteRadius;
+  private final float igniteChance;
+  private final boolean igniteSelf;
 
   public ExplosiveFoodItem(final Properties properties, final float explosionRadius) {
+    this(properties, explosionRadius, 0, 0.0F, false);
+  }
+
+  public ExplosiveFoodItem(
+      final Properties properties,
+      final float explosionRadius,
+      final int igniteRadius,
+      final float igniteChance,
+      final boolean igniteSelf) {
     super(properties);
     this.explosionRadius = explosionRadius;
+    this.igniteRadius = igniteRadius;
+    this.igniteChance = igniteChance;
+    this.igniteSelf = igniteSelf;
   }
 
   @Override
@@ -26,6 +42,11 @@ public class ExplosiveFoodItem extends Item {
         && level instanceof ServerLevel serverLevel) {
       ExplosionHelper.explode(
           serverLevel, player, player.getEyePosition(), this.explosionRadius, false);
+      IgnitionHelper.igniteRandom(
+          serverLevel, player.blockPosition(), this.igniteRadius, this.igniteChance);
+      if (this.igniteSelf) {
+        player.igniteForSeconds(5.0F);
+      }
     }
     return result;
   }

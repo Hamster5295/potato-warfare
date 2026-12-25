@@ -35,5 +35,7 @@
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_2": "...the steamer will protect its blocks",
   "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_protection.text_3": "Comparators and Display Links can show the steamer's status",
   "item.create_aeronautics_potato_warfare.boosted_carrot.tooltip.summary": "When fired from a Potato Cannon, _locks onto and tracks targets_",
-  "item.create_aeronautics_potato_warfare.ember_potato.tooltip.summary": "_This snack is so delicious that enemies would explode_"
+  "item.create_aeronautics_potato_warfare.ember_potato.tooltip.summary": "_This snack is so delicious that enemies would explode_",
+  "item.create_aeronautics_potato_warfare.hot_roll": "Hot Roll",
+  "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary": "When fired from a Potato Cannon, _explodes on impact and ignites nearby blocks_"
 }

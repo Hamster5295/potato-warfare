@@ -43,6 +43,23 @@ public final class AmmoContent {
                               .build()),
                   3.0F));
 
+  public static final DeferredItem<Item> HOT_ROLL =
+      ITEMS.register(
+          "hot_roll",
+          () ->
+              new ExplosiveFoodItem(
+                  new Item.Properties()
+                      .stacksTo(16)
+                      .food(
+                          new FoodProperties.Builder()
+                              .nutrition(6)
+                              .saturationModifier(0.8F)
+                              .build()),
+                  2.0F,
+                  2,
+                  0.5F,
+                  true));
+
   private AmmoContent() {}
 
   public static void register(final IEventBus modEventBus) {
