@@ -18,9 +18,14 @@ final class PotatoTurretAimController {
   private float targetedHorizontal = DEFAULT_HORIZONTAL;
   private float targetedVertical;
 
-  void setTargetFromPlayer(final ServerPlayer player) {
-    this.targetedHorizontal = -player.getYRot() + 180.0F;
-    this.targetedVertical = Mth.clamp(player.getXRot(), MIN_VERTICAL, MAX_VERTICAL);
+  void setTargetFromPlayer(final ServerPlayer player, final PotatoTurretOrientation orientation) {
+    final Vec3 localLook = orientation.worldToLocal(player.getLookAngle());
+    final double horizontalSq = localLook.x * localLook.x + localLook.z * localLook.z;
+    if (horizontalSq > 1.0E-6) {
+      this.targetedHorizontal = (float) Math.toDegrees(Math.atan2(-localLook.x, -localLook.z));
+    }
+    final float vertical = (float) Math.toDegrees(-Math.asin(Mth.clamp(localLook.y, -1.0, 1.0)));
+    this.targetedVertical = Mth.clamp(vertical, MIN_VERTICAL, MAX_VERTICAL);
   }
 
   void setTarget(final float horizontal, final float vertical) {

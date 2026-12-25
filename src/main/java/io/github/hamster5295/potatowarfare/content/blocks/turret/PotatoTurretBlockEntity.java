@@ -145,7 +145,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     this.controllingPlayerId = player.getUUID();
     this.aimActive = true;
-    this.aim.setTargetFromPlayer(player);
+    this.aim.setTargetFromPlayer(player, this.getOrientation());
     player.displayClientMessage(
         Component.translatable(
             "message.create_aeronautics_potato_warfare.turret.controlling",
@@ -192,14 +192,14 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
           || player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
         this.stopControlling(player != null);
       } else {
-        this.aim.setTargetFromPlayer(player);
+        this.aim.setTargetFromPlayer(player, this.getOrientation());
         return true;
       }
     }
 
     final ServerPlayer seated = this.resolveSeatedPlayer(serverLevel);
     if (seated != null) {
-      this.aim.setTargetFromPlayer(seated);
+      this.aim.setTargetFromPlayer(seated, this.getOrientation());
       return true;
     }
     return false;
@@ -323,8 +323,9 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       final ItemStack ammoStack,
       final PotatoCannonProjectileType type,
       final AmmoBehavior behavior) {
-    final Vec3 aimVector = this.aim.getAimVector();
-    final Vec3 barrelPos = this.getAimPivot().add(aimVector.scale(1.25));
+    final PotatoTurretOrientation orientation = this.getOrientation();
+    final Vec3 aimVector = orientation.localToWorld(this.aim.getAimVector());
+    final Vec3 barrelPos = this.getAimPivot(orientation).add(aimVector.scale(1.25));
     final Vec3 motion = aimVector.scale((double) type.velocityMultiplier() * 2.0);
     final Entity owner = this.resolveControllingPlayer();
     final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, this);
@@ -378,18 +379,16 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return level.getServer().getPlayerList().getPlayer(playerId);
   }
 
-  private Vec3 getControlCenter() {
-    return new Vec3(
-        this.worldPosition.getX() + 0.5,
-        this.worldPosition.getY() + 1.0,
-        this.worldPosition.getZ() + 0.5);
+  private PotatoTurretOrientation getOrientation() {
+    return PotatoTurretOrientation.of(PotatoTurretBlock.getUp(this.getBlockState()));
   }
 
-  private Vec3 getAimPivot() {
-    return new Vec3(
-        this.worldPosition.getX() + 0.5,
-        this.worldPosition.getY() + 1.5,
-        this.worldPosition.getZ() + 0.5);
+  private Vec3 getControlCenter() {
+    return Vec3.atCenterOf(this.worldPosition).add(this.getOrientation().localY().scale(0.5));
+  }
+
+  private Vec3 getAimPivot(final PotatoTurretOrientation orientation) {
+    return Vec3.atCenterOf(this.worldPosition).add(orientation.localY());
   }
 
   @Override
