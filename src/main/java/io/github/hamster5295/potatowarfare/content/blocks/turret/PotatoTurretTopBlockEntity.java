@@ -2,6 +2,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -16,8 +17,10 @@ public final class PotatoTurretTopBlockEntity extends BlockEntity {
     if (this.level == null) {
       return null;
     }
-    final BlockEntity below = this.level.getBlockEntity(this.worldPosition.below());
-    if (below instanceof PotatoTurretBlockEntity turret && turret.isController()) {
+    final Direction up = this.getBlockState().getValue(PotatoTurretBlock.UP);
+    final BlockEntity base =
+        this.level.getBlockEntity(this.worldPosition.relative(up.getOpposite()));
+    if (base instanceof PotatoTurretBlockEntity turret && turret.isController()) {
       return turret;
     }
     return null;

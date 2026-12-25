@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
+    "up=up": {
       "model": "create_aeronautics_potato_warfare:block/potato_turret/base"
+    },
+    "up=down": {
+      "model": "create_aeronautics_potato_warfare:block/potato_turret/base",
+      "x": 180
+    },
+    "up=north": {
+      "model": "create_aeronautics_potato_warfare:block/potato_turret/base",
+      "x": 90
+    },
+    "up=south": {
+      "model": "create_aeronautics_potato_warfare:block/potato_turret/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=east": {
+      "model": "create_aeronautics_potato_warfare:block/potato_turret/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=west": {
+      "model": "create_aeronautics_potato_warfare:block/potato_turret/base",
+      "x": 90,
+      "y": 270
     }
   }
 }

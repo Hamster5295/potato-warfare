@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -31,6 +32,15 @@ public class PotatoTurretTopBlock extends BaseEntityBlock {
 
   public PotatoTurretTopBlock(final BlockBehaviour.Properties properties) {
     super(properties);
+    this.registerDefaultState(
+        this.stateDefinition.any().setValue(PotatoTurretBlock.UP, Direction.UP));
+  }
+
+  @Override
+  protected void createBlockStateDefinition(
+      final StateDefinition.Builder<Block, BlockState> builder) {
+    super.createBlockStateDefinition(builder);
+    builder.add(PotatoTurretBlock.UP);
   }
 
   public static BlockBehaviour.Properties createProperties() {
@@ -71,7 +81,11 @@ public class PotatoTurretTopBlock extends BaseEntityBlock {
   @Override
   protected boolean canSurvive(
       final BlockState state, final LevelReader level, final BlockPos pos) {
-    return level.getBlockState(pos.below()).is(PotatoTurretContent.BLOCK.get());
+    final Direction up = state.getValue(PotatoTurretBlock.UP);
+    final BlockPos basePos = pos.relative(up.getOpposite());
+    final BlockState baseState = level.getBlockState(basePos);
+    return baseState.is(PotatoTurretContent.BLOCK.get())
+        && baseState.getValue(PotatoTurretBlock.UP) == up;
   }
 
   @Override
@@ -82,7 +96,10 @@ public class PotatoTurretTopBlock extends BaseEntityBlock {
       final LevelAccessor level,
       final BlockPos pos,
       final BlockPos neighborPos) {
-    if (direction == Direction.DOWN && !neighborState.is(PotatoTurretContent.BLOCK.get())) {
+    final Direction up = state.getValue(PotatoTurretBlock.UP);
+    if (direction == up.getOpposite()
+        && (!neighborState.is(PotatoTurretContent.BLOCK.get())
+            || neighborState.getValue(PotatoTurretBlock.UP) != up)) {
       return net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
     }
     return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
@@ -112,7 +129,13 @@ public class PotatoTurretTopBlock extends BaseEntityBlock {
 
   @Nullable
   private PotatoTurretBlockEntity getController(final BlockGetter level, final BlockPos pos) {
-    if (level.getBlockEntity(pos.below()) instanceof PotatoTurretBlockEntity turret
+    final BlockState state = level.getBlockState(pos);
+    if (!(state.getBlock() instanceof PotatoTurretTopBlock)) {
+      return null;
+    }
+    final Direction up = state.getValue(PotatoTurretBlock.UP);
+    if (level.getBlockEntity(pos.relative(up.getOpposite()))
+            instanceof PotatoTurretBlockEntity turret
         && turret.isController()) {
       return turret;
     }
@@ -127,8 +150,11 @@ public class PotatoTurretTopBlock extends BaseEntityBlock {
       final BlockState newState,
       final boolean movedByPiston) {
     if (!state.is(newState.getBlock()) && !movedByPiston && !level.isClientSide) {
-      final BlockPos basePos = pos.below();
-      if (level.getBlockState(basePos).is(PotatoTurretContent.BLOCK.get())) {
+      final Direction up = state.getValue(PotatoTurretBlock.UP);
+      final BlockPos basePos = pos.relative(up.getOpposite());
+      final BlockState baseState = level.getBlockState(basePos);
+      if (baseState.is(PotatoTurretContent.BLOCK.get())
+          && baseState.getValue(PotatoTurretBlock.UP) == up) {
         level.setBlock(
             basePos,
             net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),

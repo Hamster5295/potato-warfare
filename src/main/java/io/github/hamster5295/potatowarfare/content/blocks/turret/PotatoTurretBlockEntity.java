@@ -256,7 +256,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     final boolean powered =
         serverLevel.hasNeighborSignal(this.worldPosition)
-            || serverLevel.hasNeighborSignal(this.worldPosition.above());
+            || serverLevel.hasNeighborSignal(
+                this.worldPosition.relative(PotatoTurretBlock.getUp(this.getBlockState())));
     if (!powered
         || Math.abs(this.getSpeed()) <= 0.0F
         || !this.inventory.hasAmmo()

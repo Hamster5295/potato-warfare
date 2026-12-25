@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
@@ -31,8 +33,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Kinetic base and controller of the 1x2x1 Potato Turret multiblock. */
 public class PotatoTurretBlock extends KineticBlock
     implements IBE<PotatoTurretBlockEntity>, ICogWheel {
+  public static final EnumProperty<Direction> UP = EnumProperty.create("up", Direction.class);
+
   public PotatoTurretBlock(final BlockBehaviour.Properties properties) {
     super(properties);
+    this.registerDefaultState(this.stateDefinition.any().setValue(UP, Direction.UP));
+  }
+
+  public static Direction getUp(final BlockState state) {
+    return state.getValue(UP);
+  }
+
+  @Override
+  protected void createBlockStateDefinition(
+      final StateDefinition.Builder<Block, BlockState> builder) {
+    super.createBlockStateDefinition(builder);
+    builder.add(UP);
   }
 
   public static BlockBehaviour.Properties createProperties() {
@@ -45,13 +61,13 @@ public class PotatoTurretBlock extends KineticBlock
 
   @Override
   public Direction.Axis getRotationAxis(final BlockState state) {
-    return Direction.Axis.Y;
+    return state.getValue(UP).getAxis();
   }
 
   @Override
   public boolean hasShaftTowards(
       final LevelReader level, final BlockPos pos, final BlockState state, final Direction face) {
-    return face == Direction.DOWN;
+    return face == state.getValue(UP).getOpposite();
   }
 
   @Override
@@ -66,11 +82,12 @@ public class PotatoTurretBlock extends KineticBlock
   @Nullable
   @Override
   public BlockState getStateForPlacement(final BlockPlaceContext context) {
-    final BlockPos above = context.getClickedPos().above();
-    if (!context.getLevel().getBlockState(above).canBeReplaced()) {
+    final Direction up = context.getClickedFace();
+    final BlockPos topPos = context.getClickedPos().relative(up);
+    if (!context.getLevel().getBlockState(topPos).canBeReplaced(context)) {
       return null;
     }
-    return this.defaultBlockState();
+    return this.defaultBlockState().setValue(UP, up);
   }
 
   @Override
@@ -84,13 +101,19 @@ public class PotatoTurretBlock extends KineticBlock
     if (level.isClientSide) {
       return;
     }
-    final BlockPos topPos = pos.above();
+    final Direction up = state.getValue(UP);
+    final BlockPos topPos = pos.relative(up);
     if (level.getBlockState(topPos).canBeReplaced()) {
       level.setBlock(
-          topPos, PotatoTurretContent.TOP_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+          topPos,
+          PotatoTurretContent.TOP_BLOCK.get().defaultBlockState().setValue(UP, up),
+          Block.UPDATE_ALL);
     } else {
       level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-      Block.popResource(level, pos, new ItemStack(PotatoTurretContent.ITEM.get()));
+      Block.popResource(
+          level,
+          pos,
+          stack.isEmpty() ? new ItemStack(PotatoTurretContent.ITEM.get()) : stack.copyWithCount(1));
     }
   }
 
@@ -117,17 +140,18 @@ public class PotatoTurretBlock extends KineticBlock
       final BlockState newState,
       final boolean movedByPiston) {
     if (!state.is(newState.getBlock()) && !movedByPiston) {
+      final Direction up = state.getValue(UP);
       if (!level.isClientSide
           && level.getBlockEntity(pos) instanceof PotatoTurretBlockEntity turret) {
         InventoryDrops.dropInventory(
             level,
             turret.getInventory(),
-            pos.getX() + 0.5,
-            pos.getY() + 1.0,
-            pos.getZ() + 0.5,
+            pos.getX() + 0.5 + up.getStepX() * 0.5,
+            pos.getY() + 0.5 + up.getStepY() * 0.5,
+            pos.getZ() + 0.5 + up.getStepZ() * 0.5,
             true);
       }
-      final BlockPos topPos = pos.above();
+      final BlockPos topPos = pos.relative(up);
       if (level.getBlockState(topPos).is(PotatoTurretContent.TOP_BLOCK.get())) {
         level.setBlock(topPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
       }
