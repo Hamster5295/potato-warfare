@@ -58,6 +58,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float cannonCogAngle;
   private float cannonCogAnimationSpeed;
   private int shotSafetyCooldown;
+  private boolean seatBindingNormalizationChecked;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -113,6 +114,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (this.firingAnimationTicks < PotatoTurretFiringAnimation.MAX_TICKS) {
       this.firingAnimationTicks++;
     }
+    this.normalizeSeatBindingIfNeeded(serverLevel);
     final boolean active = this.updateAiming(serverLevel);
     this.aimActive = active;
     this.aim.tick(active);
@@ -264,9 +266,27 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
   }
 
+  public void normalizeSeatBindingIfNeeded(final ServerLevel level) {
+    if (this.seatBindingNormalizationChecked) {
+      return;
+    }
+    this.seatBindingNormalizationChecked = true;
+    if (this.seatBinding == null || this.seatBinding.isRelative()) {
+      return;
+    }
+    final PotatoTurretSeatBinding normalized =
+        this.seatBinding.normalizedFor(level, this.worldPosition);
+    if (!normalized.equals(this.seatBinding)) {
+      this.seatBinding = normalized;
+      this.sync();
+    }
+  }
+
   @Nullable
   private ServerPlayer resolveSeatedPlayer(final ServerLevel serverLevel) {
-    return this.seatBinding != null ? this.seatBinding.findSeatedPlayer(serverLevel) : null;
+    return this.seatBinding != null
+        ? this.seatBinding.findSeatedPlayer(serverLevel, this.worldPosition)
+        : null;
   }
 
   private void tickFiring(final ServerLevel serverLevel) {
@@ -564,6 +584,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     this.controllingPlayerId =
         tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
     this.seatBinding = PotatoTurretSeatBinding.readFrom(tag);
+    this.seatBindingNormalizationChecked =
+        this.seatBinding == null || this.seatBinding.isRelative();
   }
 
   @Override

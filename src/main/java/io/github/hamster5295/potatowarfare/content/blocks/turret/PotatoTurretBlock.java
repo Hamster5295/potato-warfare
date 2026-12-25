@@ -7,6 +7,7 @@ import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -137,10 +138,12 @@ public class PotatoTurretBlock extends KineticBlock
       @Nullable final LivingEntity placer,
       final ItemStack stack) {
     super.setPlacedBy(level, pos, state, placer, stack);
-    if (!level.isClientSide
-        && placer instanceof Player player
+    if (level instanceof ServerLevel serverLevel
         && level.getBlockEntity(pos) instanceof PotatoTurretBlockEntity turret) {
-      turret.initializeAimFromPlacer(player);
+      turret.normalizeSeatBindingIfNeeded(serverLevel);
+      if (placer instanceof Player player) {
+        turret.initializeAimFromPlacer(player);
+      }
     }
   }
 

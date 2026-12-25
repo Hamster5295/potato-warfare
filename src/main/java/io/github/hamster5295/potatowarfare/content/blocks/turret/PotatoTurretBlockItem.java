@@ -43,6 +43,9 @@ public final class PotatoTurretBlockItem extends BlockItem {
       return;
     }
     final BlockPos pos = binding.pos();
+    if (pos == null) {
+      return;
+    }
     tooltipComponents.add(
         Component.translatable(
                 "tooltip.create_aeronautics_potato_warfare.turret.seat_bound",
