@@ -14,7 +14,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Creates an explosion at the impact point and randomly ignites nearby positions. */
 public record ExplodeIgniteBlockAction(float radius, int igniteRadius, float igniteChance)
-    implements PotatoProjectileBlockHitAction {
+    implements PotatoProjectileBlockHitAction, ExplosiveProjectileAction {
   public static final MapCodec<ExplodeIgniteBlockAction> CODEC =
       RecordCodecBuilder.mapCodec(
           instance ->

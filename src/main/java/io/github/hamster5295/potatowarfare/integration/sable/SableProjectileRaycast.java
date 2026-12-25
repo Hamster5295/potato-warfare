@@ -6,16 +6,19 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Sable-aware launch raycast used to acquire tracking targets while ignoring the source body. */
 public final class SableProjectileRaycast {
@@ -83,6 +86,51 @@ public final class SableProjectileRaycast {
       body = Sable.HELPER.getContaining(level, blockEntity.getBlockPos());
     }
     return body;
+  }
+
+  public static boolean intersectsSourceBody(
+      final Level level,
+      final SubLevel body,
+      final Vec3 localOrigin,
+      final Vec3 localDirection,
+      final double range) {
+    final BlockPos localPos = BlockPos.containing(localOrigin);
+    if (Sable.HELPER.getContaining(level, localPos) == body) {
+      final BlockState state = level.getBlockState(localPos);
+      final VoxelShape shape = state.getCollisionShape(level, localPos, CollisionContext.empty());
+      if (!shape.isEmpty()) {
+        final Vec3 relative =
+            localOrigin.subtract(localPos.getX(), localPos.getY(), localPos.getZ());
+        for (final AABB box : shape.toAabbs()) {
+          if (box.contains(relative)) {
+            return true;
+          }
+        }
+      }
+    }
+
+    final Vec3 worldDirection = body.logicalPose().transformNormal(localDirection);
+    if (worldDirection.lengthSqr() < 1.0E-6) {
+      return false;
+    }
+    final Vec3 worldOrigin = body.logicalPose().transformPosition(localOrigin);
+    final Vec3 worldEnd = worldOrigin.add(worldDirection.normalize().scale(range));
+    final BlockHitResult hit =
+        level.clip(
+            new ClipContext(
+                worldOrigin,
+                worldEnd,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
+                CollisionContext.empty()));
+    if (hit.getType() == HitResult.Type.MISS) {
+      return false;
+    }
+    SubLevel hitBody = Sable.HELPER.getContaining(level, hit.getBlockPos());
+    if (hitBody == null) {
+      hitBody = Sable.HELPER.getContaining(level, hit.getLocation());
+    }
+    return hitBody == body;
   }
 
   @Nullable

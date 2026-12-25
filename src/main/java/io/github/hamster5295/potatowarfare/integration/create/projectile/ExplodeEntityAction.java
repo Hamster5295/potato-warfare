@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Creates an explosion when a projectile hits an entity. */
 public record ExplodeEntityAction(float radius, boolean fire)
-    implements PotatoProjectileEntityHitAction {
+    implements PotatoProjectileEntityHitAction, ExplosiveProjectileAction {
   public static final MapCodec<ExplodeEntityAction> CODEC =
       RecordCodecBuilder.mapCodec(
           instance ->

@@ -13,7 +13,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Creates an explosion at the impact point, relying on Sable's explosion adapters for bodies. */
 public record ExplodeBlockAction(float radius, boolean fire)
-    implements PotatoProjectileBlockHitAction {
+    implements PotatoProjectileBlockHitAction, ExplosiveProjectileAction {
   public static final MapCodec<ExplodeBlockAction> CODEC =
       RecordCodecBuilder.mapCodec(
           instance ->

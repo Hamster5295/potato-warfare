@@ -7,6 +7,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.integration.create.projectile.ExplosiveProjectileAction;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileSpawner;
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
 import java.util.List;
@@ -33,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
 /** Controller block entity for the Potato Turret: aiming, ammo storage and firing. */
 public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private static final double CONTROL_RANGE_SQR = 9.0;
+  private static final double SELF_HIT_CHECK_RANGE = 128.0;
+  private static final int SHOT_SAFETY_RETRY_TICKS = 5;
   private static final float STRESS_IMPACT = 4.0F;
 
   private final PotatoTurretInventory inventory = new PotatoTurretInventory(this);
@@ -54,6 +57,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float previousCannonCogAngle;
   private float cannonCogAngle;
   private float cannonCogAnimationSpeed;
+  private int shotSafetyCooldown;
 
   public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
     super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
@@ -272,6 +276,10 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       }
       return;
     }
+    if (this.shotSafetyCooldown > 0) {
+      this.shotSafetyCooldown--;
+      return;
+    }
     final boolean powered = serverLevel.hasNeighborSignal(this.worldPosition);
     if (!powered
         || Math.abs(this.getSpeed()) <= 0.0F
@@ -292,6 +300,10 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private void fireAmmoCycle(final ServerLevel serverLevel) {
     final PotatoCannonProjectileType type = this.cachedProjectileType;
     if (type == null) {
+      return;
+    }
+    if (this.isExplosiveShotBlocked(serverLevel, type)) {
+      this.deferBlockedShot();
       return;
     }
     final ItemStack shot = this.inventory.extractItem(PotatoTurretInventory.AMMO_SLOT, 1, false);
@@ -318,6 +330,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       return;
     }
     final AmmoBehavior behavior = AmmoComponents.behavior(this.burstAmmo);
+    if (this.isExplosiveShotBlocked(serverLevel, type)) {
+      this.clearBurst();
+      this.deferBlockedShot();
+      return;
+    }
     this.fireVolley(serverLevel, this.burstAmmo, type, behavior);
     this.burstShotsRemaining--;
     if (this.burstShotsRemaining <= 0) {
@@ -333,6 +350,37 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     this.burstAmmo = ItemStack.EMPTY;
   }
 
+  private void deferBlockedShot() {
+    this.chargeTimer = 1.0F;
+    this.shotSafetyCooldown = SHOT_SAFETY_RETRY_TICKS;
+  }
+
+  private boolean isExplosiveShotBlocked(
+      final ServerLevel level, final PotatoCannonProjectileType type) {
+    if (!isExplosive(type)) {
+      return false;
+    }
+    final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, this);
+    if (sourceBody == null) {
+      return false;
+    }
+    final PotatoTurretOrientation orientation = this.getOrientation();
+    final Vec3 localMuzzle =
+        this.getMuzzlePosition(
+            orientation, this.aim.getHorizontal(1.0F), this.aim.getVertical(1.0F));
+    return SableProjectileRaycast.intersectsSourceBody(
+        level, sourceBody, localMuzzle, this.aim.getAimVector(), SELF_HIT_CHECK_RANGE);
+  }
+
+  private static boolean isExplosive(final PotatoCannonProjectileType type) {
+    return type.onBlockHit()
+            .filter(action -> action instanceof ExplosiveProjectileAction)
+            .isPresent()
+        || type.onEntityHit()
+            .filter(action -> action instanceof ExplosiveProjectileAction)
+            .isPresent();
+  }
+
   private void fireVolley(
       final ServerLevel level,
       final ItemStack ammoStack,
@@ -342,11 +390,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final float yaw = this.aim.getHorizontal(1.0F);
     final float pitch = this.aim.getVertical(1.0F);
     final Vec3 aimVector = orientation.localToWorld(this.aim.getAimVector());
-    final Vec3 mountPoint =
-        Vec3.atCenterOf(this.worldPosition)
-            .add(orientation.localToWorld(PotatoTurretGeometry.mountOffsetFromCenter()));
-    final Vec3 barrelPos =
-        mountPoint.add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(yaw, pitch)));
+    final Vec3 barrelPos = this.getMuzzlePosition(orientation, yaw, pitch);
     final Vec3 motion = aimVector.scale((double) type.velocityMultiplier() * 2.0);
     final Entity owner = this.resolveControllingPlayer();
     final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, this);
@@ -430,6 +474,14 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       this.cannonCogAngle -= 360.0F;
       this.previousCannonCogAngle -= 360.0F;
     }
+  }
+
+  private Vec3 getMuzzlePosition(
+      final PotatoTurretOrientation orientation, final float yaw, final float pitch) {
+    final Vec3 mountPoint =
+        Vec3.atCenterOf(this.worldPosition)
+            .add(orientation.localToWorld(PotatoTurretGeometry.mountOffsetFromCenter()));
+    return mountPoint.add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(yaw, pitch)));
   }
 
   private PotatoTurretOrientation getOrientation() {
