@@ -7,6 +7,7 @@ import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipantRegistry;
@@ -48,6 +49,7 @@ public class PotatoWarfareMod {
     CompatLoader.registerOptional(modContainer, protectionService);
 
     SteamerContent.register(modEventBus);
+    PotatoTurretContent.register(modEventBus);
     AmmoComponents.register(modEventBus);
     AmmoContent.register(modEventBus);
     ModCreativeTabs.register(modEventBus);

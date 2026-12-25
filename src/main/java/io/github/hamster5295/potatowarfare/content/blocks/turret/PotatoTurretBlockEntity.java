@@ -1,0 +1,433 @@
+package io.github.hamster5295.potatowarfare.content.blocks.turret;
+
+import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
+import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileSpawner;
+import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** Controller block entity for the Potato Turret: aiming, ammo storage and firing. */
+public final class PotatoTurretBlockEntity extends KineticBlockEntity {
+  private static final double CONTROL_RANGE_SQR = 9.0;
+  private static final float STRESS_IMPACT = 4.0F;
+
+  private final PotatoTurretInventory inventory = new PotatoTurretInventory(this);
+  private final PotatoTurretAimController aim = new PotatoTurretAimController();
+
+  @Nullable private UUID controllingPlayerId;
+  private boolean clientControlled;
+  private float chargeTimer;
+  private int burstShotsRemaining;
+  private int burstShotTimer;
+  private ItemStack burstAmmo = ItemStack.EMPTY;
+  @Nullable private PotatoCannonProjectileType cachedProjectileType;
+  private float lastSyncedTargetHorizontal = Float.NaN;
+  private float lastSyncedTargetVertical = Float.NaN;
+
+  public PotatoTurretBlockEntity(final BlockPos pos, final BlockState state) {
+    super(PotatoTurretContent.BLOCK_ENTITY.get(), pos, state);
+  }
+
+  @Override
+  public void initialize() {
+    super.initialize();
+    this.updateCachedType();
+  }
+
+  @Override
+  public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    // No Create block entity behaviours are required for this turret.
+  }
+
+  @Override
+  public float calculateStressApplied() {
+    return STRESS_IMPACT;
+  }
+
+  public boolean isController() {
+    return this.getBlockState().is(PotatoTurretContent.BLOCK.get());
+  }
+
+  public PotatoTurretInventory getInventory() {
+    return this.inventory;
+  }
+
+  public float getRenderHorizontal(final float partialTicks) {
+    return this.aim.getHorizontal(partialTicks);
+  }
+
+  public float getRenderVertical(final float partialTicks) {
+    return this.aim.getVertical(partialTicks);
+  }
+
+  @Override
+  public void tick() {
+    super.tick();
+    if (this.level == null) {
+      return;
+    }
+    if (this.level.isClientSide) {
+      this.aim.tick(this.clientControlled);
+      return;
+    }
+    if (!(this.level instanceof ServerLevel serverLevel)) {
+      return;
+    }
+
+    this.updateControl(serverLevel);
+    final boolean controlled = this.controllingPlayerId != null;
+    this.aim.tick(controlled);
+    this.syncTargetIfChanged();
+    this.tickFiring(serverLevel);
+  }
+
+  public ItemInteractionResult handleUseItemOn(
+      final ItemStack stack, final Level level, final Player player, final InteractionHand hand) {
+    if (level.isClientSide) {
+      if (stack.isEmpty() || PotatoTurretInventory.isAmmo(level, stack)) {
+        return ItemInteractionResult.SUCCESS;
+      }
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+    if (!(player instanceof ServerPlayer serverPlayer)) {
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    if (stack.isEmpty()) {
+      return this.toggleControl(serverPlayer);
+    }
+    if (!PotatoTurretInventory.isAmmo(level, stack)) {
+      return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+    return this.insertAmmo(serverPlayer, stack, hand)
+        ? ItemInteractionResult.SUCCESS
+        : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+  }
+
+  private ItemInteractionResult toggleControl(final ServerPlayer player) {
+    if (this.controllingPlayerId != null && this.controllingPlayerId.equals(player.getUUID())) {
+      this.stopControlling(true);
+      return ItemInteractionResult.SUCCESS;
+    }
+    if (this.controllingPlayerId != null && this.resolveControllingPlayer() != null) {
+      return ItemInteractionResult.SUCCESS;
+    }
+    if (player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
+      player.displayClientMessage(
+          Component.translatable("message.create_aeronautics_potato_warfare.turret.too_far_away"),
+          true);
+      return ItemInteractionResult.SUCCESS;
+    }
+    this.controllingPlayerId = player.getUUID();
+    this.aim.setTargetFromPlayer(player);
+    player.displayClientMessage(
+        Component.translatable(
+            "message.create_aeronautics_potato_warfare.turret.controlling",
+            this.getBlockState().getBlock().getName()),
+        true);
+    this.sync();
+    return ItemInteractionResult.SUCCESS;
+  }
+
+  private boolean insertAmmo(
+      final ServerPlayer player, final ItemStack held, final InteractionHand hand) {
+    final ItemStack current = this.inventory.getAmmoStack();
+    if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, held)) {
+      final ItemStack existing =
+          this.inventory.extractItem(PotatoTurretInventory.AMMO_SLOT, current.getCount(), false);
+      if (!existing.isEmpty() && !player.hasInfiniteMaterials()) {
+        player.getInventory().placeItemBackInInventory(existing);
+      }
+    }
+    final ItemStack attempt = held.copy();
+    final ItemStack remainder =
+        this.inventory.insertItem(PotatoTurretInventory.AMMO_SLOT, attempt, false);
+    final int inserted = attempt.getCount() - remainder.getCount();
+    if (inserted <= 0) {
+      return false;
+    }
+    if (!player.hasInfiniteMaterials()) {
+      held.shrink(inserted);
+      if (held.isEmpty()) {
+        player.setItemInHand(hand, ItemStack.EMPTY);
+      }
+    }
+    return true;
+  }
+
+  private void updateControl(final ServerLevel level) {
+    if (this.controllingPlayerId == null) {
+      return;
+    }
+    final ServerPlayer player = this.resolveControllingPlayer();
+    if (player == null
+        || player.isRemoved()
+        || !player.isAlive()
+        || player.isSpectator()
+        || player.isCrouching()
+        || player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
+      this.stopControlling(player != null);
+      return;
+    }
+    this.aim.setTargetFromPlayer(player);
+  }
+
+  private void stopControlling(final boolean notify) {
+    final UUID previous = this.controllingPlayerId;
+    this.controllingPlayerId = null;
+    if (notify && previous != null && this.level instanceof ServerLevel serverLevel) {
+      final ServerPlayer player = this.resolvePlayer(serverLevel, previous);
+      if (player != null) {
+        player.displayClientMessage(
+            Component.translatable(
+                "message.create_aeronautics_potato_warfare.turret.stopped_controlling",
+                this.getBlockState().getBlock().getName()),
+            true);
+      }
+    }
+    this.sync();
+  }
+
+  private void sync() {
+    if (this.level != null && !this.level.isClientSide) {
+      this.setChanged();
+      this.sendData();
+    }
+  }
+
+  private void syncTargetIfChanged() {
+    final float horizontal = this.aim.getTargetedHorizontal();
+    final float vertical = this.aim.getTargetedVertical();
+    if (Float.isNaN(this.lastSyncedTargetHorizontal)
+        || horizontal != this.lastSyncedTargetHorizontal
+        || vertical != this.lastSyncedTargetVertical) {
+      this.lastSyncedTargetHorizontal = horizontal;
+      this.lastSyncedTargetVertical = vertical;
+      this.sendData();
+    }
+  }
+
+  private void tickFiring(final ServerLevel serverLevel) {
+    if (this.burstShotsRemaining > 0) {
+      if (--this.burstShotTimer <= 0) {
+        this.fireBurstShot(serverLevel);
+      }
+      return;
+    }
+    final boolean powered =
+        serverLevel.hasNeighborSignal(this.worldPosition)
+            || serverLevel.hasNeighborSignal(this.worldPosition.above());
+    if (!powered
+        || Math.abs(this.getSpeed()) <= 0.0F
+        || !this.inventory.hasAmmo()
+        || this.cachedProjectileType == null) {
+      this.chargeTimer = 0.0F;
+      return;
+    }
+
+    final float reloadTicks = Math.max(1, this.cachedProjectileType.reloadTicks());
+    this.chargeTimer += Math.abs(this.getSpeed()) / (64.0F * reloadTicks);
+    if (this.chargeTimer >= 1.0F) {
+      this.chargeTimer = 0.0F;
+      this.fireAmmoCycle(serverLevel);
+    }
+  }
+
+  private void fireAmmoCycle(final ServerLevel serverLevel) {
+    final PotatoCannonProjectileType type = this.cachedProjectileType;
+    if (type == null) {
+      return;
+    }
+    final ItemStack shot = this.inventory.extractItem(PotatoTurretInventory.AMMO_SLOT, 1, false);
+    if (shot.isEmpty()) {
+      return;
+    }
+    final AmmoBehavior behavior = AmmoComponents.behavior(shot);
+    this.fireVolley(serverLevel, shot, type, behavior);
+    if (behavior.burstCount() > 1) {
+      this.burstAmmo = shot.copyWithCount(1);
+      this.burstShotsRemaining = behavior.burstCount() - 1;
+      this.burstShotTimer = Math.max(1, behavior.burstInterval());
+    }
+  }
+
+  private void fireBurstShot(final ServerLevel serverLevel) {
+    if (this.burstAmmo.isEmpty()) {
+      this.clearBurst();
+      return;
+    }
+    final PotatoCannonProjectileType type = this.resolveProjectileType(this.burstAmmo);
+    if (type == null) {
+      this.clearBurst();
+      return;
+    }
+    final AmmoBehavior behavior = AmmoComponents.behavior(this.burstAmmo);
+    this.fireVolley(serverLevel, this.burstAmmo, type, behavior);
+    this.burstShotsRemaining--;
+    if (this.burstShotsRemaining <= 0) {
+      this.clearBurst();
+    } else {
+      this.burstShotTimer = Math.max(1, behavior.burstInterval());
+    }
+  }
+
+  private void clearBurst() {
+    this.burstShotsRemaining = 0;
+    this.burstShotTimer = 0;
+    this.burstAmmo = ItemStack.EMPTY;
+  }
+
+  private void fireVolley(
+      final ServerLevel level,
+      final ItemStack ammoStack,
+      final PotatoCannonProjectileType type,
+      final AmmoBehavior behavior) {
+    final Vec3 aimVector = this.aim.getAimVector();
+    final Vec3 barrelPos = this.getAimPivot().add(aimVector.scale(1.25));
+    final Vec3 motion = aimVector.scale((double) type.velocityMultiplier() * 2.0);
+    final Entity owner = this.resolveControllingPlayer();
+    final SubLevel sourceBody = SableProjectileRaycast.sourceBody(level, this);
+    PotatoProjectileSpawner.spawnVolley(
+        level,
+        owner,
+        barrelPos,
+        motion,
+        ammoStack.copyWithCount(1),
+        null,
+        type,
+        false,
+        sourceBody,
+        behavior,
+        null);
+    AllSoundEvents.FWOOMP.playOnServer(
+        level, this.worldPosition, 1.0F, type.soundPitch() + level.random.nextFloat() * 0.2F);
+  }
+
+  public void onInventoryChanged() {
+    this.updateCachedType();
+    this.chargeTimer = 0.0F;
+    this.clearBurst();
+    this.sync();
+  }
+
+  private void updateCachedType() {
+    this.cachedProjectileType = this.resolveProjectileType(this.inventory.getAmmoStack());
+  }
+
+  @Nullable
+  private PotatoCannonProjectileType resolveProjectileType(final ItemStack stack) {
+    if (stack.isEmpty() || this.level == null) {
+      return null;
+    }
+    return PotatoCannonProjectileType.getTypeForItem(this.level.registryAccess(), stack.getItem())
+        .map(Holder.Reference::value)
+        .orElse(null);
+  }
+
+  @Nullable
+  private ServerPlayer resolveControllingPlayer() {
+    if (this.controllingPlayerId == null || !(this.level instanceof ServerLevel serverLevel)) {
+      return null;
+    }
+    return this.resolvePlayer(serverLevel, this.controllingPlayerId);
+  }
+
+  @Nullable
+  private ServerPlayer resolvePlayer(final ServerLevel level, final UUID playerId) {
+    return level.getServer().getPlayerList().getPlayer(playerId);
+  }
+
+  private Vec3 getControlCenter() {
+    return new Vec3(
+        this.worldPosition.getX() + 0.5,
+        this.worldPosition.getY() + 1.0,
+        this.worldPosition.getZ() + 0.5);
+  }
+
+  private Vec3 getAimPivot() {
+    return new Vec3(
+        this.worldPosition.getX() + 0.5,
+        this.worldPosition.getY() + 1.5,
+        this.worldPosition.getZ() + 0.5);
+  }
+
+  @Override
+  protected void write(
+      final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    super.write(tag, registries, clientPacket);
+    tag.putFloat("TargetedHorizontalRotation", this.aim.getTargetedHorizontal());
+    tag.putFloat("TargetedVerticalRotation", this.aim.getTargetedVertical());
+
+    if (clientPacket) {
+      tag.putBoolean("Controlling", this.controllingPlayerId != null || this.clientControlled);
+      return;
+    }
+
+    tag.put("Inventory", this.inventory.serializeNBT(registries));
+    tag.putFloat("ChargeTimer", this.chargeTimer);
+    tag.putInt("BurstShotsRemaining", this.burstShotsRemaining);
+    tag.putInt("BurstShotTimer", this.burstShotTimer);
+    if (!this.burstAmmo.isEmpty()) {
+      tag.put("BurstAmmo", this.burstAmmo.saveOptional(registries));
+    }
+    if (this.controllingPlayerId != null) {
+      tag.putUUID("ControllingPlayer", this.controllingPlayerId);
+    }
+  }
+
+  @Override
+  protected void read(
+      final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    super.read(tag, registries, clientPacket);
+    final float targetHorizontal = tag.getFloat("TargetedHorizontalRotation");
+    final float targetVertical = tag.getFloat("TargetedVerticalRotation");
+    if (clientPacket) {
+      this.aim.setTarget(targetHorizontal, targetVertical);
+      this.clientControlled = tag.getBoolean("Controlling");
+      return;
+    }
+
+    this.aim.load(targetHorizontal, targetVertical);
+    if (tag.contains("Inventory", Tag.TAG_COMPOUND)) {
+      this.inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
+    }
+    this.updateCachedType();
+    this.chargeTimer = tag.getFloat("ChargeTimer");
+    this.burstShotsRemaining = tag.getInt("BurstShotsRemaining");
+    this.burstShotTimer = tag.getInt("BurstShotTimer");
+    this.burstAmmo =
+        tag.contains("BurstAmmo", Tag.TAG_COMPOUND)
+            ? ItemStack.parseOptional(registries, tag.getCompound("BurstAmmo"))
+            : ItemStack.EMPTY;
+    this.controllingPlayerId =
+        tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
+  }
+
+  @Override
+  protected net.minecraft.world.phys.AABB createRenderBoundingBox() {
+    return super.createRenderBoundingBox().inflate(2.0, 2.0, 2.0);
+  }
+}

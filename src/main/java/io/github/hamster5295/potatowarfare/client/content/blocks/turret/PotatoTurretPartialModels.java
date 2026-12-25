@@ -1,0 +1,21 @@
+package io.github.hamster5295.potatowarfare.client.content.blocks.turret;
+
+import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
+import net.minecraft.resources.ResourceLocation;
+
+/** Client-only partial models used by the Potato Turret renderer. */
+public final class PotatoTurretPartialModels {
+  public static final PartialModel COG =
+      PartialModel.of(ResourceLocation.fromNamespaceAndPath("create", "block/cogwheel"));
+  public static final PartialModel HEAD =
+      PartialModel.of(
+          ResourceLocation.fromNamespaceAndPath(
+              PotatoWarfareMod.MODID, "block/potato_turret/head"));
+
+  private PotatoTurretPartialModels() {}
+
+  public static void init() {
+    // Triggers static initialization before the client resource reload finishes.
+  }
+}

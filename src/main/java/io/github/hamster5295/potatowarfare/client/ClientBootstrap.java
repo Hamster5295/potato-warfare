@@ -4,11 +4,14 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.SteamerScreen;
+import io.github.hamster5295.potatowarfare.client.content.blocks.turret.PotatoTurretPartialModels;
+import io.github.hamster5295.potatowarfare.client.content.blocks.turret.PotatoTurretRenderer;
 import io.github.hamster5295.potatowarfare.client.particle.HoneyParticle;
 import io.github.hamster5295.potatowarfare.client.particle.HoneySmokeParticle;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
@@ -17,6 +20,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
@@ -27,6 +31,7 @@ public final class ClientBootstrap {
   @SubscribeEvent
   static void onClientSetup(final FMLClientSetupEvent event) {
     PonderIndex.addPlugin(new PotatoWarfarePonderPlugin());
+    PotatoTurretPartialModels.init();
     event.enqueueWork(
         () -> {
           registerTooltipModifier(AmmoContent.BOOSTED_CARROT.get());
@@ -43,6 +48,12 @@ public final class ClientBootstrap {
   @SubscribeEvent
   static void registerScreens(final RegisterMenuScreensEvent event) {
     event.register(SteamerContent.MENU.get(), SteamerScreen::new);
+  }
+
+  @SubscribeEvent
+  static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
+    event.registerBlockEntityRenderer(
+        PotatoTurretContent.BLOCK_ENTITY.get(), PotatoTurretRenderer::new);
   }
 
   @SubscribeEvent

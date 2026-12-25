@@ -2,6 +2,7 @@ package io.github.hamster5295.potatowarfare.common.creative;
 
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
+import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,7 @@ public final class ModCreativeTabs {
                   .displayItems(
                       (parameters, output) -> {
                         output.accept(SteamerContent.ITEM.get());
+                        output.accept(PotatoTurretContent.ITEM.get());
                         output.accept(AmmoContent.BOOSTED_CARROT.get());
                         output.accept(AmmoContent.EMBER_POTATO.get());
                         output.accept(AmmoContent.HOT_ROLL.get());
