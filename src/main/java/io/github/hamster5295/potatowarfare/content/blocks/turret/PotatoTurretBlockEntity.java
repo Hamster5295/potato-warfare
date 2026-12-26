@@ -103,35 +103,25 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return this.maxRightYaw;
   }
 
-  public boolean setPitchLimit(final int row, final int value) {
-    final int clamped = Mth.clamp(value, 0, 60);
-    if (row == 0) {
-      if (this.maxElevation == clamped) {
-        return false;
-      }
-      this.maxElevation = clamped;
-    } else {
-      if (this.maxDepression == clamped) {
-        return false;
-      }
-      this.maxDepression = clamped;
-    }
-    this.onAimLimitsChanged();
-    return true;
+  int getLimitValue(final PotatoTurretLimitSlot slot) {
+    return switch (slot) {
+      case PITCH_FRONT -> this.maxDepression;
+      case PITCH_BACK -> this.maxElevation;
+      case YAW_LEFT -> this.maxLeftYaw;
+      case YAW_RIGHT -> this.maxRightYaw;
+    };
   }
 
-  public boolean setYawLimit(final int row, final int value) {
-    final int clamped = Mth.clamp(value, 0, 180);
-    if (row == 0) {
-      if (this.maxLeftYaw == clamped) {
-        return false;
-      }
-      this.maxLeftYaw = clamped;
-    } else {
-      if (this.maxRightYaw == clamped) {
-        return false;
-      }
-      this.maxRightYaw = clamped;
+  boolean setLimitValue(final PotatoTurretLimitSlot slot, final int value) {
+    final int clamped = Mth.clamp(value, 0, slot.maxValue());
+    if (this.getLimitValue(slot) == clamped) {
+      return false;
+    }
+    switch (slot) {
+      case PITCH_FRONT -> this.maxDepression = clamped;
+      case PITCH_BACK -> this.maxElevation = clamped;
+      case YAW_LEFT -> this.maxLeftYaw = clamped;
+      case YAW_RIGHT -> this.maxRightYaw = clamped;
     }
     this.onAimLimitsChanged();
     return true;

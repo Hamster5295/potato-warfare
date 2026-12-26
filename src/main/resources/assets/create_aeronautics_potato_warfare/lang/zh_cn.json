@@ -46,8 +46,6 @@
   "tooltip.create_aeronautics_potato_warfare.turret.seat_unbind": "对空气右键可解除绑定",
   "message.create_aeronautics_potato_warfare.turret.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",
   "message.create_aeronautics_potato_warfare.turret.seat_unbound": "已解除坐垫绑定",
-  "create_aeronautics_potato_warfare.turret.limit.pitch": "俯仰限制",
-  "create_aeronautics_potato_warfare.turret.limit.yaw": "偏航限制",
   "create_aeronautics_potato_warfare.turret.limit.max_elevation": "最大仰角",
   "create_aeronautics_potato_warfare.turret.limit.max_depression": "最大俯角",
   "create_aeronautics_potato_warfare.turret.limit.max_left_yaw": "最大左偏航",

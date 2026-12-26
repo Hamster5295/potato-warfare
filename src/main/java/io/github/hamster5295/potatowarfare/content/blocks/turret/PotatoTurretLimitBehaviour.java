@@ -5,17 +5,14 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Mirrored white-box control for one of the two turret aiming-limit configuration groups. */
+/** White-box control for a single independently adjustable turret aiming limit. */
 final class PotatoTurretLimitBehaviour extends ScrollValueBehaviour {
-  private static final int MAX_PITCH = 60;
-  private static final int MAX_YAW = 180;
   private static final BehaviourType<PotatoTurretLimitBehaviour> PITCH_FRONT_TYPE =
       new BehaviourType<>();
   private static final BehaviourType<PotatoTurretLimitBehaviour> PITCH_BACK_TYPE =
@@ -30,16 +27,12 @@ final class PotatoTurretLimitBehaviour extends ScrollValueBehaviour {
 
   PotatoTurretLimitBehaviour(
       final PotatoTurretBlockEntity turret, final PotatoTurretLimitSlot slot) {
-    super(labelFor(slot), turret, new PotatoTurretLimitValueBoxTransform(slot));
+    super(
+        Component.translatable(slot.labelKey()),
+        turret,
+        new PotatoTurretLimitValueBoxTransform(slot));
     this.turret = turret;
     this.slot = slot;
-  }
-
-  private static Component labelFor(final PotatoTurretLimitSlot slot) {
-    return Component.translatable(
-        slot.group() == PotatoTurretLimitSlot.LimitGroup.PITCH
-            ? "create_aeronautics_potato_warfare.turret.limit.pitch"
-            : "create_aeronautics_potato_warfare.turret.limit.yaw");
   }
 
   @Override
@@ -76,54 +69,29 @@ final class PotatoTurretLimitBehaviour extends ScrollValueBehaviour {
 
   @Override
   public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-    final boolean pitch = this.slot.group() == PotatoTurretLimitSlot.LimitGroup.PITCH;
-    final int max = pitch ? MAX_PITCH : MAX_YAW;
-    final List<Component> rows =
-        pitch
-            ? ImmutableList.of(
-                Component.translatable(
-                    "create_aeronautics_potato_warfare.turret.limit.max_elevation"),
-                Component.translatable(
-                    "create_aeronautics_potato_warfare.turret.limit.max_depression"))
-            : ImmutableList.of(
-                Component.translatable(
-                    "create_aeronautics_potato_warfare.turret.limit.max_left_yaw"),
-                Component.translatable(
-                    "create_aeronautics_potato_warfare.turret.limit.max_right_yaw"));
     return new ValueSettingsBoard(
         this.label,
-        max,
-        pitch ? 5 : 15,
-        rows,
+        this.slot.maxValue(),
+        this.slot.isPitch() ? 5 : 15,
+        ImmutableList.of(Component.translatable(this.slot.labelKey())),
         new ValueSettingsFormatter(settings -> Component.literal(settings.value() + "°")));
   }
 
   @Override
   public ValueSettings getValueSettings() {
-    final int value =
-        this.slot.group() == PotatoTurretLimitSlot.LimitGroup.PITCH
-            ? this.turret.getMaxElevation()
-            : this.turret.getMaxLeftYaw();
-    return new ValueSettings(0, value);
+    return new ValueSettings(0, this.turret.getLimitValue(this.slot));
   }
 
   @Override
   public void setValueSettings(
       final Player player, final ValueSettings valueSetting, final boolean ctrlDown) {
-    final boolean changed =
-        this.slot.group() == PotatoTurretLimitSlot.LimitGroup.PITCH
-            ? this.turret.setPitchLimit(valueSetting.row(), valueSetting.value())
-            : this.turret.setYawLimit(valueSetting.row(), valueSetting.value());
-    if (changed) {
+    if (this.turret.setLimitValue(this.slot, valueSetting.value())) {
       this.playFeedbackSound(this);
     }
   }
 
   @Override
   public String formatValue() {
-    if (this.slot.group() == PotatoTurretLimitSlot.LimitGroup.PITCH) {
-      return this.turret.getMaxElevation() + "°/" + this.turret.getMaxDepression() + "°";
-    }
-    return this.turret.getMaxLeftYaw() + "°/" + this.turret.getMaxRightYaw() + "°";
+    return this.turret.getLimitValue(this.slot) + "°";
   }
 }

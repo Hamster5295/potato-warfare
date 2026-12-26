@@ -24,7 +24,7 @@ final class PotatoTurretLimitValueBoxTransform extends ValueBoxTransform {
   public Vec3 getLocalOffset(
       final LevelAccessor level, final BlockPos pos, final BlockState state) {
     final Direction side = this.getSide(level, pos, state);
-    Vec3 location = VecHelper.voxelSpace(8, 8, 15.5);
+    Vec3 location = VecHelper.voxelSpace(8, 3.0F, 15.5);
     location = VecHelper.rotateCentered(location, AngleHelper.horizontalAngle(side), Axis.Y);
     location = VecHelper.rotateCentered(location, AngleHelper.verticalAngle(side), Axis.X);
     return location;
