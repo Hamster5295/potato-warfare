@@ -40,8 +40,9 @@ public class ExplosiveFoodItem extends Item {
     if (!level.isClientSide
         && livingEntity instanceof Player player
         && level instanceof ServerLevel serverLevel) {
+      // A null source keeps the eater inside the explosion's affected entity list.
       ExplosionHelper.explode(
-          serverLevel, player, player.getEyePosition(), this.explosionRadius, false);
+          serverLevel, null, player.getEyePosition(), this.explosionRadius, false);
       IgnitionHelper.igniteRandom(
           serverLevel, player.blockPosition(), this.igniteRadius, this.igniteChance);
       if (this.igniteSelf) {
