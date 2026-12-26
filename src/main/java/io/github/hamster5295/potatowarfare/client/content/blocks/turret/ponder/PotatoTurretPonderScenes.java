@@ -34,16 +34,18 @@ public final class PotatoTurretPonderScenes {
 
     final BlockPos motorPos = util.grid().at(3, 1, 3);
     final BlockPos turretPos = util.grid().at(3, 2, 3);
-    final BlockPos hopperPos = util.grid().at(2, 2, 3);
-    final BlockPos chestPos = util.grid().at(2, 3, 3);
+    final BlockPos beltStartPos = util.grid().at(0, 2, 3);
+    final BlockPos beltEndPos = util.grid().at(1, 2, 3);
+    final BlockPos funnelPos = util.grid().at(2, 2, 3);
     final BlockPos leverPos = util.grid().at(4, 2, 3);
 
     final Selection platform =
-        util.select().fromTo(1, 1, 2, 5, 1, 4).substract(util.select().position(motorPos));
+        util.select().fromTo(0, 1, 2, 5, 1, 4).substract(util.select().position(motorPos));
     final Selection motor = util.select().position(motorPos);
     final Selection turret = util.select().position(turretPos);
-    final Selection supply =
-        util.select().position(hopperPos).add(util.select().position(chestPos));
+    final Selection belt =
+        util.select().position(beltStartPos).add(util.select().position(beltEndPos));
+    final Selection supply = belt.add(util.select().position(funnelPos));
     final Selection lever = util.select().position(leverPos);
 
     scene.world().showSection(platform, Direction.UP);
@@ -67,17 +69,25 @@ public final class PotatoTurretPonderScenes {
 
     final ItemStack ammo = new ItemStack(AmmoContent.HOT_ROLL.get());
     scene.world().showSection(supply, Direction.DOWN);
+    createScene.world().setKineticSpeed(belt, -32);
     scene.idle(15);
-    scene.overlay().showControls(util.vector().topOf(chestPos), Pointing.DOWN, 40).withItem(ammo);
     scene
         .overlay()
-        .showText(80)
-        .text("Feed ammo into the turret with a hopper or mechanical arm")
+        .showText(110)
+        .text("Feed ammo into the turret with an andesite funnel and belt")
         .colored(PonderPalette.INPUT)
         .placeNearTarget()
-        .pointAt(util.vector().centerOf(hopperPos))
+        .pointAt(util.vector().centerOf(funnelPos))
         .attachKeyFrame();
-    scene.idle(90);
+    scene.idle(10);
+    for (int i = 0; i < 3; i++) {
+      createScene.world().createItemOnBelt(beltStartPos, Direction.WEST, ammo);
+      scene.idle(20);
+      createScene.world().removeItemsFromBelt(beltEndPos);
+      createScene.world().flapFunnel(funnelPos, false);
+      scene.idle(5);
+    }
+    scene.idle(20);
 
     scene.world().showSection(lever, Direction.DOWN);
     scene.idle(15);
@@ -99,12 +109,13 @@ public final class PotatoTurretPonderScenes {
     scene.idle(10);
 
     final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(Direction.UP);
+    final float initialYaw = 180.0F;
     final Vec3 muzzle =
         util.vector()
             .centerOf(turretPos)
             .add(orientation.localToWorld(PotatoTurretGeometry.mountOffsetFromCenter()))
-            .add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(0.0F, 0.0F)));
-    final Vec3 aim = orientation.localToWorld(PotatoTurretGeometry.aimVector(0.0F, 0.0F));
+            .add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(initialYaw, 0.0F)));
+    final Vec3 aim = orientation.localToWorld(PotatoTurretGeometry.aimVector(initialYaw, 0.0F));
     for (int i = 0; i < 3; i++) {
       fireTurret(scene, util, turretPos, muzzle, aim, ammo);
       scene.idle(25);
@@ -163,9 +174,9 @@ public final class PotatoTurretPonderScenes {
         .pointAt(util.vector().centerOf(turretPos).add(0.0, 0.5, 0.0))
         .attachKeyFrame();
     scene.idle(10);
-    scene.addInstruction(new TurretAimInstruction(turretPos, 42.0F, -25.0F, 35));
+    scene.addInstruction(new TurretAimInstruction(turretPos, 140.0F, -25.0F, 35));
     scene.idle(45);
-    scene.addInstruction(new TurretAimInstruction(turretPos, -32.0F, -8.0F, 30));
+    scene.addInstruction(new TurretAimInstruction(turretPos, -140.0F, -8.0F, 30));
     scene.idle(45);
 
     scene.overlay().showControls(base, Pointing.RIGHT, 30).rightClick();
@@ -282,11 +293,11 @@ public final class PotatoTurretPonderScenes {
         .pointAt(util.vector().centerOf(seatPos).add(0.0, 0.5, 0.0))
         .attachKeyFrame();
     scene.idle(5);
-    scene.addInstruction(new TurretAimInstruction(firstTurretPos, 42.0F, -22.0F, 35));
-    scene.addInstruction(new TurretAimInstruction(secondTurretPos, 42.0F, -22.0F, 35));
+    scene.addInstruction(new TurretAimInstruction(firstTurretPos, 140.0F, -22.0F, 35));
+    scene.addInstruction(new TurretAimInstruction(secondTurretPos, 140.0F, -22.0F, 35));
     scene.idle(40);
-    scene.addInstruction(new TurretAimInstruction(firstTurretPos, -30.0F, 8.0F, 30));
-    scene.addInstruction(new TurretAimInstruction(secondTurretPos, -30.0F, 8.0F, 30));
+    scene.addInstruction(new TurretAimInstruction(firstTurretPos, -140.0F, 8.0F, 30));
+    scene.addInstruction(new TurretAimInstruction(secondTurretPos, -140.0F, 8.0F, 30));
     scene.idle(45);
     scene.markAsFinished();
   }
