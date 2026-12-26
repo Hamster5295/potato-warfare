@@ -158,6 +158,16 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return this.aim.getVertical(partialTicks);
   }
 
+  /** Sets the client-side aim target for Ponder scene animations. */
+  public void setPonderAimTarget(final float horizontal, final float vertical) {
+    this.aim.setTarget(horizontal, vertical);
+  }
+
+  /** Sets whether the client-side aim smoothing is actively tracking a target. */
+  public void setPonderAimActive(final boolean active) {
+    this.aimActive = active;
+  }
+
   @Override
   public void tick() {
     super.tick();
