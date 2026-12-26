@@ -32,8 +32,10 @@ public final class PotatoTurretPonderScenes {
     scene.showBasePlate();
     scene.idle(10);
 
-    final BlockPos sourceGearPos = util.grid().at(0, 1, 1);
-    final BlockPos shaftPos = util.grid().at(0, 1, 2);
+    final BlockPos sourceSupportPos = util.grid().at(0, 0, -1);
+    final BlockPos sourceGearPos = util.grid().at(0, 1, -1);
+    final BlockPos shaftStartPos = util.grid().at(0, 1, 0);
+    final BlockPos shaftEndPos = util.grid().at(0, 1, 2);
     final BlockPos beltStartPos = util.grid().at(0, 1, 3);
     final BlockPos beltEndPos = util.grid().at(2, 1, 3);
     final BlockPos firstCogPos = util.grid().at(2, 1, 4);
@@ -43,13 +45,15 @@ public final class PotatoTurretPonderScenes {
     final BlockPos funnelPos = util.grid().at(2, 2, 3);
     final BlockPos leverPos = util.grid().at(4, 2, 3);
 
+    final Selection sourceSupport = util.select().position(sourceSupportPos);
     final Selection sourceGear = util.select().position(sourceGearPos);
-    final Selection shaft = util.select().position(shaftPos);
+    final Selection shaft = util.select().fromTo(shaftStartPos, shaftEndPos);
     final Selection belt = util.select().fromTo(beltStartPos, beltEndPos);
-    final Selection cogwheels =
-        util.select().position(firstCogPos).add(util.select().position(secondCogPos));
+    final Selection firstCog = util.select().position(firstCogPos);
+    final Selection cogwheels = firstCog.add(util.select().position(secondCogPos));
     final Selection gearbox = util.select().position(gearboxPos);
-    final Selection driveTrain = sourceGear.add(shaft).add(belt).add(cogwheels).add(gearbox);
+    final Selection driveTrain =
+        sourceSupport.add(sourceGear).add(shaft).add(belt).add(cogwheels).add(gearbox);
     final Selection platform = util.select().fromTo(0, 1, 2, 5, 1, 4).substract(driveTrain);
     final Selection turret = util.select().position(turretPos);
     final Selection funnel = util.select().position(funnelPos);
@@ -62,10 +66,7 @@ public final class PotatoTurretPonderScenes {
     scene.world().showSection(turret, Direction.DOWN);
     scene.idle(20);
 
-    createScene
-        .world()
-        .setKineticSpeed(
-            sourceGear.add(shaft).add(belt).add(util.select().position(firstCogPos)), -32);
+    createScene.world().setKineticSpeed(sourceGear.add(shaft).add(belt).add(firstCog), -32);
     createScene.world().setKineticSpeed(util.select().position(secondCogPos), 32);
     createScene.world().setKineticSpeed(gearbox, -32);
     createScene.world().setKineticSpeed(turret, 32);
@@ -86,7 +87,7 @@ public final class PotatoTurretPonderScenes {
     scene.idle(15);
     scene
         .overlay()
-        .showText(125)
+        .showText(145)
         .text("Feed ammo into the turret with an andesite funnel and belt")
         .colored(PonderPalette.INPUT)
         .placeNearTarget()
@@ -95,7 +96,7 @@ public final class PotatoTurretPonderScenes {
     scene.idle(10);
     for (int i = 0; i < 3; i++) {
       createScene.world().createItemOnBelt(beltStartPos, Direction.WEST, ammo);
-      scene.idle(25);
+      scene.idle(31);
       createScene.world().removeItemsFromBelt(beltEndPos);
       createScene.world().flapFunnel(funnelPos, false);
       scene.idle(5);
