@@ -38,12 +38,12 @@ public final class PotatoTurretPonderScenes {
     final BlockPos shaftEndPos = util.grid().at(0, 1, 2);
     final BlockPos beltStartPos = util.grid().at(0, 1, 3);
     final BlockPos beltEndPos = util.grid().at(2, 1, 3);
-    final BlockPos firstCogPos = util.grid().at(2, 1, 4);
-    final BlockPos secondCogPos = util.grid().at(3, 1, 4);
+    final BlockPos firstCogPos = util.grid().at(2, 1, 2);
+    final BlockPos secondCogPos = util.grid().at(3, 1, 2);
     final BlockPos gearboxPos = util.grid().at(3, 1, 3);
     final BlockPos turretPos = util.grid().at(3, 2, 3);
     final BlockPos funnelPos = util.grid().at(2, 2, 3);
-    final BlockPos leverPos = util.grid().at(4, 2, 3);
+    final BlockPos leverPos = util.grid().at(4, 1, 3);
 
     final Selection sourceSupport = util.select().position(sourceSupportPos);
     final Selection sourceGear = util.select().position(sourceGearPos);
@@ -54,13 +54,10 @@ public final class PotatoTurretPonderScenes {
     final Selection gearbox = util.select().position(gearboxPos);
     final Selection driveTrain =
         sourceSupport.add(sourceGear).add(shaft).add(belt).add(cogwheels).add(gearbox);
-    final Selection platform = util.select().fromTo(0, 1, 2, 5, 1, 4).substract(driveTrain);
     final Selection turret = util.select().position(turretPos);
     final Selection funnel = util.select().position(funnelPos);
     final Selection lever = util.select().position(leverPos);
 
-    scene.world().showSection(platform, Direction.UP);
-    scene.idle(10);
     scene.world().showSection(driveTrain, Direction.UP);
     scene.idle(20);
     scene.world().showSection(turret, Direction.DOWN);
@@ -152,11 +149,8 @@ public final class PotatoTurretPonderScenes {
     scene.showBasePlate();
     scene.idle(10);
 
-    final BlockPos turretPos = util.grid().at(3, 2, 3);
-    final Selection platform = util.select().fromTo(1, 1, 2, 5, 1, 4);
+    final BlockPos turretPos = util.grid().at(3, 1, 3);
     final Selection turret = util.select().position(turretPos);
-    scene.world().showSection(platform, Direction.UP);
-    scene.idle(10);
     scene.world().showSection(turret, Direction.DOWN);
     scene.idle(20);
 
@@ -219,16 +213,13 @@ public final class PotatoTurretPonderScenes {
     scene.showBasePlate();
     scene.idle(10);
 
-    final BlockPos seatPos = util.grid().at(4, 2, 4);
-    final BlockPos firstTurretPos = util.grid().at(2, 2, 4);
-    final BlockPos secondTurretPos = util.grid().at(6, 2, 4);
-    final Selection platform = util.select().fromTo(2, 1, 3, 6, 1, 5);
+    final BlockPos seatPos = util.grid().at(4, 1, 4);
+    final BlockPos firstTurretPos = util.grid().at(2, 1, 4);
+    final BlockPos secondTurretPos = util.grid().at(6, 1, 4);
     final Selection seat = util.select().position(seatPos);
     final Selection firstTurret = util.select().position(firstTurretPos);
     final Selection secondTurret = util.select().position(secondTurretPos);
 
-    scene.world().showSection(platform, Direction.UP);
-    scene.idle(10);
     scene.world().showSection(seat, Direction.DOWN);
     scene.idle(20);
 
