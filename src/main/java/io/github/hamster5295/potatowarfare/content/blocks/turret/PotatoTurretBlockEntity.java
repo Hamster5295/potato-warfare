@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,6 +62,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private int shotSafetyCooldown;
   private boolean seatBindingNormalizationChecked;
   private float frontYaw;
+  private boolean pendingLegacyFrontMigration;
+  private float legacyFrontYaw;
   private int maxElevation = 60;
   private int maxDepression = 60;
   private int maxLeftYaw = 180;
@@ -182,6 +186,9 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (!(this.level instanceof ServerLevel serverLevel)) {
       return;
     }
+    if (this.pendingLegacyFrontMigration) {
+      this.migrateLegacyFront(serverLevel);
+    }
 
     if (this.firingAnimationTicks < PotatoTurretFiringAnimation.MAX_TICKS) {
       this.firingAnimationTicks++;
@@ -217,14 +224,111 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
         : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
   }
 
-  public void initializeAimFromPlacer(final Player player) {
-    final float yaw = PotatoTurretInitialFacing.initialYaw(this.getOrientation(), player.getYRot());
+  public void initializeAimFromBlockState(final BlockState state) {
+    final PotatoTurretOrientation orientation =
+        PotatoTurretOrientation.of(PotatoTurretBlock.getUp(state));
+    final float yaw = orientation.localYaw(PotatoTurretBlock.getFront(state));
     this.frontYaw = yaw;
     this.aim.setLimits(this.getAimLimits(), false);
     this.aim.load(yaw, 0.0F);
     this.aimActive = false;
     this.pendingAimSnap = true;
     this.sync();
+  }
+
+  void onWrenchRotated(final BlockState oldState, final BlockState newState) {
+    final Direction oldUp = PotatoTurretBlock.getUp(oldState);
+    final Direction oldFront = PotatoTurretBlock.getFront(oldState);
+    final Direction newUp = PotatoTurretBlock.getUp(newState);
+    final Direction newFront = PotatoTurretBlock.getFront(newState);
+    final PotatoTurretOrientation oldOrientation = PotatoTurretOrientation.of(oldUp);
+    final PotatoTurretOrientation newOrientation = PotatoTurretOrientation.of(newUp);
+
+    final Vec3 oldCurrentWorld =
+        oldOrientation.localToWorld(
+            PotatoTurretGeometry.aimVector(
+                this.aim.getHorizontal(1.0F), this.aim.getVertical(1.0F)));
+    final Vec3 oldTargetWorld =
+        oldOrientation.localToWorld(
+            PotatoTurretGeometry.aimVector(
+                this.aim.getTargetedHorizontal(), this.aim.getTargetedVertical()));
+    final Vec3 newCurrentLocal =
+        newOrientation.worldToLocal(
+            rotateBetweenFrames(oldCurrentWorld, oldUp, oldFront, newUp, newFront));
+    final Vec3 newTargetLocal =
+        newOrientation.worldToLocal(
+            rotateBetweenFrames(oldTargetWorld, oldUp, oldFront, newUp, newFront));
+
+    this.frontYaw = newOrientation.localYaw(newFront);
+    this.aim.setLimits(this.getAimLimits(), false);
+    this.aim.load(yawOf(newCurrentLocal), pitchOf(newCurrentLocal));
+    this.aim.setTarget(yawOf(newTargetLocal), pitchOf(newTargetLocal));
+    this.pendingAimSnap = true;
+    this.sync();
+  }
+
+  private void migrateLegacyFront(final ServerLevel serverLevel) {
+    this.pendingLegacyFrontMigration = false;
+    final BlockState state = this.getBlockState();
+    final Direction up = PotatoTurretBlock.getUp(state);
+    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
+    final Vec3 worldDirection =
+        orientation.localToWorld(PotatoTurretGeometry.aimVector(this.legacyFrontYaw, 0.0F));
+    Direction front = Direction.getNearest(worldDirection.x, worldDirection.y, worldDirection.z);
+    if (front.getAxis() == up.getAxis()) {
+      front = PotatoTurretInitialFacing.initialFront(up, 0.0F);
+    }
+    final BlockState newState = state.setValue(PotatoTurretBlock.FRONT, front);
+    if (!newState.equals(state)) {
+      serverLevel.setBlock(this.worldPosition, newState, Block.UPDATE_ALL);
+    }
+    this.frontYaw = orientation.localYaw(front);
+    this.aim.setLimits(this.getAimLimits(), true);
+  }
+
+  private float frontYawForBlockState(final BlockState state) {
+    final PotatoTurretOrientation orientation =
+        PotatoTurretOrientation.of(PotatoTurretBlock.getUp(state));
+    return orientation.localYaw(PotatoTurretBlock.getFront(state));
+  }
+
+  private static Vec3 rotateBetweenFrames(
+      final Vec3 vector,
+      final Direction oldUp,
+      final Direction oldFront,
+      final Direction newUp,
+      final Direction newFront) {
+    final Vec3 oldUpVector = directionVector(oldUp);
+    final Vec3 oldFrontVector = directionVector(oldFront);
+    final Vec3 oldSideVector = oldUpVector.cross(oldFrontVector);
+    final Vec3 newUpVector = directionVector(newUp);
+    final Vec3 newFrontVector = directionVector(newFront);
+    final Vec3 newSideVector = newUpVector.cross(newFrontVector);
+    return newUpVector
+        .scale(vector.dot(oldUpVector))
+        .add(newFrontVector.scale(vector.dot(oldFrontVector)))
+        .add(newSideVector.scale(vector.dot(oldSideVector)));
+  }
+
+  private static Vec3 directionVector(final Direction direction) {
+    return new Vec3(direction.getStepX(), direction.getStepY(), direction.getStepZ());
+  }
+
+  private static float yawOf(final Vec3 localDirection) {
+    final double horizontalSq =
+        localDirection.x * localDirection.x + localDirection.z * localDirection.z;
+    if (horizontalSq < 1.0E-6) {
+      return 0.0F;
+    }
+    return (float) Math.toDegrees(Math.atan2(localDirection.x, localDirection.z));
+  }
+
+  private static float pitchOf(final Vec3 localDirection) {
+    final double length = localDirection.length();
+    if (length < 1.0E-6) {
+      return 0.0F;
+    }
+    return (float) Math.toDegrees(-Math.asin(Mth.clamp(localDirection.y / length, -1.0, 1.0)));
   }
 
   private ItemInteractionResult toggleControl(final ServerPlayer player) {
@@ -597,7 +701,6 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final boolean snapAim = this.pendingAimSnap;
     tag.putBoolean("SnapAim", snapAim);
     tag.putInt("FiringAnimationTicks", this.firingAnimationTicks);
-    tag.putFloat("FrontYaw", this.frontYaw);
     tag.putInt("MaxElevation", this.maxElevation);
     tag.putInt("MaxDepression", this.maxDepression);
     tag.putInt("MaxLeftYaw", this.maxLeftYaw);
@@ -636,7 +739,16 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     final float targetHorizontal = tag.getFloat("TargetedHorizontalRotation");
     final float targetVertical = tag.getFloat("TargetedVerticalRotation");
-    this.frontYaw = tag.contains("FrontYaw") ? tag.getFloat("FrontYaw") : targetHorizontal;
+    final float stateFrontYaw = this.frontYawForBlockState(this.getBlockState());
+    if (!clientPacket && tag.contains("FrontYaw")) {
+      this.frontYaw = tag.getFloat("FrontYaw");
+      if (Math.abs(Mth.wrapDegrees(this.frontYaw - stateFrontYaw)) > 1.0E-3F) {
+        this.pendingLegacyFrontMigration = true;
+        this.legacyFrontYaw = this.frontYaw;
+      }
+    } else {
+      this.frontYaw = stateFrontYaw;
+    }
     this.maxElevation =
         Mth.clamp(tag.contains("MaxElevation") ? tag.getInt("MaxElevation") : 60, 0, 60);
     this.maxDepression =

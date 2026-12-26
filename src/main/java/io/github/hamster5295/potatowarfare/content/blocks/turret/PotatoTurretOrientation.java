@@ -59,4 +59,15 @@ public final class PotatoTurretOrientation {
         .add(this.localY.scale(local.y))
         .add(this.localZ.scale(local.z));
   }
+
+  public float localYaw(final Direction worldDirection) {
+    final Vec3 local =
+        this.worldToLocal(
+            new Vec3(
+                worldDirection.getStepX(), worldDirection.getStepY(), worldDirection.getStepZ()));
+    if (local.x * local.x + local.z * local.z < 1.0E-6) {
+      return 0.0F;
+    }
+    return (float) Math.toDegrees(Math.atan2(local.x, local.z));
+  }
 }

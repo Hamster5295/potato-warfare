@@ -9,15 +9,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,22 +39,28 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PotatoTurretBlock extends KineticBlock
     implements IBE<PotatoTurretBlockEntity>, ICogWheel {
   public static final EnumProperty<Direction> UP = EnumProperty.create("up", Direction.class);
+  public static final EnumProperty<Direction> FRONT = EnumProperty.create("front", Direction.class);
   private static final VoxelShape[] SHAPES = createShapes();
 
   public PotatoTurretBlock(final BlockBehaviour.Properties properties) {
     super(properties);
-    this.registerDefaultState(this.stateDefinition.any().setValue(UP, Direction.UP));
+    this.registerDefaultState(
+        this.stateDefinition.any().setValue(UP, Direction.UP).setValue(FRONT, Direction.NORTH));
   }
 
   public static Direction getUp(final BlockState state) {
     return state.getValue(UP);
   }
 
+  public static Direction getFront(final BlockState state) {
+    return state.getValue(FRONT);
+  }
+
   @Override
   protected void createBlockStateDefinition(
       final StateDefinition.Builder<Block, BlockState> builder) {
     super.createBlockStateDefinition(builder);
-    builder.add(UP);
+    builder.add(UP, FRONT);
   }
 
   public static BlockBehaviour.Properties createProperties() {
@@ -75,7 +85,49 @@ public class PotatoTurretBlock extends KineticBlock
   @Nullable
   @Override
   public BlockState getStateForPlacement(final BlockPlaceContext context) {
-    return this.defaultBlockState().setValue(UP, context.getClickedFace());
+    final Direction up = context.getClickedFace();
+    final float playerYRot = context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F;
+    final Direction front = PotatoTurretInitialFacing.initialFront(up, playerYRot);
+    return this.defaultBlockState().setValue(UP, up).setValue(FRONT, front);
+  }
+
+  @Override
+  protected BlockState rotate(final BlockState state, final Rotation rotation) {
+    return state
+        .setValue(UP, rotation.rotate(state.getValue(UP)))
+        .setValue(FRONT, rotation.rotate(state.getValue(FRONT)));
+  }
+
+  @Override
+  protected BlockState mirror(final BlockState state, final Mirror mirror) {
+    return state
+        .setValue(UP, mirror.mirror(state.getValue(UP)))
+        .setValue(FRONT, mirror.mirror(state.getValue(FRONT)));
+  }
+
+  @Override
+  public BlockState getRotatedBlockState(
+      final BlockState originalState, final Direction targetedFace) {
+    final Direction up = originalState.getValue(UP);
+    final Direction front = originalState.getValue(FRONT);
+    return originalState
+        .setValue(UP, up.getClockWise(targetedFace.getAxis()))
+        .setValue(FRONT, front.getClockWise(targetedFace.getAxis()));
+  }
+
+  @Override
+  public InteractionResult onWrenched(final BlockState state, final UseOnContext context) {
+    final InteractionResult result = super.onWrenched(state, context);
+    if (result.consumesAction() && !context.getLevel().isClientSide) {
+      final BlockState newState = context.getLevel().getBlockState(context.getClickedPos());
+      if (newState.is(this)
+          && !newState.equals(state)
+          && context.getLevel().getBlockEntity(context.getClickedPos())
+              instanceof PotatoTurretBlockEntity turret) {
+        turret.onWrenchRotated(state, newState);
+      }
+    }
+    return result;
   }
 
   @Override
@@ -141,9 +193,7 @@ public class PotatoTurretBlock extends KineticBlock
     if (level instanceof ServerLevel serverLevel
         && level.getBlockEntity(pos) instanceof PotatoTurretBlockEntity turret) {
       turret.normalizeSeatBindingIfNeeded(serverLevel);
-      if (placer instanceof Player player) {
-        turret.initializeAimFromPlacer(player);
-      }
+      turret.initializeAimFromBlockState(state);
     }
   }
 
