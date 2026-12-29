@@ -15,6 +15,7 @@ import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipant
 import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import io.github.hamster5295.potatowarfare.event.BlockProtectedEvent;
 import io.github.hamster5295.potatowarfare.event.ExplosionProtectionHandler;
+import io.github.hamster5295.potatowarfare.event.MobGriefingProtectionHandler;
 import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.arm.PotatoTurretArmIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
@@ -47,6 +48,10 @@ public class PotatoWarfareMod {
     final ExplosionProtectionHandler explosionHandler =
         new ExplosionProtectionHandler(protectionService);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOW, explosionHandler::onExplosionDetonate);
+
+    final MobGriefingProtectionHandler mobGriefingHandler =
+        new MobGriefingProtectionHandler(protectionService);
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOW, mobGriefingHandler::onLivingDestroyBlock);
     NeoForge.EVENT_BUS.addListener(PotatoTurretBindingEvents::onRightClickBlock);
 
     CompatLoader.registerOptional(modContainer, protectionService);
