@@ -43,6 +43,8 @@ public final class ClientBootstrap {
     ScopeClientHooks.setActiveSupplier(ScopeCameraController::isActive);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onClientTick);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onRenderHand);
+    NeoForge.EVENT_BUS.addListener(ScopeCameraController::onMouseScroll);
+    NeoForge.EVENT_BUS.addListener(ScopeCameraController::onComputeFov);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onComputeCameraAngles);
     event.enqueueWork(
         () -> {

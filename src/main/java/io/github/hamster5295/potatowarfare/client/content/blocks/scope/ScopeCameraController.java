@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -20,6 +21,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
@@ -32,6 +34,7 @@ public final class ScopeCameraController {
   @Nullable private static BlockPos activePos;
   private static float clientAimHorizontal;
   private static float clientAimVertical;
+  private static double zoom = ScopeZoom.MIN_ZOOM;
 
   private ScopeCameraController() {}
 
@@ -69,11 +72,13 @@ public final class ScopeCameraController {
       final ScopeBlockEntity scope = scopeAt(level, activePos);
       if (scope == null || !scope.isControlledBy(player.getUUID())) {
         activePos = null;
+        zoom = ScopeZoom.MIN_ZOOM;
       } else if (player.isCrouching()
           || SableBodyPose.distanceSqrTo(level, activePos, player.position(), -1.0F)
               > ScopeGeometry.CONTROL_RANGE_SQR) {
         activePos = null;
         candidatePos = null;
+        zoom = ScopeZoom.MIN_ZOOM;
         return;
       } else {
         syncPlayerAndScope(player, level, activePos, scope);
@@ -89,6 +94,7 @@ public final class ScopeCameraController {
       if (scope != null && scope.isControlledBy(player.getUUID())) {
         activePos = candidatePos;
         candidatePos = null;
+        zoom = ScopeZoom.MIN_ZOOM;
         initializeLocalAim(player, level, activePos, scope);
         syncPlayerAndScope(player, level, activePos, scope);
       }
@@ -98,6 +104,30 @@ public final class ScopeCameraController {
   public static void onRenderHand(final RenderHandEvent event) {
     if (isActive()) {
       event.setCanceled(true);
+    }
+  }
+
+  public static void onMouseScroll(final InputEvent.MouseScrollingEvent event) {
+    if (activePos == null) {
+      return;
+    }
+    event.setCanceled(true);
+    final double nextZoom = ScopeZoom.applyScroll(zoom, event.getScrollDeltaY());
+    if (nextZoom == zoom) {
+      return;
+    }
+    final boolean zoomedIn = nextZoom > zoom;
+    zoom = nextZoom;
+    final LocalPlayer player = Minecraft.getInstance().player;
+    if (player != null) {
+      player.playSound(
+          zoomedIn ? SoundEvents.SPYGLASS_USE : SoundEvents.SPYGLASS_STOP_USING, 1.0F, 1.0F);
+    }
+  }
+
+  public static void onComputeFov(final ViewportEvent.ComputeFov event) {
+    if (activePos != null) {
+      event.setFOV(event.getFOV() / zoom);
     }
   }
 
@@ -286,6 +316,7 @@ public final class ScopeCameraController {
   private static void clear() {
     candidatePos = null;
     activePos = null;
+    zoom = ScopeZoom.MIN_ZOOM;
   }
 
   @Nullable
