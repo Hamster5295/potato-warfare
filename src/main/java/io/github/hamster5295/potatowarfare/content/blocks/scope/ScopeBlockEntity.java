@@ -9,7 +9,9 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
+import io.github.hamster5295.potatowarfare.common.seat.SeatLikeResolver;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
+import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -22,24 +24,32 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Block entity for the Spyglass Scope: aim state and player camera control. */
 public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirectionProvider {
   public static final String SEAT_BINDING_TAG = "SeatBinding";
+  private static final int REMOTE_SNAP_TICKS = 3;
 
   private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
   @Nullable private SableBlockBinding seatBinding;
   private boolean seatBindingNormalizationChecked;
+  private boolean remoteControl;
+  private int remoteSnapTicks;
   private boolean aimActive;
+  private boolean lastRedstonePowered;
+  private boolean redstoneStateInitialized;
   private float frontYaw;
   private float lastSyncedTargetHorizontal = Float.NaN;
   private float lastSyncedTargetVertical = Float.NaN;
   private boolean lastSyncedAimActive;
+  private boolean lastSyncedRemoteControl;
   private boolean pendingSnap;
 
   public ScopeBlockEntity(final BlockPos pos, final BlockState state) {
@@ -107,6 +117,10 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     return playerId.equals(this.controllingPlayerId);
   }
 
+  public boolean isRemoteControl() {
+    return this.remoteControl;
+  }
+
   /** Client-side prediction hook used by the local controlling player. */
   public void setClientAimLocal(final float horizontal, final float vertical) {
     this.aim.setLimits(this.getAimLimits(), false);
@@ -151,6 +165,8 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     ScopeControlManager.begin(level, player, this.worldPosition);
     this.controllingPlayerId = player.getUUID();
     this.aimActive = true;
+    this.remoteControl = false;
+    this.remoteSnapTicks = 0;
     final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
     final AimDirectionMath.LocalAim localAim =
         AimDirectionMath.worldDirectionToLocal(
@@ -168,6 +184,34 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
             this.getBlockState().getBlock().getName()),
         true);
     this.sync();
+    this.sendControlPayload(player, true);
+  }
+
+  private void forceActivate(final ServerLevel level, final ServerPlayer player) {
+    if (player.hasDisconnected() || !player.isAlive() || player.isSpectator()) {
+      return;
+    }
+    player.closeContainer();
+    if (player.isUsingItem()) {
+      player.stopUsingItem();
+    }
+    if (player.isSleeping()) {
+      player.stopSleeping();
+    }
+    ScopeControlManager.begin(level, player, this.worldPosition);
+    this.controllingPlayerId = player.getUUID();
+    this.aimActive = true;
+    this.remoteControl = true;
+    this.remoteSnapTicks = REMOTE_SNAP_TICKS;
+    level.playSound(
+        null, player.blockPosition(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+    player.displayClientMessage(
+        Component.translatable(
+            "message.create_aeronautics_potato_warfare.scope.controlling",
+            this.getBlockState().getBlock().getName()),
+        true);
+    this.sync();
+    this.sendControlPayload(player, true);
   }
 
   public void stopControlling(final ServerLevel level, final boolean notify) {
@@ -177,9 +221,12 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     }
     this.controllingPlayerId = null;
     this.aimActive = false;
+    this.remoteControl = false;
+    this.remoteSnapTicks = 0;
     ScopeControlManager.clear(previous, this);
     final ServerPlayer player = level.getServer().getPlayerList().getPlayer(previous);
-    if (player != null) {
+    final boolean online = player != null && !player.hasDisconnected();
+    if (online) {
       if (notify) {
         player.displayClientMessage(
             Component.translatable(
@@ -194,6 +241,7 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
           SoundSource.PLAYERS,
           1.0F,
           1.0F);
+      this.sendControlPayload(player, false);
     } else {
       level.playSound(
           null,
@@ -207,32 +255,108 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     this.sync();
   }
 
+  /** Releases control immediately when the controlling player disconnects. */
+  public void releaseControlOnLogout(final ServerLevel level) {
+    if (this.controllingPlayerId == null) {
+      return;
+    }
+    ScopeControlManager.clear(this.controllingPlayerId, this);
+    this.controllingPlayerId = null;
+    this.aimActive = false;
+    this.remoteControl = false;
+    this.remoteSnapTicks = 0;
+    level.playSound(
+        null, this.worldPosition, SoundEvents.SPYGLASS_STOP_USING, SoundSource.PLAYERS, 1.0F, 1.0F);
+    this.setChanged();
+    this.sync();
+  }
+
   private void tickServer(final ServerLevel level) {
+    this.tickRedstone(level);
+
     if (this.controllingPlayerId != null) {
       final ServerPlayer player = this.resolveControllingPlayer(level);
       if (player == null
+          || player.hasDisconnected()
           || player.isRemoved()
           || !player.isAlive()
           || player.isSpectator()
+          || player.level() != level
           || player.isCrouching()
-          || SableBodyPose.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
-              > ScopeGeometry.CONTROL_RANGE_SQR) {
-        this.stopControlling(level, player != null);
+          || (!this.remoteControl
+              && SableBodyPose.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
+                  > ScopeGeometry.CONTROL_RANGE_SQR)) {
+        this.stopControlling(level, player != null && !player.hasDisconnected());
       } else {
-        final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
-        final AimDirectionMath.LocalAim localAim =
-            AimDirectionMath.worldDirectionToLocal(
-                bodyPose,
-                this.getOrientation(),
-                this.getAimLimits(),
-                player.getLookAngle(),
-                this.aim.getTargetedHorizontal());
-        this.aim.setTarget(localAim.horizontal(), localAim.vertical());
+        if (this.remoteControl && this.remoteSnapTicks > 0) {
+          this.remoteSnapTicks--;
+        } else {
+          final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
+          final AimDirectionMath.LocalAim localAim =
+              AimDirectionMath.worldDirectionToLocal(
+                  bodyPose,
+                  this.getOrientation(),
+                  this.getAimLimits(),
+                  player.getLookAngle(),
+                  this.aim.getTargetedHorizontal());
+          this.aim.setTarget(localAim.horizontal(), localAim.vertical());
+        }
         this.aimActive = true;
       }
     }
     this.aim.tick(this.aimActive);
     this.syncAimIfChanged();
+  }
+
+  private void tickRedstone(final ServerLevel level) {
+    final boolean powered = level.hasNeighborSignal(this.worldPosition);
+    if (!this.redstoneStateInitialized) {
+      this.redstoneStateInitialized = true;
+      this.lastRedstonePowered = powered;
+      return;
+    }
+    if (powered && !this.lastRedstonePowered) {
+      this.lastRedstonePowered = true;
+      this.onRedstoneRisingEdge(level);
+    } else {
+      this.lastRedstonePowered = powered;
+    }
+  }
+
+  private void onRedstoneRisingEdge(final ServerLevel level) {
+    if (this.seatBinding == null) {
+      return;
+    }
+    final BlockPos seatPos = this.seatBinding.resolveTargetPos(level, this.worldPosition);
+    if (seatPos == null) {
+      return;
+    }
+    final Player seated = SeatLikeResolver.findSeatedPlayer(level, seatPos);
+    if (!(seated instanceof ServerPlayer player)) {
+      return;
+    }
+    if (this.controllingPlayerId != null && this.controllingPlayerId.equals(player.getUUID())) {
+      this.stopControlling(level, true);
+      return;
+    }
+    if (this.controllingPlayerId != null) {
+      this.stopControlling(level, false);
+    }
+    this.forceActivate(level, player);
+  }
+
+  private void sendControlPayload(final ServerPlayer player, final boolean active) {
+    if (player.hasDisconnected()) {
+      return;
+    }
+    PacketDistributor.sendToPlayer(
+        player,
+        new ScopeControlPayload(
+            this.worldPosition,
+            active,
+            this.remoteControl,
+            this.aim.getTargetedHorizontal(),
+            this.aim.getTargetedVertical()));
   }
 
   private void tickClient() {
@@ -245,10 +369,12 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     if (Float.isNaN(this.lastSyncedTargetHorizontal)
         || horizontal != this.lastSyncedTargetHorizontal
         || vertical != this.lastSyncedTargetVertical
-        || this.aimActive != this.lastSyncedAimActive) {
+        || this.aimActive != this.lastSyncedAimActive
+        || this.remoteControl != this.lastSyncedRemoteControl) {
       this.lastSyncedTargetHorizontal = horizontal;
       this.lastSyncedTargetVertical = vertical;
       this.lastSyncedAimActive = this.aimActive;
+      this.lastSyncedRemoteControl = this.remoteControl;
       this.sendData();
     }
   }
@@ -304,19 +430,36 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
   }
 
   @Override
+  public void onChunkUnloaded() {
+    if (this.controllingPlayerId != null) {
+      ScopeControlManager.clear(this.controllingPlayerId, this);
+      this.controllingPlayerId = null;
+      this.aimActive = false;
+      this.remoteControl = false;
+      this.remoteSnapTicks = 0;
+    }
+    super.onChunkUnloaded();
+  }
+
+  @Override
   protected void write(
       final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
     super.write(tag, registries, clientPacket);
     tag.putFloat("TargetedHorizontalRotation", this.aim.getTargetedHorizontal());
     tag.putFloat("TargetedVerticalRotation", this.aim.getTargetedVertical());
     tag.putBoolean("AimActive", this.aimActive);
+    tag.putBoolean("RemoteControl", this.remoteControl);
     final boolean snapAim = this.pendingSnap;
     tag.putBoolean("SnapAim", snapAim);
     if (this.controllingPlayerId != null) {
       tag.putUUID("ControllingPlayer", this.controllingPlayerId);
     }
-    if (!clientPacket && this.seatBinding != null) {
-      this.seatBinding.writeTo(tag, SEAT_BINDING_TAG, null);
+    if (!clientPacket) {
+      if (this.seatBinding != null) {
+        this.seatBinding.writeTo(tag, SEAT_BINDING_TAG, null);
+      }
+      tag.putBoolean("RedstoneInitialized", this.redstoneStateInitialized);
+      tag.putBoolean("LastRedstonePowered", this.lastRedstonePowered);
     }
     if (clientPacket && snapAim) {
       this.pendingSnap = false;
@@ -335,6 +478,7 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     this.controllingPlayerId =
         tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
     this.aimActive = tag.getBoolean("AimActive");
+    this.remoteControl = tag.getBoolean("RemoteControl");
     if (clientPacket) {
       if (tag.getBoolean("SnapAim")) {
         this.aim.load(targetHorizontal, targetVertical);
@@ -349,6 +493,8 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     this.seatBinding = SableBlockBinding.readFrom(tag, SEAT_BINDING_TAG, null);
     this.seatBindingNormalizationChecked =
         this.seatBinding == null || this.seatBinding.isRelative();
+    this.redstoneStateInitialized = tag.getBoolean("RedstoneInitialized");
+    this.lastRedstonePowered = tag.getBoolean("LastRedstonePowered");
   }
 
   @Override

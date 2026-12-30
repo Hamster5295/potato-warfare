@@ -8,6 +8,7 @@ import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBindingEvents;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeControlManager;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeInteractionHandler;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBindingEvents;
@@ -23,6 +24,7 @@ import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkI
 import io.github.hamster5295.potatowarfare.integration.create.arm.PotatoTurretArmIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
 import io.github.hamster5295.potatowarfare.integration.sable.SableTargetResolver;
+import io.github.hamster5295.potatowarfare.network.PotatoWarfareNetwork;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -66,7 +68,12 @@ public class PotatoWarfareMod {
     NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockMultiPlace);
     NeoForge.EVENT_BUS.addListener(ScopeBindingEvents::onRightClickBlock);
 
+    NeoForge.EVENT_BUS.addListener(ScopeControlManager::onPlayerLoggedOut);
+    NeoForge.EVENT_BUS.addListener(ScopeControlManager::onPlayerRespawn);
+    NeoForge.EVENT_BUS.addListener(ScopeControlManager::onPlayerChangedDimension);
+
     CompatLoader.registerOptional(modContainer, protectionService);
+    modEventBus.addListener(PotatoWarfareNetwork::register);
 
     SteamerContent.register(modEventBus);
     PotatoTurretContent.register(modEventBus);

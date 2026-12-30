@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /** Tracks which scope each player currently controls on the server. */
 public final class ScopeControlManager {
@@ -50,6 +51,31 @@ public final class ScopeControlManager {
       return false;
     }
     return true;
+  }
+
+  public static void onPlayerLoggedOut(final PlayerEvent.PlayerLoggedOutEvent event) {
+    releasePlayer(event.getEntity());
+  }
+
+  public static void onPlayerRespawn(final PlayerEvent.PlayerRespawnEvent event) {
+    releasePlayer(event.getEntity());
+  }
+
+  public static void onPlayerChangedDimension(final PlayerEvent.PlayerChangedDimensionEvent event) {
+    releasePlayer(event.getEntity());
+  }
+
+  private static void releasePlayer(final Player player) {
+    if (!(player instanceof ServerPlayer)) {
+      return;
+    }
+    final UUID playerId = player.getUUID();
+    final Session session = ACTIVE.remove(playerId);
+    if (session != null
+        && session.level.getBlockEntity(session.pos) instanceof ScopeBlockEntity scope
+        && scope.isControlledBy(playerId)) {
+      scope.releaseControlOnLogout(session.level);
+    }
   }
 
   private record Session(ServerLevel level, BlockPos pos) {}

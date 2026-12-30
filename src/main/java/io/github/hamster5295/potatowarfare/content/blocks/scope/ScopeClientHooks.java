@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
+import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 public final class ScopeClientHooks {
   private static Consumer<BlockPos> markUseHandler = pos -> {};
   private static BooleanSupplier activeSupplier = () -> false;
+  private static Consumer<ScopeControlPayload> controlPayloadHandler = payload -> {};
 
   private ScopeClientHooks() {}
 
@@ -17,6 +19,14 @@ public final class ScopeClientHooks {
 
   public static void setActiveSupplier(final BooleanSupplier supplier) {
     activeSupplier = supplier;
+  }
+
+  public static void setControlPayloadHandler(final Consumer<ScopeControlPayload> handler) {
+    controlPayloadHandler = handler;
+  }
+
+  public static void handleControlPayload(final ScopeControlPayload payload) {
+    controlPayloadHandler.accept(payload);
   }
 
   public static void markScopeUse(final BlockPos pos) {

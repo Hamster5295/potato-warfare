@@ -7,6 +7,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
+import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -35,6 +36,8 @@ public final class ScopeCameraController {
   private static float clientAimHorizontal;
   private static float clientAimVertical;
   private static double zoom = ScopeZoom.MIN_ZOOM;
+  private static boolean remoteControl;
+  private static int activationGraceTicks;
 
   private ScopeCameraController() {}
 
@@ -47,6 +50,45 @@ public final class ScopeCameraController {
     }
     candidatePos = pos.immutable();
     candidateExpireGameTime = level.getGameTime() + CANDIDATE_TIMEOUT_TICKS;
+  }
+
+  public static void handleControlPayload(final ScopeControlPayload payload) {
+    if (!payload.active()) {
+      if (activePos != null && activePos.equals(payload.pos())) {
+        activePos = null;
+        candidatePos = null;
+        remoteControl = false;
+        activationGraceTicks = 0;
+        zoom = ScopeZoom.MIN_ZOOM;
+      }
+      return;
+    }
+
+    final Minecraft minecraft = Minecraft.getInstance();
+    final LocalPlayer player = minecraft.player;
+    if (player == null) {
+      return;
+    }
+    if (minecraft.screen != null) {
+      minecraft.setScreen(null);
+    }
+    if (player.isUsingItem()) {
+      player.stopUsingItem();
+    }
+    candidatePos = null;
+    activePos = payload.pos().immutable();
+    remoteControl = payload.remote();
+    activationGraceTicks = 20;
+    zoom = ScopeZoom.MIN_ZOOM;
+    clientAimHorizontal = payload.targetHorizontal();
+    clientAimVertical = payload.targetVertical();
+    final ClientLevel level = minecraft.level;
+    if (level != null) {
+      final ScopeBlockEntity scope = scopeAt(level, activePos);
+      if (scope != null) {
+        syncPlayerAndScope(player, level, activePos, scope);
+      }
+    }
   }
 
   public static boolean isActive() {
@@ -71,16 +113,28 @@ public final class ScopeCameraController {
     if (activePos != null) {
       final ScopeBlockEntity scope = scopeAt(level, activePos);
       if (scope == null || !scope.isControlledBy(player.getUUID())) {
-        activePos = null;
-        zoom = ScopeZoom.MIN_ZOOM;
+        if (activationGraceTicks > 0) {
+          activationGraceTicks--;
+          if (scope != null) {
+            syncPlayerAndScope(player, level, activePos, scope);
+          }
+        } else {
+          activePos = null;
+          remoteControl = false;
+          zoom = ScopeZoom.MIN_ZOOM;
+        }
       } else if (player.isCrouching()
-          || SableBodyPose.distanceSqrTo(level, activePos, player.position(), -1.0F)
-              > ScopeGeometry.CONTROL_RANGE_SQR) {
+          || (!remoteControl
+              && SableBodyPose.distanceSqrTo(level, activePos, player.position(), -1.0F)
+                  > ScopeGeometry.CONTROL_RANGE_SQR)) {
         activePos = null;
         candidatePos = null;
+        remoteControl = false;
+        activationGraceTicks = 0;
         zoom = ScopeZoom.MIN_ZOOM;
         return;
       } else {
+        activationGraceTicks = 0;
         syncPlayerAndScope(player, level, activePos, scope);
       }
     }
@@ -94,6 +148,8 @@ public final class ScopeCameraController {
       if (scope != null && scope.isControlledBy(player.getUUID())) {
         activePos = candidatePos;
         candidatePos = null;
+        remoteControl = false;
+        activationGraceTicks = 0;
         zoom = ScopeZoom.MIN_ZOOM;
         initializeLocalAim(player, level, activePos, scope);
         syncPlayerAndScope(player, level, activePos, scope);
@@ -154,8 +210,9 @@ public final class ScopeCameraController {
       return false;
     }
     final ScopeBlockEntity scope = scopeAt(level, activePos);
-    if (scope == null || !scope.isControlledBy(player.getUUID())) {
+    if (scope == null || (!scope.isControlledBy(player.getUUID()) && activationGraceTicks <= 0)) {
       activePos = null;
+      remoteControl = false;
       return false;
     }
 
@@ -316,6 +373,8 @@ public final class ScopeCameraController {
   private static void clear() {
     candidatePos = null;
     activePos = null;
+    remoteControl = false;
+    activationGraceTicks = 0;
     zoom = ScopeZoom.MIN_ZOOM;
   }
 

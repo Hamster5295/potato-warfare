@@ -41,6 +41,7 @@ public final class ClientBootstrap {
     ScopePartialModels.init();
     ScopeClientHooks.setMarkUseHandler(ScopeCameraController::markUse);
     ScopeClientHooks.setActiveSupplier(ScopeCameraController::isActive);
+    ScopeClientHooks.setControlPayloadHandler(ScopeCameraController::handleControlPayload);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onClientTick);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onRenderHand);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onMouseScroll);
