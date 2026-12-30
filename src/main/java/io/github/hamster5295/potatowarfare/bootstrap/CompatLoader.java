@@ -1,6 +1,7 @@
 package io.github.hamster5295.potatowarfare.bootstrap;
 
 import io.github.hamster5295.potatowarfare.compat.cbc.CbcCompat;
+import io.github.hamster5295.potatowarfare.compat.spore.SporeCompat;
 import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -17,6 +18,10 @@ public final class CompatLoader {
     // Create Big Cannons is optional.
     if (ModList.get().isLoaded("createbigcannons")) {
       CbcCompat.register(modContainer, protectionService);
+    }
+    // Spore is optional.
+    if (ModList.get().isLoaded("spore")) {
+      SporeCompat.register(modContainer, protectionService);
     }
   }
 }

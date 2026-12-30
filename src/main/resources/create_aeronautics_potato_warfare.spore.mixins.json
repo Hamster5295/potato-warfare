@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.hamster5295.potatowarfare.compat.spore.mixin",
+  "plugin": "io.github.hamster5295.potatowarfare.compat.spore.mixin.SporeMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LevelSporeProtectionMixin",
+    "FallingBlockEntitySporeProtectionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

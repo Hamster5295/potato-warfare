@@ -53,6 +53,10 @@ A Create: Aeronautics extension adding potato warfare, protection steamers, and 
 [[mixins]]
 config="${mod_id}.mixins.json"
 
+# Spore compatibility mixins are conditionally enabled by their Mixin plugin.
+[[mixins]]
+config="${mod_id}.spore.mixins.json"
+
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
 #[[accessTransformers]]
