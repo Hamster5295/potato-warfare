@@ -1,15 +1,15 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.common.aiming;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
-/** Computes the initial default forward direction of a newly placed turret from the placer. */
-public final class PotatoTurretInitialFacing {
+/** Computes the initial default forward direction of a mounted block from the placer. */
+public final class AimInitialFacing {
   private static final Direction[] CANDIDATES = {
     Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST
   };
 
-  private PotatoTurretInitialFacing() {}
+  private AimInitialFacing() {}
 
   public static Direction initialFront(final Direction up, final float playerYRot) {
     final Vec3 horizontalLook = Vec3.directionFromRotation(0.0F, playerYRot);

@@ -1,15 +1,15 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.common.aiming;
 
 import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Holds and smooths the Potato Turret's yaw and pitch angles. */
-final class PotatoTurretAimController {
+/** Holds and smooths an aiming mount's local yaw and pitch angles. */
+public final class AimController {
   private static final float DEFAULT_HORIZONTAL = 0.0F;
 
-  private PotatoTurretAimLimits limits = new PotatoTurretAimLimits(0.0F, 60, 60, 180, 180);
+  private AimLimits limits = AimLimits.defaultLimits(0.0F);
 
   private float oldHorizontal = DEFAULT_HORIZONTAL;
   private float oldVertical;
@@ -18,7 +18,11 @@ final class PotatoTurretAimController {
   private float targetedHorizontal = DEFAULT_HORIZONTAL;
   private float targetedVertical;
 
-  void setLimits(final PotatoTurretAimLimits limits, final boolean clampCurrent) {
+  public AimLimits getLimits() {
+    return this.limits;
+  }
+
+  public void setLimits(final AimLimits limits, final boolean clampCurrent) {
     this.limits = limits;
     this.targetedHorizontal = limits.clampHorizontal(this.targetedHorizontal);
     this.targetedVertical = limits.clampVertical(this.targetedVertical);
@@ -30,8 +34,12 @@ final class PotatoTurretAimController {
     }
   }
 
-  void setTargetFromPlayer(final ServerPlayer player, final PotatoTurretOrientation orientation) {
-    final Vec3 localLook = orientation.worldToLocal(player.getLookAngle());
+  public void setTargetFromPlayer(final ServerPlayer player, final AimOrientation orientation) {
+    this.setTargetFromWorldLook(player.getLookAngle(), orientation);
+  }
+
+  public void setTargetFromWorldLook(final Vec3 worldLook, final AimOrientation orientation) {
+    final Vec3 localLook = orientation.worldToLocal(worldLook);
     final double horizontalSq = localLook.x * localLook.x + localLook.z * localLook.z;
     float horizontal = this.targetedHorizontal;
     if (horizontalSq > 1.0E-6) {
@@ -41,12 +49,12 @@ final class PotatoTurretAimController {
     this.setTarget(horizontal, vertical);
   }
 
-  void setTarget(final float horizontal, final float vertical) {
+  public void setTarget(final float horizontal, final float vertical) {
     this.targetedHorizontal = this.limits.clampHorizontal(horizontal);
     this.targetedVertical = this.limits.clampVertical(vertical);
   }
 
-  void load(final float horizontal, final float vertical) {
+  public void load(final float horizontal, final float vertical) {
     this.horizontal = this.limits.clampHorizontal(horizontal);
     this.vertical = this.limits.clampVertical(vertical);
     this.oldHorizontal = this.horizontal;
@@ -55,7 +63,7 @@ final class PotatoTurretAimController {
     this.targetedVertical = this.vertical;
   }
 
-  void tick(final boolean controlled) {
+  public void tick(final boolean controlled) {
     this.oldHorizontal = this.horizontal;
     this.oldVertical = this.vertical;
     final float factor = controlled ? 0.7F : 0.2F;
@@ -67,23 +75,23 @@ final class PotatoTurretAimController {
             AngleHelper.angleLerp(factor, this.vertical, this.targetedVertical));
   }
 
-  float getHorizontal(final float partialTicks) {
+  public float getHorizontal(final float partialTicks) {
     return AngleHelper.angleLerp(partialTicks, this.oldHorizontal, this.horizontal);
   }
 
-  float getVertical(final float partialTicks) {
+  public float getVertical(final float partialTicks) {
     return Mth.lerp(partialTicks, this.oldVertical, this.vertical);
   }
 
-  float getTargetedHorizontal() {
+  public float getTargetedHorizontal() {
     return this.targetedHorizontal;
   }
 
-  float getTargetedVertical() {
+  public float getTargetedVertical() {
     return this.targetedVertical;
   }
 
-  Vec3 getAimVector() {
-    return PotatoTurretGeometry.aimVector(this.horizontal, this.vertical);
+  public Vec3 getAimVector() {
+    return AimOrientation.aimVector(this.horizontal, this.vertical);
   }
 }

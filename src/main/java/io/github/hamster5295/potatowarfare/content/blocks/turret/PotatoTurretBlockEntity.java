@@ -5,6 +5,10 @@ import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import io.github.hamster5295.potatowarfare.common.aiming.AimController;
+import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
+import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.ExplosiveProjectileAction;
@@ -41,7 +45,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private static final float STRESS_IMPACT = 4.0F;
 
   private final PotatoTurretInventory inventory = new PotatoTurretInventory(this);
-  private final PotatoTurretAimController aim = new PotatoTurretAimController();
+  private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
   @Nullable private PotatoTurretSeatBinding seatBinding;
@@ -131,8 +135,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     return true;
   }
 
-  private PotatoTurretAimLimits getAimLimits() {
-    return new PotatoTurretAimLimits(
+  private AimLimits getAimLimits() {
+    return new AimLimits(
         this.frontYaw, this.maxElevation, this.maxDepression, this.maxLeftYaw, this.maxRightYaw);
   }
 
@@ -225,8 +229,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   }
 
   public void initializeAimFromBlockState(final BlockState state) {
-    final PotatoTurretOrientation orientation =
-        PotatoTurretOrientation.of(PotatoTurretBlock.getUp(state));
+    final AimOrientation orientation = AimOrientation.of(PotatoTurretBlock.getUp(state));
     final float yaw = orientation.localYaw(PotatoTurretBlock.getFront(state));
     this.frontYaw = yaw;
     this.aim.setLimits(this.getAimLimits(), false);
@@ -241,8 +244,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     final Direction oldFront = PotatoTurretBlock.getFront(oldState);
     final Direction newUp = PotatoTurretBlock.getUp(newState);
     final Direction newFront = PotatoTurretBlock.getFront(newState);
-    final PotatoTurretOrientation oldOrientation = PotatoTurretOrientation.of(oldUp);
-    final PotatoTurretOrientation newOrientation = PotatoTurretOrientation.of(newUp);
+    final AimOrientation oldOrientation = AimOrientation.of(oldUp);
+    final AimOrientation newOrientation = AimOrientation.of(newUp);
 
     final Vec3 oldCurrentWorld =
         oldOrientation.localToWorld(
@@ -271,12 +274,12 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     this.pendingLegacyFrontMigration = false;
     final BlockState state = this.getBlockState();
     final Direction up = PotatoTurretBlock.getUp(state);
-    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
+    final AimOrientation orientation = AimOrientation.of(up);
     final Vec3 worldDirection =
         orientation.localToWorld(PotatoTurretGeometry.aimVector(this.legacyFrontYaw, 0.0F));
     Direction front = Direction.getNearest(worldDirection.x, worldDirection.y, worldDirection.z);
     if (front.getAxis() == up.getAxis()) {
-      front = PotatoTurretInitialFacing.initialFront(up, 0.0F);
+      front = AimInitialFacing.initialFront(up, 0.0F);
     }
     final BlockState newState = state.setValue(PotatoTurretBlock.FRONT, front);
     if (!newState.equals(state)) {
@@ -287,8 +290,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   }
 
   private float frontYawForBlockState(final BlockState state) {
-    final PotatoTurretOrientation orientation =
-        PotatoTurretOrientation.of(PotatoTurretBlock.getUp(state));
+    final AimOrientation orientation = AimOrientation.of(PotatoTurretBlock.getUp(state));
     return orientation.localYaw(PotatoTurretBlock.getFront(state));
   }
 
@@ -562,7 +564,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (sourceBody == null) {
       return false;
     }
-    final PotatoTurretOrientation orientation = this.getOrientation();
+    final AimOrientation orientation = this.getOrientation();
     final Vec3 localMuzzle =
         this.getMuzzlePosition(
             orientation, this.aim.getHorizontal(1.0F), this.aim.getVertical(1.0F));
@@ -585,7 +587,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       final ItemStack ammoStack,
       final PotatoCannonProjectileType type,
       final AmmoBehavior behavior) {
-    final PotatoTurretOrientation orientation = this.getOrientation();
+    final AimOrientation orientation = this.getOrientation();
     final float yaw = this.aim.getHorizontal(1.0F);
     final float pitch = this.aim.getVertical(1.0F);
     final Vec3 aimVector = orientation.localToWorld(this.aim.getAimVector());
@@ -676,15 +678,15 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   }
 
   private Vec3 getMuzzlePosition(
-      final PotatoTurretOrientation orientation, final float yaw, final float pitch) {
+      final AimOrientation orientation, final float yaw, final float pitch) {
     final Vec3 mountPoint =
         Vec3.atCenterOf(this.worldPosition)
             .add(orientation.localToWorld(PotatoTurretGeometry.mountOffsetFromCenter()));
     return mountPoint.add(orientation.localToWorld(PotatoTurretGeometry.muzzleOffset(yaw, pitch)));
   }
 
-  private PotatoTurretOrientation getOrientation() {
-    return PotatoTurretOrientation.of(PotatoTurretBlock.getUp(this.getBlockState()));
+  private AimOrientation getOrientation() {
+    return AimOrientation.of(PotatoTurretBlock.getUp(this.getBlockState()));
   }
 
   private Vec3 getControlCenter() {
@@ -757,7 +759,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
         Mth.clamp(tag.contains("MaxLeftYaw") ? tag.getInt("MaxLeftYaw") : 180, 0, 180);
     this.maxRightYaw =
         Mth.clamp(tag.contains("MaxRightYaw") ? tag.getInt("MaxRightYaw") : 180, 0, 180);
-    final PotatoTurretAimLimits limits = this.getAimLimits();
+    final AimLimits limits = this.getAimLimits();
     if (clientPacket) {
       this.aim.setLimits(limits, true);
       if (tag.getBoolean("SnapAim")) {

@@ -10,6 +10,12 @@
     "PotatoCannonProjectileTypeMixin",
     "MountedPotatoCannonInventoryMixin"
   ],
+  "client": [
+    "EntityScopeTurnMixin",
+    "CameraScopeMixin",
+    "GameRendererScopeMixin",
+    "GuiScopeMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

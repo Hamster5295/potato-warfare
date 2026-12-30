@@ -6,6 +6,8 @@ import io.github.hamster5295.potatowarfare.common.creative.ModCreativeTabs;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeInteractionHandler;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBindingEvents;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
@@ -53,11 +55,20 @@ public class PotatoWarfareMod {
         new MobGriefingProtectionHandler(protectionService);
     NeoForge.EVENT_BUS.addListener(EventPriority.LOW, mobGriefingHandler::onLivingDestroyBlock);
     NeoForge.EVENT_BUS.addListener(PotatoTurretBindingEvents::onRightClickBlock);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onLeftClickBlock);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onRightClickBlock);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onRightClickItem);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onEntityInteract);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onEntityInteractSpecific);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockBreak);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockPlace);
+    NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockMultiPlace);
 
     CompatLoader.registerOptional(modContainer, protectionService);
 
     SteamerContent.register(modEventBus);
     PotatoTurretContent.register(modEventBus);
+    ScopeContent.register(modEventBus);
     AmmoComponents.register(modEventBus);
     AmmoContent.register(modEventBus);
     ModCreativeTabs.register(modEventBus);

@@ -3,6 +3,8 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
+import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -87,7 +89,7 @@ public class PotatoTurretBlock extends KineticBlock
   public BlockState getStateForPlacement(final BlockPlaceContext context) {
     final Direction up = context.getClickedFace();
     final float playerYRot = context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F;
-    final Direction front = PotatoTurretInitialFacing.initialFront(up, playerYRot);
+    final Direction front = AimInitialFacing.initialFront(up, playerYRot);
     return this.defaultBlockState().setValue(UP, up).setValue(FRONT, front);
   }
 
@@ -158,7 +160,7 @@ public class PotatoTurretBlock extends KineticBlock
       final double x2,
       final double y2,
       final double z2) {
-    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
+    final AimOrientation orientation = AimOrientation.of(up);
     double minX = Double.POSITIVE_INFINITY;
     double minY = Double.POSITIVE_INFINITY;
     double minZ = Double.POSITIVE_INFINITY;

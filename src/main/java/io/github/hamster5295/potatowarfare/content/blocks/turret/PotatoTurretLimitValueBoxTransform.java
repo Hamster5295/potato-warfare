@@ -2,6 +2,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +65,7 @@ final class PotatoTurretLimitValueBoxTransform extends ValueBoxTransform {
     final Vec3 localDirection =
         PotatoTurretGeometry.aimVector(frontYaw + this.slot.relativeYaw(), 0.0F);
     final Vec3 blockDirection =
-        PotatoTurretOrientation.of(PotatoTurretBlock.getUp(state)).localToWorld(localDirection);
+        AimOrientation.of(PotatoTurretBlock.getUp(state)).localToWorld(localDirection);
     return Direction.getNearest(blockDirection.x, blockDirection.y, blockDirection.z);
   }
 }

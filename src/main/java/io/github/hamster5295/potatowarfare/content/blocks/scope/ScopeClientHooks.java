@@ -1,0 +1,29 @@
+package io.github.hamster5295.potatowarfare.content.blocks.scope;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+
+/** Dist-safe bridge from common block/event code to the client camera controller. */
+public final class ScopeClientHooks {
+  private static Consumer<BlockPos> markUseHandler = pos -> {};
+  private static BooleanSupplier activeSupplier = () -> false;
+
+  private ScopeClientHooks() {}
+
+  public static void setMarkUseHandler(final Consumer<BlockPos> handler) {
+    markUseHandler = handler;
+  }
+
+  public static void setActiveSupplier(final BooleanSupplier supplier) {
+    activeSupplier = supplier;
+  }
+
+  public static void markScopeUse(final BlockPos pos) {
+    markUseHandler.accept(pos);
+  }
+
+  public static boolean isClientScopeActive() {
+    return activeSupplier.getAsBoolean();
+  }
+}

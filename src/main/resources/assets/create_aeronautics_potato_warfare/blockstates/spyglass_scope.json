@@ -1,0 +1,160 @@
+{
+  "variants": {
+    "up=up,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=up,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=up,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=up,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=up,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=up,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
+    },
+    "up=down,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=down,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=down,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=down,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=down,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=down,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 180
+    },
+    "up=north,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=north,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=north,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=north,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=north,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=north,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90
+    },
+    "up=south,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=south,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=south,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=south,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=south,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=south,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 180
+    },
+    "up=east,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=east,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=east,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=east,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=east,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=east,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 90
+    },
+    "up=west,front=up": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    },
+    "up=west,front=down": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    },
+    "up=west,front=north": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    },
+    "up=west,front=south": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    },
+    "up=west,front=east": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    },
+    "up=west,front=west": {
+      "model": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

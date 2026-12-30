@@ -3,10 +3,10 @@ package io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretGeometry;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretOrientation;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import java.util.Objects;
 import net.createmod.catnip.math.Pointing;
@@ -119,7 +119,7 @@ public final class PotatoTurretPonderScenes {
         .attachKeyFrame();
     scene.idle(10);
 
-    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(Direction.UP);
+    final AimOrientation orientation = AimOrientation.of(Direction.UP);
     final float initialYaw = 180.0F;
     final Vec3 muzzle =
         util.vector()

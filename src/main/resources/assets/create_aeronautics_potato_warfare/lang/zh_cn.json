@@ -64,5 +64,9 @@
   "create_aeronautics_potato_warfare.turret.limit.max_elevation": "最大仰角",
   "create_aeronautics_potato_warfare.turret.limit.max_depression": "最大俯角",
   "create_aeronautics_potato_warfare.turret.limit.max_left_yaw": "最大左偏航",
-  "create_aeronautics_potato_warfare.turret.limit.max_right_yaw": "最大右偏航"
+  "create_aeronautics_potato_warfare.turret.limit.max_right_yaw": "最大右偏航",
+  "block.create_aeronautics_potato_warfare.spyglass_scope": "瞄准镜",
+  "message.create_aeronautics_potato_warfare.scope.too_far_away": "距离过远！",
+  "message.create_aeronautics_potato_warfare.scope.controlling": "正在使用：%1$s",
+  "message.create_aeronautics_potato_warfare.scope.stopped_controlling": "已离开：%1$s"
 }

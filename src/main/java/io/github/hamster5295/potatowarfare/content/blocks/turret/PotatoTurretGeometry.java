@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import net.minecraft.world.phys.Vec3;
 
 /** Shared mounting, pivot and muzzle geometry for the Potato Turret model. */
@@ -16,10 +17,7 @@ public final class PotatoTurretGeometry {
   }
 
   public static Vec3 aimVector(final float yawDegrees, final float pitchDegrees) {
-    final double yaw = Math.toRadians(yawDegrees);
-    final double pitch = Math.toRadians(pitchDegrees);
-    final double cosPitch = Math.cos(pitch);
-    return new Vec3(Math.sin(yaw) * cosPitch, -Math.sin(pitch), Math.cos(yaw) * cosPitch);
+    return AimOrientation.aimVector(yawDegrees, pitchDegrees);
   }
 
   public static Vec3 muzzleOffset(final float yawDegrees, final float pitchDegrees) {
@@ -28,17 +26,6 @@ public final class PotatoTurretGeometry {
 
   public static Vec3 rotateCannonOffset(
       final Vec3 offset, final float yawDegrees, final float pitchDegrees) {
-    final double yaw = Math.toRadians(yawDegrees);
-    final double pitch = Math.toRadians(pitchDegrees);
-    final double cosPitch = Math.cos(pitch);
-    final double sinPitch = Math.sin(pitch);
-    final double cosYaw = Math.cos(yaw);
-    final double sinYaw = Math.sin(yaw);
-
-    final double pitchedY = offset.y * cosPitch - offset.z * sinPitch;
-    final double pitchedZ = offset.y * sinPitch + offset.z * cosPitch;
-    final double yawedX = offset.x * cosYaw + pitchedZ * sinYaw;
-    final double yawedZ = -offset.x * sinYaw + pitchedZ * cosYaw;
-    return new Vec3(yawedX, pitchedY, yawedZ);
+    return AimOrientation.rotateOffset(offset, yawDegrees, pitchDegrees);
   }
 }

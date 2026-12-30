@@ -3,10 +3,10 @@ package io.github.hamster5295.potatowarfare.client.content.blocks.turret;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretGeometry;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretOrientation;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -35,7 +35,7 @@ public final class PotatoTurretRenderer
       final int overlay) {
     final BlockState state = blockEntity.getBlockState();
     final Direction up = PotatoTurretBlock.getUp(state);
-    final PotatoTurretOrientation orientation = PotatoTurretOrientation.of(up);
+    final AimOrientation orientation = AimOrientation.of(up);
     final float angle = getKineticAngle(blockEntity, up);
 
     poseStack.pushPose();
@@ -117,7 +117,7 @@ public final class PotatoTurretRenderer
   }
 
   private static void applyOrientation(
-      final PoseStack poseStack, final PotatoTurretOrientation orientation) {
+      final PoseStack poseStack, final AimOrientation orientation) {
     final var x = orientation.localX();
     final var y = orientation.localY();
     final var z = orientation.localZ();

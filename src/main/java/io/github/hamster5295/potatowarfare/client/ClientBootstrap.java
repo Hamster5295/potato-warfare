@@ -3,6 +3,9 @@ package io.github.hamster5295.potatowarfare.client;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
+import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController;
+import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopePartialModels;
+import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeRenderer;
 import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.SteamerScreen;
 import io.github.hamster5295.potatowarfare.client.content.blocks.turret.PotatoTurretPartialModels;
 import io.github.hamster5295.potatowarfare.client.content.blocks.turret.PotatoTurretRenderer;
@@ -10,6 +13,8 @@ import io.github.hamster5295.potatowarfare.client.particle.HoneyParticle;
 import io.github.hamster5295.potatowarfare.client.particle.HoneySmokeParticle;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientHooks;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
@@ -23,6 +28,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @EventBusSubscriber(modid = PotatoWarfareMod.MODID, value = Dist.CLIENT)
 public final class ClientBootstrap {
@@ -32,6 +38,12 @@ public final class ClientBootstrap {
   static void onClientSetup(final FMLClientSetupEvent event) {
     PonderIndex.addPlugin(new PotatoWarfarePonderPlugin());
     PotatoTurretPartialModels.init();
+    ScopePartialModels.init();
+    ScopeClientHooks.setMarkUseHandler(ScopeCameraController::markUse);
+    ScopeClientHooks.setActiveSupplier(ScopeCameraController::isActive);
+    NeoForge.EVENT_BUS.addListener(ScopeCameraController::onClientTick);
+    NeoForge.EVENT_BUS.addListener(ScopeCameraController::onRenderHand);
+    NeoForge.EVENT_BUS.addListener(ScopeCameraController::onComputeCameraAngles);
     event.enqueueWork(
         () -> {
           registerTooltipModifier(AmmoContent.BOOSTED_CARROT.get());
@@ -54,6 +66,7 @@ public final class ClientBootstrap {
   static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
     event.registerBlockEntityRenderer(
         PotatoTurretContent.BLOCK_ENTITY.get(), PotatoTurretRenderer::new);
+    event.registerBlockEntityRenderer(ScopeContent.BLOCK_ENTITY.get(), ScopeRenderer::new);
   }
 
   @SubscribeEvent

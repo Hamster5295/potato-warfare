@@ -1,0 +1,294 @@
+package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
+
+import dev.ryanhcode.sable.companion.math.Pose3dc;
+import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
+import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeAimMath;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
+import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+/** Client-side state, camera pose, input clamping and picking for the Spyglass Scope. */
+public final class ScopeCameraController {
+  private static final int CANDIDATE_TIMEOUT_TICKS = 40;
+
+  @Nullable private static BlockPos candidatePos;
+  private static long candidateExpireGameTime;
+  @Nullable private static BlockPos activePos;
+  private static float clientAimHorizontal;
+  private static float clientAimVertical;
+
+  private ScopeCameraController() {}
+
+  public record ScopePose(Vec3 eyePosition, float yaw, float pitch, Vec3 lookVector) {}
+
+  public static void markUse(final BlockPos pos) {
+    final ClientLevel level = Minecraft.getInstance().level;
+    if (level == null) {
+      return;
+    }
+    candidatePos = pos.immutable();
+    candidateExpireGameTime = level.getGameTime() + CANDIDATE_TIMEOUT_TICKS;
+  }
+
+  public static boolean isActive() {
+    return activePos != null;
+  }
+
+  public static boolean isFirstPersonViewing(final BlockPos pos) {
+    return activePos != null
+        && activePos.equals(pos)
+        && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+  }
+
+  public static void onClientTick(final ClientTickEvent.Pre event) {
+    final Minecraft minecraft = Minecraft.getInstance();
+    final LocalPlayer player = minecraft.player;
+    final ClientLevel level = minecraft.level;
+    if (player == null || level == null) {
+      clear();
+      return;
+    }
+
+    if (activePos != null) {
+      final ScopeBlockEntity scope = scopeAt(level, activePos);
+      if (scope == null || !scope.isControlledBy(player.getUUID())) {
+        activePos = null;
+      } else if (player.isCrouching()
+          || ScopeGeometry.distanceSqrTo(level, activePos, player.position(), -1.0F)
+              > ScopeGeometry.CONTROL_RANGE_SQR) {
+        activePos = null;
+        candidatePos = null;
+        return;
+      } else {
+        syncPlayerAndScope(player, level, activePos, scope);
+      }
+    }
+
+    if (activePos == null && candidatePos != null) {
+      if (level.getGameTime() > candidateExpireGameTime) {
+        candidatePos = null;
+        return;
+      }
+      final ScopeBlockEntity scope = scopeAt(level, candidatePos);
+      if (scope != null && scope.isControlledBy(player.getUUID())) {
+        activePos = candidatePos;
+        candidatePos = null;
+        initializeLocalAim(player, level, activePos, scope);
+        syncPlayerAndScope(player, level, activePos, scope);
+      }
+    }
+  }
+
+  public static void onRenderHand(final RenderHandEvent event) {
+    if (isActive()) {
+      event.setCanceled(true);
+    }
+  }
+
+  public static void onComputeCameraAngles(final ViewportEvent.ComputeCameraAngles event) {
+    if (activePos == null) {
+      return;
+    }
+    final ScopePose pose = activePose((float) event.getPartialTick());
+    if (pose != null) {
+      event.setYaw(pose.yaw());
+      event.setPitch(pose.pitch());
+      event.setRoll(0.0F);
+    }
+  }
+
+  public static boolean handlePlayerTurn(
+      final LocalPlayer player, final double yRotDelta, final double xRotDelta) {
+    if (activePos == null) {
+      return false;
+    }
+    final ClientLevel level = Minecraft.getInstance().level;
+    if (level == null) {
+      clear();
+      return false;
+    }
+    final ScopeBlockEntity scope = scopeAt(level, activePos);
+    if (scope == null || !scope.isControlledBy(player.getUUID())) {
+      activePos = null;
+      return false;
+    }
+
+    final float yawDelta = (float) yRotDelta * 0.15F;
+    final float pitchDelta = (float) xRotDelta * 0.15F;
+    final float desiredYaw = player.getYRot() + yawDelta;
+    final float desiredPitch = Mth.clamp(player.getXRot() + pitchDelta, -90.0F, 90.0F);
+    final Vec3 desiredWorldLook = ScopeAimMath.playerLook(desiredYaw, desiredPitch);
+    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, activePos, -1.0F);
+    final AimOrientation orientation = scope.getOrientation();
+    final AimLimits limits = scope.getAimLimits();
+    final ScopeAimMath.LocalAim localAim =
+        ScopeAimMath.worldLookToLocal(
+            logicalPose, orientation, limits, desiredWorldLook, clientAimHorizontal);
+    clientAimHorizontal = localAim.horizontal();
+    clientAimVertical = localAim.vertical();
+    applyAimToPlayer(player, level, activePos, scope);
+    return true;
+  }
+
+  private static void initializeLocalAim(
+      final LocalPlayer player,
+      final ClientLevel level,
+      final BlockPos pos,
+      final ScopeBlockEntity scope) {
+    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, pos, -1.0F);
+    final ScopeAimMath.LocalAim localAim =
+        ScopeAimMath.worldLookToLocal(
+            logicalPose, scope.getOrientation(), scope.getAimLimits(), player.getLookAngle(), 0.0F);
+    clientAimHorizontal = localAim.horizontal();
+    clientAimVertical = localAim.vertical();
+  }
+
+  private static void syncPlayerAndScope(
+      final LocalPlayer player,
+      final ClientLevel level,
+      final BlockPos pos,
+      final ScopeBlockEntity scope) {
+    applyAimToPlayer(player, level, pos, scope);
+  }
+
+  private static void applyAimToPlayer(
+      final LocalPlayer player,
+      final ClientLevel level,
+      final BlockPos pos,
+      final ScopeBlockEntity scope) {
+    scope.setClientAimLocal(clientAimHorizontal, clientAimVertical);
+    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, pos, -1.0F);
+    final Vec3 worldDirection =
+        ScopeAimMath.localAimToWorldDirection(
+            logicalPose, scope.getOrientation(), clientAimHorizontal, clientAimVertical);
+    setPlayerRotation(
+        player,
+        ScopeAimMath.toPlayerYaw(worldDirection),
+        ScopeAimMath.toPlayerPitch(worldDirection));
+  }
+
+  private static void setPlayerRotation(
+      final LocalPlayer player, final float yaw, final float pitch) {
+    final float yawDiff = Mth.wrapDegrees(yaw - player.getYRot());
+    final float pitchDiff = pitch - player.getXRot();
+    player.setYRot(yaw);
+    player.setXRot(pitch);
+    player.yRotO += yawDiff;
+    player.xRotO += pitchDiff;
+  }
+
+  @Nullable
+  public static ScopePose activePose(final float partialTicks) {
+    if (activePos == null) {
+      return null;
+    }
+    final Minecraft minecraft = Minecraft.getInstance();
+    final ClientLevel level = minecraft.level;
+    if (level == null) {
+      return null;
+    }
+    final ScopeBlockEntity scope = scopeAt(level, activePos);
+    if (scope == null) {
+      return null;
+    }
+    final AimOrientation orientation = scope.getOrientation();
+    final float horizontal = scope.getRenderHorizontal(partialTicks);
+    final float vertical = scope.getRenderVertical(partialTicks);
+    final Pose3dc renderPose = ScopeGeometry.bodyPose(level, activePos, partialTicks);
+    final Vec3 eye =
+        ScopeGeometry.eyeWorldPosition(
+            level, activePos, orientation, horizontal, vertical, partialTicks);
+    final Vec3 worldDirection =
+        ScopeAimMath.localAimToWorldDirection(renderPose, orientation, horizontal, vertical);
+    return new ScopePose(
+        eye,
+        ScopeAimMath.toPlayerYaw(worldDirection),
+        ScopeAimMath.toPlayerPitch(worldDirection),
+        worldDirection);
+  }
+
+  public static boolean pick(final float partialTicks) {
+    final Minecraft minecraft = Minecraft.getInstance();
+    final LocalPlayer player = minecraft.player;
+    final ClientLevel level = minecraft.level;
+    if (player == null || level == null || activePos == null) {
+      return false;
+    }
+    final ScopePose pose = activePose(partialTicks);
+    if (pose == null) {
+      return false;
+    }
+    final double blockRange = player.blockInteractionRange();
+    final double entityRange = player.entityInteractionRange();
+    final double maxRange = Math.max(blockRange, entityRange);
+    final Vec3 eye = pose.eyePosition();
+    final Vec3 end = eye.add(pose.lookVector().scale(maxRange));
+    final BlockHitResult blockHit =
+        level.clip(
+            new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+    double blockDistanceSq =
+        blockHit.getType() == HitResult.Type.MISS
+            ? maxRange * maxRange
+            : blockHit.getLocation().distanceToSqr(eye);
+    final AABB searchBox = new AABB(eye, end).inflate(1.0, 1.0, 1.0);
+    final EntityHitResult entityHit =
+        net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+            player,
+            eye,
+            end,
+            searchBox,
+            entity -> !entity.isSpectator() && entity.isPickable(),
+            maxRange * maxRange);
+    final HitResult result;
+    if (entityHit != null && entityHit.getLocation().distanceToSqr(eye) < blockDistanceSq) {
+      result = filterHit(entityHit, eye, entityRange);
+    } else {
+      result = filterHit(blockHit, eye, blockRange);
+    }
+    minecraft.hitResult = result;
+    minecraft.crosshairPickEntity =
+        result instanceof EntityHitResult entityResult ? entityResult.getEntity() : null;
+    return true;
+  }
+
+  private static HitResult filterHit(
+      final HitResult hitResult, final Vec3 origin, final double range) {
+    if (hitResult.getType() == HitResult.Type.MISS) {
+      return hitResult;
+    }
+    final Vec3 location = hitResult.getLocation();
+    if (!location.closerThan(origin, range)) {
+      return BlockHitResult.miss(
+          location,
+          net.minecraft.core.Direction.getNearest(
+              location.x - origin.x, location.y - origin.y, location.z - origin.z),
+          BlockPos.containing(location));
+    }
+    return hitResult;
+  }
+
+  private static void clear() {
+    candidatePos = null;
+    activePos = null;
+  }
+
+  @Nullable
+  private static ScopeBlockEntity scopeAt(final ClientLevel level, final BlockPos pos) {
+    return level.getBlockEntity(pos) instanceof ScopeBlockEntity scope ? scope : null;
+  }
+}

@@ -1,11 +1,11 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.common.aiming;
 
 import net.minecraft.util.Mth;
 
-/** Configurable local yaw and pitch limits relative to the turret's placement front. */
-record PotatoTurretAimLimits(
+/** Local yaw and pitch limits relative to a mount's placement front. */
+public record AimLimits(
     float frontYaw, int maxElevation, int maxDepression, int maxLeftYaw, int maxRightYaw) {
-  PotatoTurretAimLimits {
+  public AimLimits {
     frontYaw = Mth.wrapDegrees(frontYaw);
     maxElevation = Mth.clamp(maxElevation, 0, 60);
     maxDepression = Mth.clamp(maxDepression, 0, 60);
@@ -13,11 +13,15 @@ record PotatoTurretAimLimits(
     maxRightYaw = Mth.clamp(maxRightYaw, 0, 180);
   }
 
-  float clampVertical(final float vertical) {
+  public static AimLimits defaultLimits(final float frontYaw) {
+    return new AimLimits(frontYaw, 60, 60, 180, 180);
+  }
+
+  public float clampVertical(final float vertical) {
     return Mth.clamp(vertical, -this.maxElevation, this.maxDepression);
   }
 
-  float clampHorizontal(final float horizontal) {
+  public float clampHorizontal(final float horizontal) {
     if (this.maxLeftYaw + this.maxRightYaw >= 360) {
       return Mth.wrapDegrees(horizontal);
     }
