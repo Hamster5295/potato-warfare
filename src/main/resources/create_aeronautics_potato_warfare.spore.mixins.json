@@ -6,7 +6,12 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LevelSporeProtectionMixin",
-    "FallingBlockEntitySporeProtectionMixin"
+    "FallingBlockEntitySporeProtectionMixin",
+    "BairnSporeFoodMixin",
+    "SpecterSporeFoodMixin",
+    "ProtectorSporeFoodMixin",
+    "WorkerSporeFoodMixin",
+    "InfectionTendrilSporeFoodMixin"
   ],
   "injectors": {
     "defaultRequire": 1
