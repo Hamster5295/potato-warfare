@@ -17,8 +17,10 @@ public final class ScopeGeometry {
   public static final double SPYGLASS_MODEL_CENTER_Y =
       (SPYGLASS_MODEL_MIN_Y + SPYGLASS_MODEL_MAX_Y) * 0.5;
 
-  /** Distance from the mount pivot to the eyepiece lens at the rear of the spyglass model. */
-  public static final double EYE_BACK_OFFSET = SPYGLASS_MODEL_MAX_Y - SPYGLASS_MODEL_CENTER_Y;
+  /**
+   * Distance from the mount pivot to the wide objective lens at the front of the spyglass model.
+   */
+  public static final double OBJECTIVE_LENS_OFFSET = SPYGLASS_MODEL_CENTER_Y - SPYGLASS_MODEL_MIN_Y;
 
   public static final double CONTROL_RANGE_SQR = 9.0;
 
@@ -27,7 +29,8 @@ public final class ScopeGeometry {
   public static Vec3 eyeOffsetFromBlockCenter(
       final AimOrientation orientation, final float yawDegrees, final float pitchDegrees) {
     final Vec3 eyeInMountFrame =
-        AimOrientation.rotateOffset(new Vec3(0.0, 0.0, -EYE_BACK_OFFSET), yawDegrees, pitchDegrees);
+        AimOrientation.rotateOffset(
+            new Vec3(0.0, 0.0, OBJECTIVE_LENS_OFFSET), yawDegrees, pitchDegrees);
     return orientation.localToWorld(MOUNT_OFFSET.add(eyeInMountFrame));
   }
 
