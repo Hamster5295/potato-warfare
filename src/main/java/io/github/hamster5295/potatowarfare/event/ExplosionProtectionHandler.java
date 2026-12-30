@@ -41,6 +41,11 @@ public final class ExplosionProtectionHandler {
     if (!(eventLevel instanceof ServerLevel level)) {
       return;
     }
+    // NeoForge still fires Detonate for explosions that keep blocks intact (for example
+    // ExplosionInteraction.NONE). Such explosions must neither protect nor charge steamers.
+    if (!event.getExplosion().interactsWithBlocks()) {
+      return;
+    }
 
     final List<BlockPos> affectedBlocks = event.getAffectedBlocks();
     if (affectedBlocks.isEmpty()) {
