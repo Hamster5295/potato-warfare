@@ -3,6 +3,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.scope;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
+import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import io.github.hamster5295.potatowarfare.common.aiming.AimController;
 import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Block entity for the Spyglass Scope: aim state and player camera control. */
-public final class ScopeBlockEntity extends SmartBlockEntity {
+public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirectionProvider {
   private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
@@ -63,6 +64,17 @@ public final class ScopeBlockEntity extends SmartBlockEntity {
 
   public AimLimits getAimLimits() {
     return AimLimits.defaultLimits(this.frontYaw);
+  }
+
+  @Override
+  @Nullable
+  public Vec3 getAimDirection(final Level level, final BlockPos pos) {
+    final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
+    return AimDirectionMath.localAimToWorldDirection(
+        bodyPose,
+        this.getOrientation(),
+        this.aim.getTargetedHorizontal(),
+        this.aim.getTargetedVertical());
   }
 
   public float getRenderHorizontal(final float partialTicks) {

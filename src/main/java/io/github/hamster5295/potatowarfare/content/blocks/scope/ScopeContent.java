@@ -1,11 +1,13 @@
 package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
+import io.github.hamster5295.potatowarfare.api.PotatoWarfareCapabilities;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -38,5 +40,11 @@ public final class ScopeContent {
     BLOCKS.register(modEventBus);
     ITEMS.register(modEventBus);
     BLOCK_ENTITIES.register(modEventBus);
+    modEventBus.addListener(ScopeContent::registerCapabilities);
+  }
+
+  private static void registerCapabilities(final RegisterCapabilitiesEvent event) {
+    event.registerBlockEntity(
+        PotatoWarfareCapabilities.AIM_DIRECTION, BLOCK_ENTITY.get(), (scope, side) -> scope);
   }
 }

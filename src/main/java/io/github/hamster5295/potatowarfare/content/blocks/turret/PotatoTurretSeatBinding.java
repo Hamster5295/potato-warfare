@@ -1,7 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
-import com.simibubi.create.AllTags;
-import com.simibubi.create.content.contraptions.actors.seat.SeatEntity;
+import io.github.hamster5295.potatowarfare.integration.create.seat.CreateSeatAimDirectionProvider;
 import io.github.hamster5295.potatowarfare.integration.sable.SableSeatSpace;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -13,9 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
 /** Seat location stored on a turret item and carried into the placed turret. */
 public record PotatoTurretSeatBinding(
@@ -126,17 +123,6 @@ public record PotatoTurretSeatBinding(
       }
       seatPos = this.pos;
     }
-    if (!level.getBlockState(seatPos).is(AllTags.AllBlockTags.SEATS.tag)) {
-      return null;
-    }
-
-    for (final SeatEntity seat : level.getEntitiesOfClass(SeatEntity.class, new AABB(seatPos))) {
-      for (final Entity passenger : seat.getPassengers()) {
-        if (passenger instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
-          return player;
-        }
-      }
-    }
-    return null;
+    return CreateSeatAimDirectionProvider.findSeatedPlayer(level, seatPos);
   }
 }
