@@ -2,15 +2,15 @@ package io.github.hamster5295.potatowarfare.content.items.ammo;
 
 import io.github.hamster5295.potatowarfare.common.ammo.ExplosionHelper;
 import io.github.hamster5295.potatowarfare.common.ammo.IgnitionHelper;
+import io.github.hamster5295.potatowarfare.content.items.ConsumableEffectItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** Edible ammo item that explodes at the eater's head after being consumed. */
-public class ExplosiveFoodItem extends Item {
+public class ExplosiveFoodItem extends Item implements ConsumableEffectItem {
   private final float explosionRadius;
   private final int igniteRadius;
   private final float igniteChance;
@@ -37,18 +37,22 @@ public class ExplosiveFoodItem extends Item {
   public ItemStack finishUsingItem(
       final ItemStack stack, final Level level, final LivingEntity livingEntity) {
     final ItemStack result = super.finishUsingItem(stack, level, livingEntity);
-    if (!level.isClientSide
-        && livingEntity instanceof Player player
-        && level instanceof ServerLevel serverLevel) {
-      // A null source keeps the eater inside the explosion's affected entity list.
-      ExplosionHelper.explode(
-          serverLevel, null, player.getEyePosition(), this.explosionRadius, false);
-      IgnitionHelper.igniteRandom(
-          serverLevel, player.blockPosition(), this.igniteRadius, this.igniteChance);
-      if (this.igniteSelf) {
-        player.igniteForSeconds(5.0F);
-      }
-    }
+    this.applyConsumptionEffects(level, livingEntity);
     return result;
+  }
+
+  @Override
+  public void applyConsumptionEffects(final Level level, final LivingEntity livingEntity) {
+    if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
+      return;
+    }
+    // A null source keeps the eater inside the explosion's affected entity list.
+    ExplosionHelper.explode(
+        serverLevel, null, livingEntity.getEyePosition(), this.explosionRadius, false);
+    IgnitionHelper.igniteRandom(
+        serverLevel, livingEntity.blockPosition(), this.igniteRadius, this.igniteChance);
+    if (this.igniteSelf) {
+      livingEntity.igniteForSeconds(5.0F);
+    }
   }
 }
