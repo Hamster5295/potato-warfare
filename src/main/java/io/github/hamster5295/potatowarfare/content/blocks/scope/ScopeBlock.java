@@ -150,7 +150,8 @@ public class ScopeBlock extends BaseEntityBlock implements IWrenchable {
       shapes[up.ordinal()] =
           Shapes.or(
               createBox(up, 4.0, 0.0, 4.0, 12.0, 2.0, 12.0),
-              createBox(up, 7.0, 2.0, 7.0, 9.0, 9.0, 9.0));
+              createBox(up, 7.0, 2.0, 7.0, 9.0, 8.0, 9.0),
+              createBox(up, 6.5, 8.0, 6.5, 9.5, 10.0, 9.5));
     }
     return shapes;
   }

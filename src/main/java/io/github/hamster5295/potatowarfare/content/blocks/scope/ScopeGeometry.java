@@ -10,10 +10,16 @@ import net.minecraft.world.phys.Vec3;
 /** Shared mounting, pivot and eyepiece geometry for the Spyglass Scope. */
 public final class ScopeGeometry {
   public static final Vec3 BLOCK_CENTER = new Vec3(0.5, 0.5, 0.5);
-  public static final Vec3 MOUNT_POINT = new Vec3(0.5, 9.0 / 16.0, 0.5);
+  public static final Vec3 MOUNT_POINT = new Vec3(0.5, 10.0 / 16.0, 0.5);
   public static final Vec3 MOUNT_OFFSET = MOUNT_POINT.subtract(BLOCK_CENTER);
-  public static final double SPYGLASS_MODEL_CENTER_Y = 7.95 / 16.0;
-  public static final double EYE_BACK_OFFSET = 5.4 / 16.0;
+  public static final double SPYGLASS_MODEL_MIN_Y = 2.4 / 16.0;
+  public static final double SPYGLASS_MODEL_MAX_Y = 13.5 / 16.0;
+  public static final double SPYGLASS_MODEL_CENTER_Y =
+      (SPYGLASS_MODEL_MIN_Y + SPYGLASS_MODEL_MAX_Y) * 0.5;
+
+  /** Distance from the mount pivot to the eyepiece lens at the rear of the spyglass model. */
+  public static final double EYE_BACK_OFFSET = SPYGLASS_MODEL_MAX_Y - SPYGLASS_MODEL_CENTER_Y;
+
   public static final double CONTROL_RANGE_SQR = 9.0;
 
   private ScopeGeometry() {}

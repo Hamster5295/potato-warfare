@@ -27,6 +27,9 @@ public final class ScopeRenderer implements BlockEntityRenderer<ScopeBlockEntity
       final MultiBufferSource buffer,
       final int packedLight,
       final int packedOverlay) {
+    if (ScopeCameraController.isFirstPersonViewing(blockEntity.getBlockPos())) {
+      return;
+    }
     final BlockState state = blockEntity.getBlockState();
     final AimOrientation orientation = AimOrientation.of(ScopeBlock.getUp(state));
     final float yaw = blockEntity.getRenderHorizontal(partialTicks);
@@ -34,10 +37,18 @@ public final class ScopeRenderer implements BlockEntityRenderer<ScopeBlockEntity
 
     poseStack.pushPose();
     applyOrientation(poseStack, orientation);
-    poseStack.translate(0.0D, ScopeGeometry.MOUNT_POINT.y - ScopeGeometry.BLOCK_CENTER.y, 0.0D);
+    CachedBuffers.partial(ScopePartialModels.BASE, state)
+        .light(packedLight)
+        .renderInto(poseStack, buffer.getBuffer(RenderType.cutoutMipped()));
+    poseStack.popPose();
+
+    poseStack.pushPose();
+    applyOrientation(poseStack, orientation);
+    poseStack.translate(
+        ScopeGeometry.MOUNT_POINT.x, ScopeGeometry.MOUNT_POINT.y, ScopeGeometry.MOUNT_POINT.z);
     poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
     poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
-    poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+    poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
     poseStack.translate(-0.5D, -ScopeGeometry.SPYGLASS_MODEL_CENTER_Y, -0.5D);
     CachedBuffers.partial(ScopePartialModels.SPYGLASS, state)
         .light(packedLight)
