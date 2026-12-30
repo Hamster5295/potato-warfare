@@ -4,8 +4,11 @@ import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import io.github.hamster5295.potatowarfare.common.aiming.AimController;
+import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
@@ -13,6 +16,7 @@ import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.ExplosiveProjectileAction;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileSpawner;
+import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
 import java.util.List;
 import java.util.UUID;
@@ -48,7 +52,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
-  @Nullable private PotatoTurretSeatBinding seatBinding;
+  @Nullable private PotatoTurretAimBinding aimBinding;
   private boolean aimActive;
   private float chargeTimer;
   private int burstShotsRemaining;
@@ -64,7 +68,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private float cannonCogAngle;
   private float cannonCogAnimationSpeed;
   private int shotSafetyCooldown;
-  private boolean seatBindingNormalizationChecked;
+  private boolean aimBindingNormalizationChecked;
   private float frontYaw;
   private boolean pendingLegacyFrontMigration;
   private float legacyFrontYaw;
@@ -197,7 +201,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (this.firingAnimationTicks < PotatoTurretFiringAnimation.MAX_TICKS) {
       this.firingAnimationTicks++;
     }
-    this.normalizeSeatBindingIfNeeded(serverLevel);
+    this.normalizeAimBindingIfNeeded(serverLevel);
     final boolean active = this.updateAiming(serverLevel);
     this.aimActive = active;
     this.aim.tick(active);
@@ -349,7 +353,11 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
     this.controllingPlayerId = player.getUUID();
     this.aimActive = true;
-    this.aim.setTargetFromPlayer(player, this.getOrientation());
+    if (this.level instanceof ServerLevel serverLevel) {
+      this.aimAtWorldDirection(serverLevel, player.getLookAngle());
+    } else {
+      this.aim.setTargetFromPlayer(player, this.getOrientation());
+    }
     player.displayClientMessage(
         Component.translatable(
             "message.create_aeronautics_potato_warfare.turret.controlling",
@@ -396,17 +404,47 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
           || player.distanceToSqr(this.getControlCenter()) > CONTROL_RANGE_SQR) {
         this.stopControlling(player != null);
       } else {
-        this.aim.setTargetFromPlayer(player, this.getOrientation());
+        this.aimAtWorldDirection(serverLevel, player.getLookAngle());
         return true;
       }
     }
 
-    final ServerPlayer seated = this.resolveSeatedPlayer(serverLevel);
-    if (seated != null) {
-      this.aim.setTargetFromPlayer(seated, this.getOrientation());
+    if (this.aimAtBoundDirectionSource(serverLevel)) {
       return true;
     }
     return false;
+  }
+
+  private boolean aimAtBoundDirectionSource(final ServerLevel serverLevel) {
+    if (this.aimBinding == null) {
+      return false;
+    }
+    final BlockPos targetPos = this.aimBinding.resolveTargetPos(serverLevel, this.worldPosition);
+    if (targetPos == null) {
+      return false;
+    }
+    final AimDirectionProvider provider = AimDirectionResolver.findProvider(serverLevel, targetPos);
+    if (provider == null) {
+      return false;
+    }
+    final Vec3 worldDirection = provider.getAimDirection(serverLevel, targetPos);
+    if (worldDirection == null || worldDirection.lengthSqr() <= 1.0E-6) {
+      return false;
+    }
+    this.aimAtWorldDirection(serverLevel, worldDirection);
+    return true;
+  }
+
+  private void aimAtWorldDirection(final ServerLevel level, final Vec3 worldDirection) {
+    final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
+    final AimDirectionMath.LocalAim localAim =
+        AimDirectionMath.worldDirectionToLocal(
+            bodyPose,
+            this.getOrientation(),
+            this.getAimLimits(),
+            worldDirection,
+            this.aim.getTargetedHorizontal());
+    this.aim.setTarget(localAim.horizontal(), localAim.vertical());
   }
 
   private void stopControlling(final boolean notify) {
@@ -446,27 +484,20 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     }
   }
 
-  public void normalizeSeatBindingIfNeeded(final ServerLevel level) {
-    if (this.seatBindingNormalizationChecked) {
+  public void normalizeAimBindingIfNeeded(final ServerLevel level) {
+    if (this.aimBindingNormalizationChecked) {
       return;
     }
-    this.seatBindingNormalizationChecked = true;
-    if (this.seatBinding == null || this.seatBinding.isRelative()) {
+    this.aimBindingNormalizationChecked = true;
+    if (this.aimBinding == null || this.aimBinding.isRelative()) {
       return;
     }
-    final PotatoTurretSeatBinding normalized =
-        this.seatBinding.normalizedFor(level, this.worldPosition);
-    if (!normalized.equals(this.seatBinding)) {
-      this.seatBinding = normalized;
+    final PotatoTurretAimBinding normalized =
+        this.aimBinding.normalizedFor(level, this.worldPosition);
+    if (!normalized.equals(this.aimBinding)) {
+      this.aimBinding = normalized;
       this.sync();
     }
-  }
-
-  @Nullable
-  private ServerPlayer resolveSeatedPlayer(final ServerLevel serverLevel) {
-    return this.seatBinding != null
-        ? this.seatBinding.findSeatedPlayer(serverLevel, this.worldPosition)
-        : null;
   }
 
   private void tickFiring(final ServerLevel serverLevel) {
@@ -725,8 +756,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (this.controllingPlayerId != null) {
       tag.putUUID("ControllingPlayer", this.controllingPlayerId);
     }
-    if (this.seatBinding != null) {
-      this.seatBinding.writeTo(tag);
+    if (this.aimBinding != null) {
+      this.aimBinding.writeTo(tag);
     }
   }
 
@@ -788,9 +819,8 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
             : ItemStack.EMPTY;
     this.controllingPlayerId =
         tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
-    this.seatBinding = PotatoTurretSeatBinding.readFrom(tag);
-    this.seatBindingNormalizationChecked =
-        this.seatBinding == null || this.seatBinding.isRelative();
+    this.aimBinding = PotatoTurretAimBinding.readFrom(tag);
+    this.aimBindingNormalizationChecked = this.aimBinding == null || this.aimBinding.isRelative();
   }
 
   @Override

@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Block item for the Potato Turret, carrying a pre-placement seat binding. */
+/** Block item for the Potato Turret, carrying a pre-placement aim-source binding. */
 public final class PotatoTurretBlockItem extends BlockItem {
   public PotatoTurretBlockItem(final Block block, final Properties properties) {
     super(block, properties);
@@ -38,7 +38,7 @@ public final class PotatoTurretBlockItem extends BlockItem {
       final List<Component> tooltipComponents,
       final TooltipFlag tooltipFlag) {
     super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
-    final PotatoTurretSeatBinding binding = getBinding(stack);
+    final PotatoTurretAimBinding binding = getBinding(stack);
     if (binding == null) {
       return;
     }
@@ -48,13 +48,13 @@ public final class PotatoTurretBlockItem extends BlockItem {
     }
     tooltipComponents.add(
         Component.translatable(
-                "tooltip.create_aeronautics_potato_warfare.turret.seat_bound",
+                "tooltip.create_aeronautics_potato_warfare.turret.aim_bound",
                 pos.getX(),
                 pos.getY(),
                 pos.getZ())
             .withStyle(ChatFormatting.GOLD));
     tooltipComponents.add(
-        Component.translatable("tooltip.create_aeronautics_potato_warfare.turret.seat_unbind")
+        Component.translatable("tooltip.create_aeronautics_potato_warfare.turret.aim_unbind")
             .withStyle(ChatFormatting.GRAY));
   }
 
@@ -76,20 +76,20 @@ public final class PotatoTurretBlockItem extends BlockItem {
     } else {
       clearBinding(stack);
       player.displayClientMessage(
-          Component.translatable("message.create_aeronautics_potato_warfare.turret.seat_unbound"),
+          Component.translatable("message.create_aeronautics_potato_warfare.turret.aim_unbound"),
           true);
     }
     return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
   }
 
   @Nullable
-  public static PotatoTurretSeatBinding getBinding(final ItemStack stack) {
+  public static PotatoTurretAimBinding getBinding(final ItemStack stack) {
     final CompoundTag tag =
         stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-    return PotatoTurretSeatBinding.readFrom(tag);
+    return PotatoTurretAimBinding.readFrom(tag);
   }
 
-  public static void setBinding(final ItemStack stack, final PotatoTurretSeatBinding binding) {
+  public static void setBinding(final ItemStack stack, final PotatoTurretAimBinding binding) {
     final CompoundTag tag =
         stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
     binding.writeTo(tag);

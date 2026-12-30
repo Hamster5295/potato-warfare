@@ -1,6 +1,5 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
-import io.github.hamster5295.potatowarfare.integration.create.seat.CreateSeatAimDirectionProvider;
 import io.github.hamster5295.potatowarfare.integration.sable.SableSeatSpace;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -11,23 +10,23 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-/** Seat location stored on a turret item and carried into the placed turret. */
-public record PotatoTurretSeatBinding(
+/** Aim source location stored on a turret item and carried into the placed turret. */
+public record PotatoTurretAimBinding(
     @Nullable ResourceKey<Level> dimension,
     @Nullable BlockPos pos,
     @Nullable UUID subLevelId,
     @Nullable BlockPos offset) {
-  private static final String SEAT_BINDING_TAG = "SeatBinding";
+  private static final String AIM_BINDING_TAG = "AimBinding";
+  private static final String LEGACY_SEAT_BINDING_TAG = "SeatBinding";
   private static final String RELATIVE_TAG = "Relative";
   private static final String OFFSET_TAG = "Offset";
   private static final String DIMENSION_TAG = "Dimension";
   private static final String POSITION_TAG = "Position";
   private static final String SUB_LEVEL_TAG = "SubLevel";
 
-  public PotatoTurretSeatBinding {
+  public PotatoTurretAimBinding {
     if (offset != null) {
       offset = offset.immutable();
       dimension = null;
@@ -35,19 +34,20 @@ public record PotatoTurretSeatBinding(
       subLevelId = null;
     } else {
       if (dimension == null || pos == null) {
-        throw new IllegalArgumentException("Absolute seat binding requires dimension and position");
+        throw new IllegalArgumentException(
+            "Absolute aim-source binding requires dimension and position");
       }
       pos = pos.immutable();
     }
   }
 
-  public PotatoTurretSeatBinding(
+  public PotatoTurretAimBinding(
       final ResourceKey<Level> dimension, final BlockPos pos, @Nullable final UUID subLevelId) {
     this(dimension, pos, subLevelId, null);
   }
 
-  public static PotatoTurretSeatBinding relative(final BlockPos offset) {
-    return new PotatoTurretSeatBinding(null, null, null, offset);
+  public static PotatoTurretAimBinding relative(final BlockPos offset) {
+    return new PotatoTurretAimBinding(null, null, null, offset);
   }
 
   public boolean isRelative() {
@@ -66,15 +66,21 @@ public record PotatoTurretSeatBinding(
         tag.putUUID(SUB_LEVEL_TAG, this.subLevelId);
       }
     }
-    parent.put(SEAT_BINDING_TAG, tag);
+    parent.remove(LEGACY_SEAT_BINDING_TAG);
+    parent.put(AIM_BINDING_TAG, tag);
   }
 
   @Nullable
-  public static PotatoTurretSeatBinding readFrom(final CompoundTag parent) {
-    if (!parent.contains(SEAT_BINDING_TAG, Tag.TAG_COMPOUND)) {
+  public static PotatoTurretAimBinding readFrom(final CompoundTag parent) {
+    final String bindingTag;
+    if (parent.contains(AIM_BINDING_TAG, Tag.TAG_COMPOUND)) {
+      bindingTag = AIM_BINDING_TAG;
+    } else if (parent.contains(LEGACY_SEAT_BINDING_TAG, Tag.TAG_COMPOUND)) {
+      bindingTag = LEGACY_SEAT_BINDING_TAG;
+    } else {
       return null;
     }
-    final CompoundTag tag = parent.getCompound(SEAT_BINDING_TAG);
+    final CompoundTag tag = parent.getCompound(bindingTag);
     if (tag.getBoolean(RELATIVE_TAG) && tag.contains(OFFSET_TAG, Tag.TAG_LONG)) {
       return relative(BlockPos.of(tag.getLong(OFFSET_TAG)));
     }
@@ -87,11 +93,11 @@ public record PotatoTurretSeatBinding(
     }
     final ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimensionId);
     final UUID subLevelId = tag.hasUUID(SUB_LEVEL_TAG) ? tag.getUUID(SUB_LEVEL_TAG) : null;
-    return new PotatoTurretSeatBinding(
+    return new PotatoTurretAimBinding(
         dimension, BlockPos.of(tag.getLong(POSITION_TAG)), subLevelId);
   }
 
-  public PotatoTurretSeatBinding normalizedFor(final ServerLevel level, final BlockPos turretPos) {
+  public PotatoTurretAimBinding normalizedFor(final ServerLevel level, final BlockPos turretPos) {
     if (this.isRelative() || this.dimension == null || this.pos == null) {
       return this;
     }
@@ -106,23 +112,21 @@ public record PotatoTurretSeatBinding(
   }
 
   @Nullable
-  public ServerPlayer findSeatedPlayer(final ServerLevel level, final BlockPos turretPos) {
-    final BlockPos seatPos;
+  public BlockPos resolveTargetPos(final ServerLevel level, final BlockPos turretPos) {
     if (this.isRelative()) {
       final UUID turretBody = SableSeatSpace.containingSubLevelId(level, turretPos);
-      seatPos = turretPos.offset(this.offset);
-      if (!SableSeatSpace.matches(level, seatPos, turretBody)) {
+      final BlockPos targetPos = turretPos.offset(this.offset);
+      if (!SableSeatSpace.matches(level, targetPos, turretBody)) {
         return null;
       }
-    } else {
-      if (this.dimension == null
-          || this.pos == null
-          || !level.dimension().equals(this.dimension)
-          || !SableSeatSpace.matches(level, this.pos, this.subLevelId)) {
-        return null;
-      }
-      seatPos = this.pos;
+      return targetPos;
     }
-    return CreateSeatAimDirectionProvider.findSeatedPlayer(level, seatPos);
+    if (this.dimension == null
+        || this.pos == null
+        || !level.dimension().equals(this.dimension)
+        || !SableSeatSpace.matches(level, this.pos, this.subLevelId)) {
+      return null;
+    }
+    return this.pos;
   }
 }

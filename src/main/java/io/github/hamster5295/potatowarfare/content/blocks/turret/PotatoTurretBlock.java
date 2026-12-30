@@ -194,7 +194,7 @@ public class PotatoTurretBlock extends KineticBlock
     super.setPlacedBy(level, pos, state, placer, stack);
     if (level instanceof ServerLevel serverLevel
         && level.getBlockEntity(pos) instanceof PotatoTurretBlockEntity turret) {
-      turret.normalizeSeatBindingIfNeeded(serverLevel);
+      turret.normalizeAimBindingIfNeeded(serverLevel);
       turret.initializeAimFromBlockState(state);
     }
   }
