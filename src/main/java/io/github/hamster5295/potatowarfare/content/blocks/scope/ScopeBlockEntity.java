@@ -4,8 +4,10 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.github.hamster5295.potatowarfare.common.aiming.AimController;
+import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -106,7 +108,7 @@ public final class ScopeBlockEntity extends SmartBlockEntity {
     if (this.controllingPlayerId != null && this.resolveControllingPlayer(level) != null) {
       return;
     }
-    if (ScopeGeometry.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
+    if (SableBodyPose.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
         > ScopeGeometry.CONTROL_RANGE_SQR) {
       player.displayClientMessage(
           Component.translatable("message.create_aeronautics_potato_warfare.scope.too_far_away"),
@@ -117,9 +119,9 @@ public final class ScopeBlockEntity extends SmartBlockEntity {
     ScopeControlManager.begin(level, player, this.worldPosition);
     this.controllingPlayerId = player.getUUID();
     this.aimActive = true;
-    final Pose3dc bodyPose = ScopeGeometry.bodyPose(level, this.worldPosition, -1.0F);
-    final ScopeAimMath.LocalAim localAim =
-        ScopeAimMath.worldLookToLocal(
+    final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
+    final AimDirectionMath.LocalAim localAim =
+        AimDirectionMath.worldDirectionToLocal(
             bodyPose,
             this.getOrientation(),
             this.getAimLimits(),
@@ -181,13 +183,13 @@ public final class ScopeBlockEntity extends SmartBlockEntity {
           || !player.isAlive()
           || player.isSpectator()
           || player.isCrouching()
-          || ScopeGeometry.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
+          || SableBodyPose.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
               > ScopeGeometry.CONTROL_RANGE_SQR) {
         this.stopControlling(level, player != null);
       } else {
-        final Pose3dc bodyPose = ScopeGeometry.bodyPose(level, this.worldPosition, -1.0F);
-        final ScopeAimMath.LocalAim localAim =
-            ScopeAimMath.worldLookToLocal(
+        final Pose3dc bodyPose = SableBodyPose.bodyPose(level, this.worldPosition, -1.0F);
+        final AimDirectionMath.LocalAim localAim =
+            AimDirectionMath.worldDirectionToLocal(
                 bodyPose,
                 this.getOrientation(),
                 this.getAimLimits(),

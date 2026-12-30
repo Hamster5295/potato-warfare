@@ -1,11 +1,12 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
+import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeAimMath;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
+import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -69,7 +70,7 @@ public final class ScopeCameraController {
       if (scope == null || !scope.isControlledBy(player.getUUID())) {
         activePos = null;
       } else if (player.isCrouching()
-          || ScopeGeometry.distanceSqrTo(level, activePos, player.position(), -1.0F)
+          || SableBodyPose.distanceSqrTo(level, activePos, player.position(), -1.0F)
               > ScopeGeometry.CONTROL_RANGE_SQR) {
         activePos = null;
         candidatePos = null;
@@ -132,12 +133,12 @@ public final class ScopeCameraController {
     final float pitchDelta = (float) xRotDelta * 0.15F;
     final float desiredYaw = player.getYRot() + yawDelta;
     final float desiredPitch = Mth.clamp(player.getXRot() + pitchDelta, -90.0F, 90.0F);
-    final Vec3 desiredWorldLook = ScopeAimMath.playerLook(desiredYaw, desiredPitch);
-    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, activePos, -1.0F);
+    final Vec3 desiredWorldLook = AimDirectionMath.playerLook(desiredYaw, desiredPitch);
+    final Pose3dc logicalPose = SableBodyPose.bodyPose(level, activePos, -1.0F);
     final AimOrientation orientation = scope.getOrientation();
     final AimLimits limits = scope.getAimLimits();
-    final ScopeAimMath.LocalAim localAim =
-        ScopeAimMath.worldLookToLocal(
+    final AimDirectionMath.LocalAim localAim =
+        AimDirectionMath.worldDirectionToLocal(
             logicalPose, orientation, limits, desiredWorldLook, clientAimHorizontal);
     clientAimHorizontal = localAim.horizontal();
     clientAimVertical = localAim.vertical();
@@ -150,9 +151,9 @@ public final class ScopeCameraController {
       final ClientLevel level,
       final BlockPos pos,
       final ScopeBlockEntity scope) {
-    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, pos, -1.0F);
-    final ScopeAimMath.LocalAim localAim =
-        ScopeAimMath.worldLookToLocal(
+    final Pose3dc logicalPose = SableBodyPose.bodyPose(level, pos, -1.0F);
+    final AimDirectionMath.LocalAim localAim =
+        AimDirectionMath.worldDirectionToLocal(
             logicalPose, scope.getOrientation(), scope.getAimLimits(), player.getLookAngle(), 0.0F);
     clientAimHorizontal = localAim.horizontal();
     clientAimVertical = localAim.vertical();
@@ -172,14 +173,14 @@ public final class ScopeCameraController {
       final BlockPos pos,
       final ScopeBlockEntity scope) {
     scope.setClientAimLocal(clientAimHorizontal, clientAimVertical);
-    final Pose3dc logicalPose = ScopeGeometry.bodyPose(level, pos, -1.0F);
+    final Pose3dc logicalPose = SableBodyPose.bodyPose(level, pos, -1.0F);
     final Vec3 worldDirection =
-        ScopeAimMath.localAimToWorldDirection(
+        AimDirectionMath.localAimToWorldDirection(
             logicalPose, scope.getOrientation(), clientAimHorizontal, clientAimVertical);
     setPlayerRotation(
         player,
-        ScopeAimMath.toPlayerYaw(worldDirection),
-        ScopeAimMath.toPlayerPitch(worldDirection));
+        AimDirectionMath.toPlayerYaw(worldDirection),
+        AimDirectionMath.toPlayerPitch(worldDirection));
   }
 
   private static void setPlayerRotation(
@@ -209,16 +210,16 @@ public final class ScopeCameraController {
     final AimOrientation orientation = scope.getOrientation();
     final float horizontal = scope.getRenderHorizontal(partialTicks);
     final float vertical = scope.getRenderVertical(partialTicks);
-    final Pose3dc renderPose = ScopeGeometry.bodyPose(level, activePos, partialTicks);
+    final Pose3dc renderPose = SableBodyPose.bodyPose(level, activePos, partialTicks);
     final Vec3 eye =
         ScopeGeometry.eyeWorldPosition(
             level, activePos, orientation, horizontal, vertical, partialTicks);
     final Vec3 worldDirection =
-        ScopeAimMath.localAimToWorldDirection(renderPose, orientation, horizontal, vertical);
+        AimDirectionMath.localAimToWorldDirection(renderPose, orientation, horizontal, vertical);
     return new ScopePose(
         eye,
-        ScopeAimMath.toPlayerYaw(worldDirection),
-        ScopeAimMath.toPlayerPitch(worldDirection),
+        AimDirectionMath.toPlayerYaw(worldDirection),
+        AimDirectionMath.toPlayerPitch(worldDirection),
         worldDirection);
   }
 

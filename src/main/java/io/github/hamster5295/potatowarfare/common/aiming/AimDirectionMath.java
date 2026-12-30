@@ -1,26 +1,24 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.common.aiming;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Coordinate conversions shared by the server aim update and the client camera. */
-public final class ScopeAimMath {
-  private ScopeAimMath() {}
+/** Coordinate conversions between world look directions and a mount's local aim angles. */
+public final class AimDirectionMath {
+  private AimDirectionMath() {}
 
   public record LocalAim(float horizontal, float vertical) {}
 
-  public static LocalAim worldLookToLocal(
+  public static LocalAim worldDirectionToLocal(
       @Nullable final Pose3dc bodyPose,
       final AimOrientation orientation,
       final AimLimits limits,
-      final Vec3 worldLook,
+      final Vec3 worldDirection,
       final float fallbackHorizontal) {
     final Vec3 bodyLocalLook =
-        bodyPose != null ? bodyPose.transformNormalInverse(worldLook) : worldLook;
+        bodyPose != null ? bodyPose.transformNormalInverse(worldDirection) : worldDirection;
     final Vec3 localLook = orientation.worldToLocal(bodyLocalLook);
     final double horizontalSq = localLook.x * localLook.x + localLook.z * localLook.z;
     float horizontal = fallbackHorizontal;
