@@ -7,14 +7,18 @@ public record AimLimits(
     float frontYaw, int maxElevation, int maxDepression, int maxLeftYaw, int maxRightYaw) {
   public AimLimits {
     frontYaw = Mth.wrapDegrees(frontYaw);
-    maxElevation = Mth.clamp(maxElevation, 0, 60);
-    maxDepression = Mth.clamp(maxDepression, 0, 60);
+    maxElevation = Mth.clamp(maxElevation, 0, 90);
+    maxDepression = Mth.clamp(maxDepression, 0, 90);
     maxLeftYaw = Mth.clamp(maxLeftYaw, 0, 180);
     maxRightYaw = Mth.clamp(maxRightYaw, 0, 180);
   }
 
   public static AimLimits defaultLimits(final float frontYaw) {
     return new AimLimits(frontYaw, 60, 60, 180, 180);
+  }
+
+  public static AimLimits fullRotationLimits(final float frontYaw) {
+    return new AimLimits(frontYaw, 90, 90, 180, 180);
   }
 
   public float clampVertical(final float vertical) {

@@ -78,7 +78,7 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
   }
 
   public AimLimits getAimLimits() {
-    return AimLimits.defaultLimits(this.frontYaw);
+    return AimLimits.fullRotationLimits(this.frontYaw);
   }
 
   @Override
