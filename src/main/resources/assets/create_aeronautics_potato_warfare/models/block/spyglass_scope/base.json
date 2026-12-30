@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "casing": "create:block/copper_casing",
-    "particle": "create:block/copper_casing"
+    "base": "create_aeronautics_potato_warfare:block/spyglass_scope/base",
+    "particle": "create_aeronautics_potato_warfare:block/spyglass_scope/base"
   },
   "elements": [
     {
@@ -20,38 +20,38 @@
         "north": {
           "uv": [
             0,
-            0,
             8,
-            2
+            8,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "east": {
           "uv": [
             0,
-            0,
             8,
-            2
+            8,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "south": {
           "uv": [
             0,
-            0,
             8,
-            2
+            8,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "west": {
           "uv": [
             0,
-            0,
             8,
-            2
+            8,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "up": {
           "uv": [
@@ -60,16 +60,16 @@
             8,
             8
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "down": {
           "uv": [
-            0,
-            0,
             8,
+            0,
+            16,
             8
           ],
-          "texture": "#casing"
+          "texture": "#base"
         }
       }
     },
@@ -87,57 +87,57 @@
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            2,
-            6
+            8,
+            8,
+            10,
+            14
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            2,
-            6
+            8,
+            8,
+            10,
+            14
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            2,
-            6
+            8,
+            8,
+            10,
+            14
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "west": {
           "uv": [
-            0,
-            0,
-            2,
-            6
+            8,
+            8,
+            10,
+            14
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "up": {
           "uv": [
-            0,
-            0,
-            2,
-            2
+            10,
+            8,
+            12,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            2,
-            2
+            12,
+            8,
+            14,
+            10
           ],
-          "texture": "#casing"
+          "texture": "#base"
         }
       }
     },
@@ -156,56 +156,56 @@
         "north": {
           "uv": [
             0,
-            0,
+            10,
             3,
-            2
+            12
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "east": {
           "uv": [
             0,
-            0,
+            10,
             3,
-            2
+            12
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "south": {
           "uv": [
             0,
-            0,
+            10,
             3,
-            2
+            12
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "west": {
           "uv": [
             0,
-            0,
+            10,
             3,
-            2
+            12
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "up": {
           "uv": [
-            0,
-            0,
             3,
-            3
+            10,
+            6,
+            13
           ],
-          "texture": "#casing"
+          "texture": "#base"
         },
         "down": {
           "uv": [
-            0,
-            0,
-            3,
-            3
+            6,
+            10,
+            9,
+            13
           ],
-          "texture": "#casing"
+          "texture": "#base"
         }
       }
     }
