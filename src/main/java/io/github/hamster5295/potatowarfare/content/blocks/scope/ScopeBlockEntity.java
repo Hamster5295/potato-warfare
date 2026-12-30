@@ -8,6 +8,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimController;
 import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import java.util.List;
 import java.util.UUID;
@@ -27,9 +28,13 @@ import net.minecraft.world.phys.Vec3;
 
 /** Block entity for the Spyglass Scope: aim state and player camera control. */
 public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirectionProvider {
+  public static final String SEAT_BINDING_TAG = "SeatBinding";
+
   private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
+  @Nullable private SableBlockBinding seatBinding;
+  private boolean seatBindingNormalizationChecked;
   private boolean aimActive;
   private float frontYaw;
   private float lastSyncedTargetHorizontal = Float.NaN;
@@ -107,6 +112,21 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     this.aim.setLimits(this.getAimLimits(), false);
     this.aim.load(horizontal, vertical);
     this.aimActive = true;
+  }
+
+  public void normalizeSeatBindingIfNeeded(final ServerLevel level) {
+    if (this.seatBindingNormalizationChecked) {
+      return;
+    }
+    this.seatBindingNormalizationChecked = true;
+    if (this.seatBinding == null || this.seatBinding.isRelative()) {
+      return;
+    }
+    final SableBlockBinding normalized = this.seatBinding.normalizedFor(level, this.worldPosition);
+    if (!normalized.equals(this.seatBinding)) {
+      this.seatBinding = normalized;
+      this.sync();
+    }
   }
 
   public void toggleControl(final ServerPlayer player) {
@@ -295,6 +315,9 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     if (this.controllingPlayerId != null) {
       tag.putUUID("ControllingPlayer", this.controllingPlayerId);
     }
+    if (!clientPacket && this.seatBinding != null) {
+      this.seatBinding.writeTo(tag, SEAT_BINDING_TAG, null);
+    }
     if (clientPacket && snapAim) {
       this.pendingSnap = false;
     }
@@ -323,6 +346,9 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     if (tag.contains("TargetedHorizontalRotation") && tag.contains("TargetedVerticalRotation")) {
       this.aim.load(targetHorizontal, targetVertical);
     }
+    this.seatBinding = SableBlockBinding.readFrom(tag, SEAT_BINDING_TAG, null);
+    this.seatBindingNormalizationChecked =
+        this.seatBinding == null || this.seatBinding.isRelative();
   }
 
   @Override

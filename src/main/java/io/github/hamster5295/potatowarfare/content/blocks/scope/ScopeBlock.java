@@ -7,10 +7,12 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -186,6 +188,20 @@ public class ScopeBlock extends BaseEntityBlock implements IWrenchable {
       }
     }
     return Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
+  }
+
+  @Override
+  public void setPlacedBy(
+      final Level level,
+      final BlockPos pos,
+      final BlockState state,
+      @Nullable final LivingEntity placer,
+      final ItemStack stack) {
+    super.setPlacedBy(level, pos, state, placer, stack);
+    if (level instanceof ServerLevel serverLevel
+        && level.getBlockEntity(pos) instanceof ScopeBlockEntity scope) {
+      scope.normalizeSeatBindingIfNeeded(serverLevel);
+    }
   }
 
   @Nullable

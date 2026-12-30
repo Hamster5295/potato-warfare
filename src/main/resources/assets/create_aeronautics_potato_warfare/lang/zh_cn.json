@@ -68,5 +68,9 @@
   "block.create_aeronautics_potato_warfare.spyglass_scope": "瞄准镜",
   "message.create_aeronautics_potato_warfare.scope.too_far_away": "距离过远！",
   "message.create_aeronautics_potato_warfare.scope.controlling": "正在使用：%1$s",
-  "message.create_aeronautics_potato_warfare.scope.stopped_controlling": "已离开：%1$s"
+  "message.create_aeronautics_potato_warfare.scope.stopped_controlling": "已离开：%1$s",
+  "tooltip.create_aeronautics_potato_warfare.scope.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",
+  "tooltip.create_aeronautics_potato_warfare.scope.seat_unbind": "对空气右键可解除绑定",
+  "message.create_aeronautics_potato_warfare.scope.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",
+  "message.create_aeronautics_potato_warfare.scope.seat_unbound": "已解除坐垫绑定"
 }

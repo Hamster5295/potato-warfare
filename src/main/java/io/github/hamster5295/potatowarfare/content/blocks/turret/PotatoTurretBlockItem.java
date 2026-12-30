@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
+import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -38,7 +39,7 @@ public final class PotatoTurretBlockItem extends BlockItem {
       final List<Component> tooltipComponents,
       final TooltipFlag tooltipFlag) {
     super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag);
-    final PotatoTurretAimBinding binding = getBinding(stack);
+    final SableBlockBinding binding = getBinding(stack);
     if (binding == null) {
       return;
     }
@@ -83,16 +84,16 @@ public final class PotatoTurretBlockItem extends BlockItem {
   }
 
   @Nullable
-  public static PotatoTurretAimBinding getBinding(final ItemStack stack) {
+  public static SableBlockBinding getBinding(final ItemStack stack) {
     final CompoundTag tag =
         stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-    return PotatoTurretAimBinding.readFrom(tag);
+    return SableBlockBinding.readFrom(tag, "AimBinding", "SeatBinding");
   }
 
-  public static void setBinding(final ItemStack stack, final PotatoTurretAimBinding binding) {
+  public static void setBinding(final ItemStack stack, final SableBlockBinding binding) {
     final CompoundTag tag =
         stack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY).copyTag();
-    binding.writeTo(tag);
+    binding.writeTo(tag, "AimBinding", "SeatBinding");
     BlockEntity.addEntityType(tag, PotatoTurretContent.BLOCK_ENTITY.get());
     stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tag));
   }

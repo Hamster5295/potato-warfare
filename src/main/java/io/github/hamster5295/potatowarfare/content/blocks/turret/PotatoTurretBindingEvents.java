@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
+import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.integration.sable.SableSeatSpace;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -37,7 +38,7 @@ public final class PotatoTurretBindingEvents {
 
     final UUID subLevelId = SableSeatSpace.containingSubLevelId(level, pos);
     PotatoTurretBlockItem.setBinding(
-        stack, new PotatoTurretAimBinding(level.dimension(), pos, subLevelId));
+        stack, new SableBlockBinding(level.dimension(), pos, subLevelId));
     player.displayClientMessage(
         Component.translatable(
             "message.create_aeronautics_potato_warfare.turret.aim_bound",

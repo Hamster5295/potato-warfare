@@ -12,6 +12,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.ExplosiveProjectileAction;
@@ -52,7 +53,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
   private final AimController aim = new AimController();
 
   @Nullable private UUID controllingPlayerId;
-  @Nullable private PotatoTurretAimBinding aimBinding;
+  @Nullable private SableBlockBinding aimBinding;
   private boolean aimActive;
   private float chargeTimer;
   private int burstShotsRemaining;
@@ -492,8 +493,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
     if (this.aimBinding == null || this.aimBinding.isRelative()) {
       return;
     }
-    final PotatoTurretAimBinding normalized =
-        this.aimBinding.normalizedFor(level, this.worldPosition);
+    final SableBlockBinding normalized = this.aimBinding.normalizedFor(level, this.worldPosition);
     if (!normalized.equals(this.aimBinding)) {
       this.aimBinding = normalized;
       this.sync();
@@ -757,7 +757,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
       tag.putUUID("ControllingPlayer", this.controllingPlayerId);
     }
     if (this.aimBinding != null) {
-      this.aimBinding.writeTo(tag);
+      this.aimBinding.writeTo(tag, "AimBinding", "SeatBinding");
     }
   }
 
@@ -819,7 +819,7 @@ public final class PotatoTurretBlockEntity extends KineticBlockEntity {
             : ItemStack.EMPTY;
     this.controllingPlayerId =
         tag.hasUUID("ControllingPlayer") ? tag.getUUID("ControllingPlayer") : null;
-    this.aimBinding = PotatoTurretAimBinding.readFrom(tag);
+    this.aimBinding = SableBlockBinding.readFrom(tag, "AimBinding", "SeatBinding");
     this.aimBindingNormalizationChecked = this.aimBinding == null || this.aimBinding.isRelative();
   }
 

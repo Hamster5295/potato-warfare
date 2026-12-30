@@ -6,6 +6,7 @@ import io.github.hamster5295.potatowarfare.common.creative.ModCreativeTabs;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBindingEvents;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeInteractionHandler;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
@@ -63,6 +64,7 @@ public class PotatoWarfareMod {
     NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockBreak);
     NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockPlace);
     NeoForge.EVENT_BUS.addListener(ScopeInteractionHandler::onBlockMultiPlace);
+    NeoForge.EVENT_BUS.addListener(ScopeBindingEvents::onRightClickBlock);
 
     CompatLoader.registerOptional(modContainer, protectionService);
 

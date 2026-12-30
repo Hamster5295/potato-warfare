@@ -3,7 +3,6 @@ package io.github.hamster5295.potatowarfare.content.blocks.scope;
 import io.github.hamster5295.potatowarfare.api.PotatoWarfareCapabilities;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -25,8 +24,9 @@ public final class ScopeContent {
   public static final DeferredBlock<ScopeBlock> BLOCK =
       BLOCKS.register("spyglass_scope", () -> new ScopeBlock(ScopeBlock.createProperties()));
 
-  public static final DeferredItem<BlockItem> ITEM =
-      ITEMS.register("spyglass_scope", () -> new BlockItem(BLOCK.get(), new Item.Properties()));
+  public static final DeferredItem<ScopeBlockItem> ITEM =
+      ITEMS.register(
+          "spyglass_scope", () -> new ScopeBlockItem(BLOCK.get(), new Item.Properties()));
 
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ScopeBlockEntity>>
       BLOCK_ENTITY =
