@@ -3,8 +3,8 @@ package io.github.hamster5295.potatowarfare.core.protection;
 /**
  * The shared points of all participants on one physical body during a single protection session.
  *
- * <p>Spending is atomic: either every participant can pay the cost and all of them are charged, or
- * nobody is charged at all.
+ * <p>Protection succeeds when at least one participant can afford the cost. All participants are
+ * then charged simultaneously, each losing up to the full cost and clamping at zero.
  */
 public final class ProtectionPointPool {
   private final int[] points;
@@ -25,11 +25,11 @@ public final class ProtectionPointPool {
       return false;
     }
     for (final int remaining : this.points) {
-      if (remaining < cost) {
-        return false;
+      if (remaining >= cost) {
+        return true;
       }
     }
-    return true;
+    return false;
   }
 
   public boolean trySpend(final int cost) {
@@ -37,7 +37,7 @@ public final class ProtectionPointPool {
       return false;
     }
     for (int i = 0; i < this.points.length; i++) {
-      this.points[i] -= cost;
+      this.points[i] = Math.max(0, this.points[i] - cost);
     }
     return true;
   }

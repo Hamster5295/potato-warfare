@@ -52,12 +52,11 @@ public final class ProtectionSession {
       return new ProtectionResult(ProtectionOutcome.NO_STEAMERS, normalizedSeverity, 0);
     }
 
-    // A cost of zero (free protection) still protects as long as steamers exist.
+    // Protection succeeds when at least one steamer can pay; all steamers are still charged.
     if (!this.pool.trySpend(cost)) {
       return new ProtectionResult(ProtectionOutcome.INSUFFICIENT, normalizedSeverity, 0);
     }
 
-    // Every steamer on the body pays once for this protected event.
     for (int i = 0; i < this.participants.size(); i++) {
       this.participants.get(i).setCapacity(this.pool.getPoints(i));
     }

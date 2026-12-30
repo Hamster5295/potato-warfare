@@ -7,7 +7,7 @@ public enum ProtectionOutcome {
   NOT_ON_BODY,
   /** The physical body has no honeycomb steamers. */
   NO_STEAMERS,
-  /** At least one steamer could not afford the cost; nothing was deducted. */
+  /** No steamer could afford the cost; nothing was deducted. */
   INSUFFICIENT,
   /** The event was blocked and every steamer on the body paid the cost once. */
   PROTECTED

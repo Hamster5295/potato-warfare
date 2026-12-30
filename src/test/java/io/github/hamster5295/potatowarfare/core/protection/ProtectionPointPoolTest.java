@@ -26,8 +26,16 @@ class ProtectionPointPoolTest {
     assertEquals(40, pool.getPoints(0));
     assertEquals(0, pool.getPoints(1));
 
+    assertTrue(pool.trySpend(20));
+    assertEquals(20, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(1));
+
+    assertTrue(pool.trySpend(20));
+    assertEquals(0, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(1));
+
     assertFalse(pool.trySpend(20));
-    assertEquals(40, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(0));
     assertEquals(0, pool.getPoints(1));
   }
 
@@ -45,9 +53,13 @@ class ProtectionPointPoolTest {
     assertEquals(10, pool.getPoints(0));
     assertEquals(5, pool.getPoints(1));
 
+    assertTrue(pool.trySpend(partialCost));
+    assertEquals(0, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(1));
+
     assertFalse(pool.trySpend(partialCost));
-    assertEquals(10, pool.getPoints(0));
-    assertEquals(5, pool.getPoints(1));
+    assertEquals(0, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(1));
   }
 
   @Test
@@ -62,14 +74,25 @@ class ProtectionPointPoolTest {
   }
 
   @Test
-  void noSteamerIsChargedWhenAnySteamerCannotAffordTheBlock() {
+  void oneSteamerCanProtectAndAllSteamersAreChargedUpToTheirPoints() {
     final ProtectionPointPool pool = new ProtectionPointPool(new int[] {200, 19, 200});
+
+    assertTrue(pool.canSpend(20));
+    assertTrue(pool.trySpend(20));
+    assertEquals(180, pool.getPoints(0));
+    assertEquals(0, pool.getPoints(1));
+    assertEquals(180, pool.getPoints(2));
+  }
+
+  @Test
+  void noSteamerIsChargedWhenNoSteamerCanAffordTheBlock() {
+    final ProtectionPointPool pool = new ProtectionPointPool(new int[] {10, 19, 5});
 
     assertFalse(pool.canSpend(20));
     assertFalse(pool.trySpend(20));
-    assertEquals(200, pool.getPoints(0));
+    assertEquals(10, pool.getPoints(0));
     assertEquals(19, pool.getPoints(1));
-    assertEquals(200, pool.getPoints(2));
+    assertEquals(5, pool.getPoints(2));
   }
 
   @Test
