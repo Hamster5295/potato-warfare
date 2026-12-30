@@ -19,8 +19,11 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
@@ -86,7 +89,31 @@ public class ScopeBlock extends BaseEntityBlock implements IWrenchable {
     final Direction up = context.getClickedFace();
     final float playerYRot = context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F;
     final Direction front = AimInitialFacing.initialFront(up, playerYRot);
-    return this.defaultBlockState().setValue(UP, up).setValue(FRONT, front);
+    final BlockState candidate = this.defaultBlockState().setValue(UP, up).setValue(FRONT, front);
+    return candidate.canSurvive(context.getLevel(), context.getClickedPos()) ? candidate : null;
+  }
+
+  @Override
+  protected boolean canSurvive(
+      final BlockState state, final LevelReader level, final BlockPos pos) {
+    final Direction up = state.getValue(UP);
+    final BlockPos supportPos = pos.relative(up.getOpposite());
+    final BlockState supportState = level.getBlockState(supportPos);
+    return supportState.isFaceSturdy(level, supportPos, up);
+  }
+
+  @Override
+  protected BlockState updateShape(
+      final BlockState state,
+      final Direction direction,
+      final BlockState neighborState,
+      final LevelAccessor level,
+      final BlockPos currentPos,
+      final BlockPos neighborPos) {
+    if (direction == state.getValue(UP).getOpposite() && !state.canSurvive(level, currentPos)) {
+      return Blocks.AIR.defaultBlockState();
+    }
+    return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
   }
 
   @Override
