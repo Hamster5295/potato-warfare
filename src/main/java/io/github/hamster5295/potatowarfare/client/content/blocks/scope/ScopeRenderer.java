@@ -2,8 +2,8 @@ package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import io.github.hamster5295.potatowarfare.client.content.common.AimRenderHelper;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.client.AimRenderHelper;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;

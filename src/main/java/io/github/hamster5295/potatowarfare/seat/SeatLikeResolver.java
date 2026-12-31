@@ -1,6 +1,5 @@
-package io.github.hamster5295.potatowarfare.common.seat;
+package io.github.hamster5295.potatowarfare.seat;
 
-import io.github.hamster5295.potatowarfare.common.tags.ModTags;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -14,7 +13,7 @@ public final class SeatLikeResolver {
   private SeatLikeResolver() {}
 
   public static boolean isSeatLike(final Level level, final BlockPos pos) {
-    if (level.getBlockState(pos).is(ModTags.SEAT_LIKE)) {
+    if (level.getBlockState(pos).is(SeatTags.SEAT_LIKE)) {
       return true;
     }
     return findSeatedPlayer(level, pos) != null;

@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
-import io.github.hamster5295.potatowarfare.common.seat.SeatLikeResolver;
+import io.github.hamster5295.potatowarfare.seat.SeatLikeResolver;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;

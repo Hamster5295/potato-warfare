@@ -1,7 +1,7 @@
-package io.github.hamster5295.potatowarfare.client.content.common;
+package io.github.hamster5295.potatowarfare.aiming.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 

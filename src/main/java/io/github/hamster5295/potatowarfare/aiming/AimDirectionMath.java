@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.aiming;
+package io.github.hamster5295.potatowarfare.aiming;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import javax.annotation.Nullable;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.seat;
+package io.github.hamster5295.potatowarfare.seat;
 
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import javax.annotation.Nullable;

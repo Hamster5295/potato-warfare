@@ -1,8 +1,8 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimDirectionMath;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;

@@ -2,7 +2,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
-import io.github.hamster5295.potatowarfare.common.aiming.AimMountBlockHelper;
+import io.github.hamster5295.potatowarfare.aiming.AimMountBlockHelper;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

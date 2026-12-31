@@ -1,6 +1,6 @@
-package io.github.hamster5295.potatowarfare.client.ponder;
+package io.github.hamster5295.potatowarfare.aiming.client;
 
-import io.github.hamster5295.potatowarfare.common.aiming.PonderAimTarget;
+import io.github.hamster5295.potatowarfare.aiming.PonderAimTarget;
 import net.createmod.catnip.math.AngleHelper;
 import net.createmod.ponder.foundation.PonderScene;
 import net.createmod.ponder.foundation.instruction.TickingInstruction;

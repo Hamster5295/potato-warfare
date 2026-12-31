@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import net.minecraft.world.phys.Vec3;
 
 /** Shared mounting, pivot and muzzle geometry for the Potato Turret model. */

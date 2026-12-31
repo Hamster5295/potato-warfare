@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.aiming;
+package io.github.hamster5295.potatowarfare.aiming;
 
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;

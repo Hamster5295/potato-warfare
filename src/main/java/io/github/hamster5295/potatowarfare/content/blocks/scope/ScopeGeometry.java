@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

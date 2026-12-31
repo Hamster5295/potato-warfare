@@ -3,7 +3,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.ExplosiveProjectileAction;

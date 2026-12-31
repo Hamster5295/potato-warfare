@@ -1,8 +1,8 @@
-package io.github.hamster5295.potatowarfare.common.aiming;
+package io.github.hamster5295.potatowarfare.aiming;
 
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import io.github.hamster5295.potatowarfare.api.PotatoWarfareCapabilities;
-import io.github.hamster5295.potatowarfare.common.seat.SeatAimDirectionProvider;
+import io.github.hamster5295.potatowarfare.seat.SeatAimDirectionProvider;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.aiming;
+package io.github.hamster5295.potatowarfare.aiming;
 
 import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.server.level.ServerPlayer;

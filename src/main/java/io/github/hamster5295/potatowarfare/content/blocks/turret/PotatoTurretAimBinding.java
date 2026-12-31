@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
+import io.github.hamster5295.potatowarfare.aiming.AimDirectionResolver;
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
-import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionResolver;
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
