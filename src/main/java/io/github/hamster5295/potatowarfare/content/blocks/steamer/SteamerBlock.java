@@ -2,9 +2,9 @@ package io.github.hamster5295.potatowarfare.content.blocks.steamer;
 
 import com.mojang.serialization.MapCodec;
 import io.github.hamster5295.potatowarfare.api.PotatoWarfareApi;
-import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock.MultiblockManager;
 import io.github.hamster5295.potatowarfare.core.rules.CapacityRules;
+import io.github.hamster5295.potatowarfare.util.InventoryDrops;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

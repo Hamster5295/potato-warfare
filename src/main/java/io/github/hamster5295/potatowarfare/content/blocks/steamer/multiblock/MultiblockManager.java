@@ -1,9 +1,9 @@
 package io.github.hamster5295.potatowarfare.content.blocks.steamer.multiblock;
 
-import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
 import io.github.hamster5295.potatowarfare.common.multiblock.MultiblockGeometry;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerBlockEntity;
 import io.github.hamster5295.potatowarfare.event.ProtectionStateChangedEvent;
+import io.github.hamster5295.potatowarfare.util.InventoryDrops;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

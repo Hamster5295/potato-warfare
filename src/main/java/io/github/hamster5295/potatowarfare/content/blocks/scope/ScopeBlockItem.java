@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.content.blocks.scope;
 
-import io.github.hamster5295.potatowarfare.common.binding.BoundBlockItem;
+import io.github.hamster5295.potatowarfare.binding.BoundBlockItem;
 import io.github.hamster5295.potatowarfare.seat.SeatLikeResolver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;

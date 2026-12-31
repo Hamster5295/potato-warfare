@@ -2,8 +2,7 @@ package io.github.hamster5295.potatowarfare.bootstrap;
 
 import com.mojang.logging.LogUtils;
 import io.github.hamster5295.potatowarfare.api.PotatoWarfareApi;
-import io.github.hamster5295.potatowarfare.common.binding.BlockBindingEvents;
-import io.github.hamster5295.potatowarfare.common.creative.ModCreativeTabs;
+import io.github.hamster5295.potatowarfare.binding.BlockBindingEvents;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;

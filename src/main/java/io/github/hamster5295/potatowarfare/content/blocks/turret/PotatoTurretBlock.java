@@ -4,7 +4,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
 import io.github.hamster5295.potatowarfare.aiming.AimMountBlockHelper;
-import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
+import io.github.hamster5295.potatowarfare.util.InventoryDrops;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

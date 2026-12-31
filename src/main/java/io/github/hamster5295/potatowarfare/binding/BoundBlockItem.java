@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.binding;
+package io.github.hamster5295.potatowarfare.binding;
 
 import java.util.List;
 import javax.annotation.Nullable;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.inventory;
+package io.github.hamster5295.potatowarfare.util;
 
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;

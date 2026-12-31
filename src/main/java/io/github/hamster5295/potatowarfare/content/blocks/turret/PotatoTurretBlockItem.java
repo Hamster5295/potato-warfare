@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.content.blocks.turret;
 
 import io.github.hamster5295.potatowarfare.aiming.AimDirectionResolver;
-import io.github.hamster5295.potatowarfare.common.binding.BoundBlockItem;
+import io.github.hamster5295.potatowarfare.binding.BoundBlockItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;

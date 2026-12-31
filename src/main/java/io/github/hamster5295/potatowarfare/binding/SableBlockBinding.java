@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.binding;
+package io.github.hamster5295.potatowarfare.binding;
 
 import io.github.hamster5295.potatowarfare.integration.sable.SableSeatSpace;
 import java.util.UUID;
