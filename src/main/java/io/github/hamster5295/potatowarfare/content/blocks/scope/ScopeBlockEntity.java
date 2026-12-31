@@ -108,6 +108,16 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
     return this.aim.getTargetedVertical();
   }
 
+  /** Sets the client-side aim target for Ponder scene animations. */
+  public void setPonderAimTarget(final float horizontal, final float vertical) {
+    this.aim.setTarget(horizontal, vertical);
+  }
+
+  /** Sets whether the client-side aim smoothing is actively tracking a target. */
+  public void setPonderAimActive(final boolean active) {
+    this.aimActive = active;
+  }
+
   @Nullable
   public UUID getControllingPlayerId() {
     return this.controllingPlayerId;

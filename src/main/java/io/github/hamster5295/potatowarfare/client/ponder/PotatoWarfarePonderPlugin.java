@@ -2,8 +2,10 @@ package io.github.hamster5295.potatowarfare.client.ponder;
 
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
+import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ponder.ScopePonderScenes;
 import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.ponder.SteamerPonderScenes;
 import io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder.PotatoTurretPonderScenes;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import net.createmod.ponder.api.registration.PonderPlugin;
@@ -34,6 +36,13 @@ public final class PotatoWarfarePonderPlugin implements PonderPlugin {
         .addStoryBoard("potato_turret/basics", PotatoTurretPonderScenes::basics)
         .addStoryBoard("potato_turret/manual_aiming", PotatoTurretPonderScenes::manualAiming)
         .addStoryBoard("potato_turret/seat_binding", PotatoTurretPonderScenes::seatBinding);
+
+    final ResourceLocation scope = ScopeContent.ITEM.getId();
+    helper
+        .forComponents(scope)
+        .addStoryBoard("spyglass_scope/basics", ScopePonderScenes::basics)
+        .addStoryBoard("spyglass_scope/turret_binding", ScopePonderScenes::turretBinding)
+        .addStoryBoard("spyglass_scope/redstone_control", ScopePonderScenes::redstoneControl);
   }
 
   @Override

@@ -72,5 +72,16 @@
   "tooltip.create_aeronautics_potato_warfare.scope.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",
   "tooltip.create_aeronautics_potato_warfare.scope.seat_unbind": "对空气右键可解除绑定",
   "message.create_aeronautics_potato_warfare.scope.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",
-  "message.create_aeronautics_potato_warfare.scope.seat_unbound": "已解除坐垫绑定"
+  "message.create_aeronautics_potato_warfare.scope.seat_unbound": "已解除坐垫绑定",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.header": "瞄准镜",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_1": "空手右键瞄准镜，进入瞄准镜视角",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_2": "移动视角即可自由转动瞄准镜",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_3": "按潜行键退出瞄准镜",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.header": "绑定土豆炮塔",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.text_1": "拿着土豆炮塔右键瞄准镜，即可将炮塔绑定",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.text_2": "绑定后的炮塔会跟随瞄准镜当前方向瞄准",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.header": "红石控制",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_1": "将瞄准镜绑定到坐垫，即可通过红石控制",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_2": "红石信号从低变高时，坐垫上的玩家会进入瞄准镜视角",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_3": "若玩家已经使用该瞄准镜，下一次红石上升沿会让玩家退出"
 }

@@ -72,5 +72,16 @@
   "tooltip.create_aeronautics_potato_warfare.scope.seat_bound": "Bound to seat at %1$s, %2$s, %3$s",
   "tooltip.create_aeronautics_potato_warfare.scope.seat_unbind": "Right-click in the air to clear the binding",
   "message.create_aeronautics_potato_warfare.scope.seat_bound": "Bound to seat at %1$s, %2$s, %3$s",
-  "message.create_aeronautics_potato_warfare.scope.seat_unbound": "Seat binding cleared"
+  "message.create_aeronautics_potato_warfare.scope.seat_unbound": "Seat binding cleared",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.header": "Spyglass Scope",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_1": "Right-click the scope with an empty hand to look through it",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_2": "Move your view to rotate the scope freely",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_basics.text_3": "Press Shift to leave the scope",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.header": "Binding a Potato Turret",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.text_1": "Right-click the scope while holding a Potato Turret to bind the turret",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_turret_binding.text_2": "A bound turret follows the scope's current aim",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.header": "Redstone Control",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_1": "Bind the scope to a seat so it can be controlled by redstone",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_2": "A rising redstone signal activates the scope for the player on the seat",
+  "create_aeronautics_potato_warfare.ponder.spyglass_scope_redstone_control.text_3": "If the player is already using this scope, the next rising signal makes them leave"
 }
