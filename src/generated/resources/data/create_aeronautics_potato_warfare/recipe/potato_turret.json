@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create:copper_casing"
+    },
+    "G": {
+      "item": "create:cogwheel"
+    },
+    "M": {
+      "item": "aeronautics:mounted_potato_cannon"
+    }
+  },
+  "pattern": [
+    " M ",
+    " G ",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_aeronautics_potato_warfare:potato_turret"
+  }
+}

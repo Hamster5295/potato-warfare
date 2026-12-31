@@ -16,6 +16,7 @@ import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.even
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
+import io.github.hamster5295.potatowarfare.datagen.PotatoWarfareDataGen;
 import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.arm.PotatoTurretArmIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
@@ -71,6 +72,7 @@ public class PotatoWarfareMod {
 
     CompatLoader.registerOptional(modContainer, protectionService);
     modEventBus.addListener(PotatoWarfareNetwork::register);
+    modEventBus.addListener(PotatoWarfareDataGen::gatherData);
 
     SteamerContent.register(modEventBus);
     PotatoTurretContent.register(modEventBus);
