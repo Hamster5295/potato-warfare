@@ -1,13 +1,13 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.aiming.client.AimRenderHelper;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlock;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretGeometry;
+import io.github.hamster5295.potatowarfare.blocks.turret.PotatoTurretGeometry;
+import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretBlock;
+import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretBlockEntity;
 import net.createmod.catnip.render.CachedBuffers;
 import net.createmod.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;

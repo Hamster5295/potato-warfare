@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.server;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -9,6 +9,7 @@ import io.github.hamster5295.potatowarfare.aiming.AimInitialFacing;
 import io.github.hamster5295.potatowarfare.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.aiming.PonderAimTarget;
+import io.github.hamster5295.potatowarfare.blocks.turret.PotatoTurretGeometry;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import java.util.List;
 import javax.annotation.Nullable;

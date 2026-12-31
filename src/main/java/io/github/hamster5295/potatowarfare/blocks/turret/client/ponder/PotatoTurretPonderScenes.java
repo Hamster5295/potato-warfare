@@ -1,13 +1,13 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder;
+package io.github.hamster5295.potatowarfare.blocks.turret.client.ponder;
 
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.aiming.client.AimPonderInstruction;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
-import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretGeometry;
+import io.github.hamster5295.potatowarfare.blocks.turret.PotatoTurretGeometry;
+import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretBlockEntity;
+import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import java.util.Objects;
 import net.createmod.catnip.math.Pointing;

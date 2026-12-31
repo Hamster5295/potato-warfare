@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.server;
 
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import javax.annotation.Nullable;

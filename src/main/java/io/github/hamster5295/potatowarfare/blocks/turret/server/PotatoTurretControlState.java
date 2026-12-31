@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.server;
 
 import java.util.UUID;
 import javax.annotation.Nullable;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret;
 
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
 import net.minecraft.world.phys.Vec3;

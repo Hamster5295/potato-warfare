@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret;
 
 /** Firing animation curves reused from Create Aeronautics' fixed potato cannon. */
 public final class PotatoTurretFiringAnimation {

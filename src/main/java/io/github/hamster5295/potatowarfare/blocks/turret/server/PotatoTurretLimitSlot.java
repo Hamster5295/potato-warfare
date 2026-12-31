@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.server;
 
 /** One of the four independently configurable turret aiming-limit white boxes. */
 enum PotatoTurretLimitSlot {

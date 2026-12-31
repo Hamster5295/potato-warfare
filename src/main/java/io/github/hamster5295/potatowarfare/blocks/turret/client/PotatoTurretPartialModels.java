@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.blocks.turret.client;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
