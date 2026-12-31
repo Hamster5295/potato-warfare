@@ -3,6 +3,7 @@ package io.github.hamster5295.potatowarfare.client.content.blocks.turret;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import io.github.hamster5295.potatowarfare.client.content.common.AimRenderHelper;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlock;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
@@ -15,8 +16,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix3f;
-import org.joml.Quaternionf;
 
 /** Renders the rotating cog, shaft and independently aimed cannon of the Potato Turret. */
 public final class PotatoTurretRenderer
@@ -39,7 +38,7 @@ public final class PotatoTurretRenderer
     final float angle = getKineticAngle(blockEntity, up);
 
     poseStack.pushPose();
-    applyOrientation(poseStack, orientation);
+    AimRenderHelper.applyOrientation(poseStack, orientation);
 
     final SuperByteBuffer cog = CachedBuffers.partial(PotatoTurretPartialModels.COG, state);
     KineticBlockEntityRenderer.kineticRotationTransform(
@@ -114,26 +113,5 @@ public final class PotatoTurretRenderer
         KineticBlockEntityRenderer.getAngleForBe(
             blockEntity, blockEntity.getBlockPos(), up.getAxis());
     return up.getAxisDirection() == AxisDirection.POSITIVE ? angle : -angle;
-  }
-
-  private static void applyOrientation(
-      final PoseStack poseStack, final AimOrientation orientation) {
-    final var x = orientation.localX();
-    final var y = orientation.localY();
-    final var z = orientation.localZ();
-    final Matrix3f basis =
-        new Matrix3f(
-            (float) x.x,
-            (float) x.y,
-            (float) x.z,
-            (float) y.x,
-            (float) y.y,
-            (float) y.z,
-            (float) z.x,
-            (float) z.y,
-            (float) z.z);
-    poseStack.translate(0.5D, 0.5D, 0.5D);
-    poseStack.mulPose(new Quaternionf().setFromNormalized(basis));
-    poseStack.translate(-0.5D, -0.5D, -0.5D);
   }
 }
