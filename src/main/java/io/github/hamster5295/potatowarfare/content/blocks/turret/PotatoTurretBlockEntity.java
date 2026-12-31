@@ -9,6 +9,7 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import io.github.hamster5295.potatowarfare.common.aiming.AimController;
 import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
+import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionResolver;
 import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;

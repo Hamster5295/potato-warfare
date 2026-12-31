@@ -1,8 +1,8 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.common.aiming;
 
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
 import io.github.hamster5295.potatowarfare.api.PotatoWarfareCapabilities;
-import io.github.hamster5295.potatowarfare.integration.create.seat.CreateSeatAimDirectionProvider;
+import io.github.hamster5295.potatowarfare.common.seat.SeatAimDirectionProvider;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -18,8 +18,8 @@ public final class AimDirectionResolver {
     if (capability != null) {
       return capability;
     }
-    if (CreateSeatAimDirectionProvider.isSeat(level, pos)) {
-      return CreateSeatAimDirectionProvider.INSTANCE;
+    if (SeatAimDirectionProvider.isSeat(level, pos)) {
+      return SeatAimDirectionProvider.INSTANCE;
     }
     return null;
   }

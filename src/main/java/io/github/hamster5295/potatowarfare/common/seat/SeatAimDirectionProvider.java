@@ -1,7 +1,6 @@
-package io.github.hamster5295.potatowarfare.integration.create.seat;
+package io.github.hamster5295.potatowarfare.common.seat;
 
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
-import io.github.hamster5295.potatowarfare.common.seat.SeatLikeResolver;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -9,11 +8,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Adapts seats and seat-like blocks to the generic aim direction provider contract. */
-public final class CreateSeatAimDirectionProvider implements AimDirectionProvider {
-  public static final CreateSeatAimDirectionProvider INSTANCE =
-      new CreateSeatAimDirectionProvider();
+public final class SeatAimDirectionProvider implements AimDirectionProvider {
+  public static final SeatAimDirectionProvider INSTANCE = new SeatAimDirectionProvider();
 
-  private CreateSeatAimDirectionProvider() {}
+  private SeatAimDirectionProvider() {}
 
   public static boolean isSeat(final Level level, final BlockPos pos) {
     return SeatLikeResolver.isSeatLike(level, pos);
