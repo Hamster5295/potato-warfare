@@ -2,7 +2,7 @@ package io.github.hamster5295.potatowarfare.integration.create.projectile;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.common.tags.ModTags;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,7 +28,7 @@ public final class LongRangeProjectileHandler {
     if (projectile.isRemoved()) {
       return;
     }
-    if (!projectile.getItem().is(ModTags.LONG_RANGE_AMMO)) {
+    if (!projectile.getItem().is(AmmoTags.LONG_RANGE_AMMO)) {
       return;
     }
     final AmmoProjectileAccess access = (AmmoProjectileAccess) projectile;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.tags;
+package io.github.hamster5295.potatowarfare.items.ammo;
 
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import net.minecraft.resources.ResourceLocation;
@@ -6,7 +6,8 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
-public final class ModTags {
+/** Item tags used by custom ammo behaviour. */
+public final class AmmoTags {
   /** Vanilla seeds and NeoForge common seeds that can be fired as seed ammo. */
   public static final TagKey<Item> SEED_AMMO =
       ItemTags.create(ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "seed_ammo"));
@@ -16,5 +17,5 @@ public final class ModTags {
       ItemTags.create(
           ResourceLocation.fromNamespaceAndPath(PotatoWarfareMod.MODID, "long_range_ammo"));
 
-  private ModTags() {}
+  private AmmoTags() {}
 }

@@ -1,6 +1,5 @@
-package io.github.hamster5295.potatowarfare.content.items.ammo;
+package io.github.hamster5295.potatowarfare.items.ammo;
 
-import io.github.hamster5295.potatowarfare.common.tags.ModTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.tags.TagKey;
@@ -12,7 +11,7 @@ public final class AmmoBehaviors {
   private static final List<Rule> RULES = new ArrayList<>();
 
   static {
-    register(ModTags.SEED_AMMO, new AmmoBehavior(3, 2, false, 64.0, 0.15F, 0.1));
+    register(AmmoTags.SEED_AMMO, new AmmoBehavior(3, 2, false, 64.0, 0.15F, 0.1));
   }
 
   private AmmoBehaviors() {}
@@ -22,7 +21,7 @@ public final class AmmoBehaviors {
   }
 
   public static boolean isSeedAmmo(final Item item) {
-    return item.builtInRegistryHolder().is(ModTags.SEED_AMMO);
+    return item.builtInRegistryHolder().is(AmmoTags.SEED_AMMO);
   }
 
   public static AmmoBehavior resolve(final ItemStack stack) {

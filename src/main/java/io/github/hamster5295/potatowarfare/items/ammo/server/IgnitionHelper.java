@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.common.ammo;
+package io.github.hamster5295.potatowarfare.items.ammo.server;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

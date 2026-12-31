@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.items.ammo;
+package io.github.hamster5295.potatowarfare.items.ammo;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

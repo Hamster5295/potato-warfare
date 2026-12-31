@@ -1,10 +1,10 @@
-package io.github.hamster5295.potatowarfare.client.content.projectile;
+package io.github.hamster5295.potatowarfare.items.ammo.client;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.multiplayer.ClientLevel;

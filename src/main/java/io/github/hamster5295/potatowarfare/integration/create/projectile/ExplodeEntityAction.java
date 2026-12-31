@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoProjectileEntityHitAction;
-import io.github.hamster5295.potatowarfare.common.ammo.ExplosionHelper;
+import io.github.hamster5295.potatowarfare.items.ammo.server.ExplosionHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;

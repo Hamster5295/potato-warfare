@@ -1,8 +1,8 @@
-package io.github.hamster5295.potatowarfare.content.items.ammo;
+package io.github.hamster5295.potatowarfare.items.ammo;
 
-import io.github.hamster5295.potatowarfare.common.ammo.ExplosionHelper;
-import io.github.hamster5295.potatowarfare.common.ammo.IgnitionHelper;
-import io.github.hamster5295.potatowarfare.content.items.ConsumableEffectItem;
+import io.github.hamster5295.potatowarfare.items.ConsumableEffectItem;
+import io.github.hamster5295.potatowarfare.items.ammo.server.ExplosionHelper;
+import io.github.hamster5295.potatowarfare.items.ammo.server.IgnitionHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;

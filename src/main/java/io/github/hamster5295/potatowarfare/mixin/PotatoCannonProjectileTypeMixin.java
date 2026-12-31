@@ -3,7 +3,7 @@ package io.github.hamster5295.potatowarfare.mixin;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import com.simibubi.create.api.registry.CreateRegistries;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehaviors;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehaviors;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;

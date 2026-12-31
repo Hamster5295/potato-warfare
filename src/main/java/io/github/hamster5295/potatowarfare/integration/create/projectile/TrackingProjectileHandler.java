@@ -4,9 +4,9 @@ import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

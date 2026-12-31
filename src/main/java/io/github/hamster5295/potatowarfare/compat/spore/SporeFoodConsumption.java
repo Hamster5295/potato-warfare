@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.compat.spore;
 
-import io.github.hamster5295.potatowarfare.content.items.ConsumableEffectItem;
+import io.github.hamster5295.potatowarfare.items.ConsumableEffectItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 

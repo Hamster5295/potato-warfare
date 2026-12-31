@@ -9,11 +9,11 @@ import dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon.MountedPota
 import dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon.MountedPotatoCannonInventory;
 import dev.eriksonn.aeronautics.mixinterface.PotatoProjectileEntityExtension;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import io.github.hamster5295.potatowarfare.common.ammo.BurstFireController;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileSpawner;
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.items.ammo.server.BurstFireController;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;

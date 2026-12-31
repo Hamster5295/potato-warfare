@@ -17,7 +17,7 @@ import io.github.hamster5295.potatowarfare.blocks.turret.client.PotatoTurretRend
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.world.item.Item;

@@ -4,7 +4,7 @@ import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.createmod.catnip.math.VecHelper;

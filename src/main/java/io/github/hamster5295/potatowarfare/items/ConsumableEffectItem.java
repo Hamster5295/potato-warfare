@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.items;
+package io.github.hamster5295.potatowarfare.items;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;

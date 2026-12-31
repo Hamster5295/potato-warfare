@@ -3,7 +3,7 @@ package io.github.hamster5295.potatowarfare.bootstrap;
 import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeContent;
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerContent;
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;

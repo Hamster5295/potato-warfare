@@ -2,9 +2,9 @@ package io.github.hamster5295.potatowarfare.mixin;
 
 import com.simibubi.create.content.equipment.potatoCannon.PotatoCannonItem;
 import com.simibubi.create.content.equipment.zapper.ShootableGadgetItemMethods;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.CreateHandheldBurst;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;

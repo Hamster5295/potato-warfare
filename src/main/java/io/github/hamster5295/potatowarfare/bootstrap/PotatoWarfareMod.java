@@ -16,12 +16,12 @@ import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.even
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.config.PotatoWarfareConfig;
 import io.github.hamster5295.potatowarfare.config.ProtectionConfig;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import io.github.hamster5295.potatowarfare.integration.create.CreateDisplayLinkIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.arm.PotatoTurretArmIntegration;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoProjectileIntegration;
 import io.github.hamster5295.potatowarfare.integration.sable.SableTargetResolver;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
 import io.github.hamster5295.potatowarfare.network.PotatoWarfareNetwork;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;

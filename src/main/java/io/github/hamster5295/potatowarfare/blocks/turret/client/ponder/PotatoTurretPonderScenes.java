@@ -8,7 +8,7 @@ import io.github.hamster5295.potatowarfare.aiming.client.AimPonderInstruction;
 import io.github.hamster5295.potatowarfare.blocks.turret.PotatoTurretGeometry;
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretBlockEntity;
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
-import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
+import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
 import java.util.Objects;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.PonderPalette;
