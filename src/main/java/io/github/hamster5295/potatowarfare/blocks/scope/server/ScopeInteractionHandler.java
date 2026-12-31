@@ -1,5 +1,6 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.server;
 
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeClientBridge;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;

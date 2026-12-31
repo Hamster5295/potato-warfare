@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.bootstrap;
 
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
+import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;

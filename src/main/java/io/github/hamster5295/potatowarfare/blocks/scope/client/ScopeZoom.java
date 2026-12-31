@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.client;
 
 /** Pure zoom state math for the Spyglass Scope. */
 public final class ScopeZoom {

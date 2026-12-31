@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController;
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraPose;
+import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraController;
+import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraPose;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

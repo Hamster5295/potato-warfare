@@ -1,5 +1,6 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.server;
 
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeSneakGuard;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

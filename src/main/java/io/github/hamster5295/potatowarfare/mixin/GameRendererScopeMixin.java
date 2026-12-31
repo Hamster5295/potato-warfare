@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController;
+import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraController;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

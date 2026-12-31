@@ -1,11 +1,11 @@
 package io.github.hamster5295.potatowarfare.client.ponder;
 
 import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+import io.github.hamster5295.potatowarfare.blocks.scope.client.ponder.ScopePonderScenes;
+import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeContent;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ponder.ScopePonderScenes;
 import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.ponder.SteamerPonderScenes;
 import io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder.PotatoTurretPonderScenes;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import net.createmod.ponder.api.registration.PonderPlugin;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope;
 
 import java.util.Set;
 import java.util.UUID;

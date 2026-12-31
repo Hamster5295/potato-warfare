@@ -1,8 +1,8 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.scope.ponder;
+package io.github.hamster5295.potatowarfare.blocks.scope.client.ponder;
 
 import io.github.hamster5295.potatowarfare.aiming.client.AimPonderInstruction;
 import io.github.hamster5295.potatowarfare.binding.SableBlockBinding;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
+import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockItem;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
 import net.createmod.catnip.math.Pointing;

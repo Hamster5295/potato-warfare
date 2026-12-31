@@ -1,12 +1,12 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.client;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.github.hamster5295.potatowarfare.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeSneakGuard;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeGeometry;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeSneakGuard;
+import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import javax.annotation.Nullable;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope;
 
 import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import java.util.function.BooleanSupplier;

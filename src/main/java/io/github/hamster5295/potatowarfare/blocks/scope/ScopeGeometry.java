@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope;
 
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;

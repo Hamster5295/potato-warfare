@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;

@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController;
+import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraController;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;

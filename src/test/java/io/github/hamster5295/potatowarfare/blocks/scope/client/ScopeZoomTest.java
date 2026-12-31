@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.client.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

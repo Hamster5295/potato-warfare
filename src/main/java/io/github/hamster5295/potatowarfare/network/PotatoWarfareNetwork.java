@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.network;
 
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientBridge;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeClientBridge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Network payload registration for this mod. */

@@ -1,5 +1,7 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.server;
 
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeGeometry;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeSneakGuard;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import java.util.UUID;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.content.blocks.scope;
+package io.github.hamster5295.potatowarfare.blocks.scope.server;
 
 import io.github.hamster5295.potatowarfare.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.seat.SeatLikeResolver;

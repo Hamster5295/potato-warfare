@@ -1,8 +1,8 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientBridge;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeControlManager;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeSneakGuard;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeClientBridge;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeSneakGuard;
+import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeControlManager;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
