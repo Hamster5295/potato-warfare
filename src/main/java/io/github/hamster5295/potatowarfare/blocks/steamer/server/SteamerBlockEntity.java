@@ -192,6 +192,10 @@ public class SteamerBlockEntity extends BlockEntity
   @Override
   public int getCapacity() {
     if (this.level != null && !this.level.isClientSide) {
+      final SteamerBlockEntity controller = this.resolveController();
+      if (controller != null && controller != this) {
+        return controller.getCapacity();
+      }
       return this.machine.getCapacity(this.getCapacityLimit());
     }
     return this.machine.getStoredCapacity();
