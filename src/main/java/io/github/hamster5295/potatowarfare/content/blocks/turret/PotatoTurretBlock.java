@@ -3,8 +3,7 @@ package io.github.hamster5295.potatowarfare.content.blocks.turret;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.foundation.block.IBE;
-import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
-import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.common.aiming.AimMountBlockHelper;
 import io.github.hamster5295.potatowarfare.common.inventory.InventoryDrops;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -32,7 +31,6 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -87,34 +85,23 @@ public class PotatoTurretBlock extends KineticBlock
   @Nullable
   @Override
   public BlockState getStateForPlacement(final BlockPlaceContext context) {
-    final Direction up = context.getClickedFace();
-    final float playerYRot = context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F;
-    final Direction front = AimInitialFacing.initialFront(up, playerYRot);
-    return this.defaultBlockState().setValue(UP, up).setValue(FRONT, front);
+    return AimMountBlockHelper.initialState(this.defaultBlockState(), context, UP, FRONT);
   }
 
   @Override
   protected BlockState rotate(final BlockState state, final Rotation rotation) {
-    return state
-        .setValue(UP, rotation.rotate(state.getValue(UP)))
-        .setValue(FRONT, rotation.rotate(state.getValue(FRONT)));
+    return AimMountBlockHelper.rotate(state, rotation, UP, FRONT);
   }
 
   @Override
   protected BlockState mirror(final BlockState state, final Mirror mirror) {
-    return state
-        .setValue(UP, mirror.mirror(state.getValue(UP)))
-        .setValue(FRONT, mirror.mirror(state.getValue(FRONT)));
+    return AimMountBlockHelper.mirror(state, mirror, UP, FRONT);
   }
 
   @Override
   public BlockState getRotatedBlockState(
       final BlockState originalState, final Direction targetedFace) {
-    final Direction up = originalState.getValue(UP);
-    final Direction front = originalState.getValue(FRONT);
-    return originalState
-        .setValue(UP, up.getClockWise(targetedFace.getAxis()))
-        .setValue(FRONT, front.getClockWise(targetedFace.getAxis()));
+    return AimMountBlockHelper.rotateAroundFace(originalState, targetedFace, UP, FRONT);
   }
 
   @Override
@@ -146,42 +133,10 @@ public class PotatoTurretBlock extends KineticBlock
     for (final Direction up : Direction.values()) {
       shapes[up.ordinal()] =
           Shapes.or(
-              createBox(up, 0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
-              createBox(up, 1.0, 6.0, 1.0, 15.0, 15.0, 15.0));
+              AimMountBlockHelper.orientedBox(up, 0.0, 0.0, 0.0, 16.0, 6.0, 16.0),
+              AimMountBlockHelper.orientedBox(up, 1.0, 6.0, 1.0, 15.0, 15.0, 15.0));
     }
     return shapes;
-  }
-
-  private static VoxelShape createBox(
-      final Direction up,
-      final double x1,
-      final double y1,
-      final double z1,
-      final double x2,
-      final double y2,
-      final double z2) {
-    final AimOrientation orientation = AimOrientation.of(up);
-    double minX = Double.POSITIVE_INFINITY;
-    double minY = Double.POSITIVE_INFINITY;
-    double minZ = Double.POSITIVE_INFINITY;
-    double maxX = Double.NEGATIVE_INFINITY;
-    double maxY = Double.NEGATIVE_INFINITY;
-    double maxZ = Double.NEGATIVE_INFINITY;
-    for (final double x : new double[] {x1, x2}) {
-      for (final double y : new double[] {y1, y2}) {
-        for (final double z : new double[] {z1, z2}) {
-          final Vec3 corner = new Vec3(x / 16.0 - 0.5, y / 16.0 - 0.5, z / 16.0 - 0.5);
-          final Vec3 world = orientation.localToWorld(corner).add(0.5, 0.5, 0.5);
-          minX = Math.min(minX, world.x);
-          minY = Math.min(minY, world.y);
-          minZ = Math.min(minZ, world.z);
-          maxX = Math.max(maxX, world.x);
-          maxY = Math.max(maxY, world.y);
-          maxZ = Math.max(maxZ, world.z);
-        }
-      }
-    }
-    return Shapes.box(minX, minY, minZ, maxX, maxY, maxZ);
   }
 
   @Override
