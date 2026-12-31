@@ -8,6 +8,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimController;
 import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.common.aiming.PonderAimTarget;
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.common.seat.SeatLikeResolver;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
@@ -31,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Block entity for the Spyglass Scope: aim state and player camera control. */
-public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirectionProvider {
+public final class ScopeBlockEntity extends SmartBlockEntity
+    implements AimDirectionProvider, PonderAimTarget {
   public static final String SEAT_BINDING_TAG = "SeatBinding";
   private static final int REMOTE_SNAP_TICKS = 3;
 

@@ -3,6 +3,7 @@ package io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder;
 import com.simibubi.create.AllEntityTypes;
 import com.simibubi.create.content.equipment.potatoCannon.PotatoProjectileEntity;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import io.github.hamster5295.potatowarfare.client.ponder.AimPonderInstruction;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
@@ -182,9 +183,9 @@ public final class PotatoTurretPonderScenes {
         .pointAt(util.vector().centerOf(turretPos).add(0.0, 0.5, 0.0))
         .attachKeyFrame();
     scene.idle(10);
-    scene.addInstruction(new TurretAimInstruction(turretPos, 140.0F, -25.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(turretPos, 140.0F, -25.0F, 35));
     scene.idle(45);
-    scene.addInstruction(new TurretAimInstruction(turretPos, -140.0F, -8.0F, 30));
+    scene.addInstruction(new AimPonderInstruction(turretPos, -140.0F, -8.0F, 30));
     scene.idle(45);
 
     scene.overlay().showControls(base, Pointing.RIGHT, 30).rightClick();
@@ -298,11 +299,11 @@ public final class PotatoTurretPonderScenes {
         .pointAt(util.vector().centerOf(seatPos).add(0.0, 0.5, 0.0))
         .attachKeyFrame();
     scene.idle(5);
-    scene.addInstruction(new TurretAimInstruction(firstTurretPos, 140.0F, -22.0F, 35));
-    scene.addInstruction(new TurretAimInstruction(secondTurretPos, 140.0F, -22.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(firstTurretPos, 140.0F, -22.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(secondTurretPos, 140.0F, -22.0F, 35));
     scene.idle(40);
-    scene.addInstruction(new TurretAimInstruction(firstTurretPos, -140.0F, 8.0F, 30));
-    scene.addInstruction(new TurretAimInstruction(secondTurretPos, -140.0F, 8.0F, 30));
+    scene.addInstruction(new AimPonderInstruction(firstTurretPos, -140.0F, 8.0F, 30));
+    scene.addInstruction(new AimPonderInstruction(secondTurretPos, -140.0F, 8.0F, 30));
     scene.idle(45);
     scene.markAsFinished();
   }

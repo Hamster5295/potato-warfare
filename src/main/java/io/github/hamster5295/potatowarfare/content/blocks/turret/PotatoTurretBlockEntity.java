@@ -12,6 +12,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.common.aiming.AimInitialFacing;
 import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.common.aiming.PonderAimTarget;
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoComponents;
@@ -43,7 +44,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Controller block entity for the Potato Turret: aiming, ammo storage and firing. */
-public final class PotatoTurretBlockEntity extends KineticBlockEntity {
+public final class PotatoTurretBlockEntity extends KineticBlockEntity implements PonderAimTarget {
   private static final double CONTROL_RANGE_SQR = 9.0;
   private static final double SELF_HIT_CHECK_RANGE = 128.0;
   private static final int SHOT_SAFETY_RETRY_TICKS = 5;

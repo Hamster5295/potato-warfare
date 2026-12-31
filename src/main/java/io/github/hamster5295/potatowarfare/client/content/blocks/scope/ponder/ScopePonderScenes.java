@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.client.content.blocks.scope.ponder;
 
-import io.github.hamster5295.potatowarfare.client.content.blocks.turret.ponder.TurretAimInstruction;
+import io.github.hamster5295.potatowarfare.client.ponder.AimPonderInstruction;
 import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretBlockItem;
@@ -60,9 +60,9 @@ public final class ScopePonderScenes {
         .pointAt(util.vector().centerOf(scopePos).add(0.0, 0.35, 0.0))
         .attachKeyFrame();
     scene.idle(10);
-    scene.addInstruction(new ScopeAimInstruction(scopePos, 140.0F, -35.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(scopePos, 140.0F, -35.0F, 35));
     scene.idle(45);
-    scene.addInstruction(new ScopeAimInstruction(scopePos, -140.0F, 25.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(scopePos, -140.0F, 25.0F, 35));
     scene.idle(45);
     scene
         .world()
@@ -134,11 +134,11 @@ public final class ScopePonderScenes {
             scopePos,
             ScopeBlockEntity.class,
             scopeBlockEntity -> scopeBlockEntity.setPonderAimActive(true));
-    scene.addInstruction(new ScopeAimInstruction(scopePos, 130.0F, -20.0F, 35));
-    scene.addInstruction(new TurretAimInstruction(turretPos, 130.0F, -20.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(scopePos, 130.0F, -20.0F, 35));
+    scene.addInstruction(new AimPonderInstruction(turretPos, 130.0F, -20.0F, 35));
     scene.idle(45);
-    scene.addInstruction(new ScopeAimInstruction(scopePos, -130.0F, 10.0F, 30));
-    scene.addInstruction(new TurretAimInstruction(turretPos, -130.0F, 10.0F, 30));
+    scene.addInstruction(new AimPonderInstruction(scopePos, -130.0F, 10.0F, 30));
+    scene.addInstruction(new AimPonderInstruction(turretPos, -130.0F, 10.0F, 30));
     scene.idle(40);
     scene
         .world()
