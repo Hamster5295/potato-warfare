@@ -218,7 +218,7 @@ public class ScopeBlock extends BaseEntityBlock implements IWrenchable {
       return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
     if (level.isClientSide) {
-      ScopeClientHooks.markScopeUse(pos);
+      ScopeClientBridge.markScopeUse(pos);
       return ItemInteractionResult.SUCCESS;
     }
     if (player instanceof ServerPlayer serverPlayer

@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientHooks;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientBridge;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeControlManager;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeSneakGuard;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +16,7 @@ public abstract class PlayerScopeRideMixin {
   private void pw$preferScopeExit(final CallbackInfoReturnable<Boolean> callbackInfo) {
     final Player player = (Player) (Object) this;
     if (ScopeControlManager.isControlling(player)
-        || ScopeClientHooks.isUsingScope(player)
+        || ScopeClientBridge.isUsingScope(player)
         || ScopeSneakGuard.shouldSuppressDismount(player)) {
       callbackInfo.setReturnValue(false);
     }

@@ -13,7 +13,7 @@ import io.github.hamster5295.potatowarfare.client.particle.HoneyParticle;
 import io.github.hamster5295.potatowarfare.client.particle.HoneySmokeParticle;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
 import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientHooks;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientBridge;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeContent;
 import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.blocks.turret.PotatoTurretContent;
@@ -39,10 +39,12 @@ public final class ClientBootstrap {
     PonderIndex.addPlugin(new PotatoWarfarePonderPlugin());
     PotatoTurretPartialModels.init();
     ScopePartialModels.init();
-    ScopeClientHooks.setMarkUseHandler(ScopeCameraController::markUse);
-    ScopeClientHooks.setActiveSupplier(ScopeCameraController::isActive);
-    ScopeClientHooks.setUsingScopePredicate(ScopeCameraController::isUsingScope);
-    ScopeClientHooks.setControlPayloadHandler(ScopeCameraController::handleControlPayload);
+    ScopeClientBridge.install(
+        new ScopeClientBridge.Handlers(
+            ScopeCameraController::markUse,
+            ScopeCameraController::isActive,
+            ScopeCameraController::isUsingScope,
+            ScopeCameraController::handleControlPayload));
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onClientTick);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onRenderHand);
     NeoForge.EVENT_BUS.addListener(ScopeCameraController::onMouseScroll);

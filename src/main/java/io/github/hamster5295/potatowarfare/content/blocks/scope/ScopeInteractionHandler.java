@@ -60,6 +60,6 @@ public final class ScopeInteractionHandler {
     if (player instanceof ServerPlayer) {
       return ScopeControlManager.isControlling(player);
     }
-    return ScopeClientHooks.isClientScopeActive();
+    return ScopeClientBridge.isClientScopeActive();
   }
 }

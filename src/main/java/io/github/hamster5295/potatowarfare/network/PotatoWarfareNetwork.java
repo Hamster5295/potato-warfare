@@ -1,6 +1,6 @@
 package io.github.hamster5295.potatowarfare.network;
 
-import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientHooks;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeClientBridge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Network payload registration for this mod. */
@@ -14,6 +14,6 @@ public final class PotatoWarfareNetwork {
             ScopeControlPayload.TYPE,
             ScopeControlPayload.STREAM_CODEC,
             (payload, context) ->
-                context.enqueueWork(() -> ScopeClientHooks.handleControlPayload(payload)));
+                context.enqueueWork(() -> ScopeClientBridge.handleControlPayload(payload)));
   }
 }
