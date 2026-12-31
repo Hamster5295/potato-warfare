@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
 import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController;
-import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraController.ScopePose;
+import io.github.hamster5295.potatowarfare.client.content.blocks.scope.ScopeCameraPose;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +43,7 @@ public abstract class CameraScopeMixin {
       final boolean thirdPersonReverse,
       final float partialTick,
       final CallbackInfo callbackInfo) {
-    final ScopePose pose = ScopeCameraController.activePose(partialTick);
+    final ScopeCameraPose pose = ScopeCameraController.activePose(partialTick);
     if (pose == null) {
       return;
     }
