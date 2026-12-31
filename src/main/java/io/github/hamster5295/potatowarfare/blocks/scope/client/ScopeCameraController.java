@@ -4,6 +4,7 @@ import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.github.hamster5295.potatowarfare.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeAnchor;
 import io.github.hamster5295.potatowarfare.blocks.scope.ScopeGeometry;
 import io.github.hamster5295.potatowarfare.blocks.scope.ScopeSneakGuard;
 import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeBlockEntity;
@@ -242,6 +243,11 @@ public final class ScopeCameraController {
 
   @Nullable
   public static ScopeCameraPose activePose(final float partialTicks) {
+    return activePose(partialTicks, ScopeAnchor.OBJECTIVE);
+  }
+
+  @Nullable
+  public static ScopeCameraPose activePose(final float partialTicks, final ScopeAnchor anchor) {
     if (SESSION.activePos == null) {
       return null;
     }
@@ -249,7 +255,7 @@ public final class ScopeCameraController {
     if (level == null) {
       return null;
     }
-    return ScopeCameraPose.compute(level, SESSION.activePos, partialTicks);
+    return ScopeCameraPose.compute(level, SESSION.activePos, partialTicks, anchor);
   }
 
   public static boolean pick(final float partialTicks) {

@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.mixin;
 
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeAnchor;
 import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraController;
 import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraPose;
 import net.minecraft.client.Camera;
@@ -43,7 +44,11 @@ public abstract class CameraScopeMixin {
       final boolean thirdPersonReverse,
       final float partialTick,
       final CallbackInfo callbackInfo) {
-    final ScopeCameraPose pose = ScopeCameraController.activePose(partialTick);
+    // Third-person back view starts behind the spyglass; first-person and third-person front stay
+    // on the objective lens so they do not place the camera inside the scope bracket.
+    final ScopeAnchor anchor =
+        detached && !thirdPersonReverse ? ScopeAnchor.EYEPIECE : ScopeAnchor.OBJECTIVE;
+    final ScopeCameraPose pose = ScopeCameraController.activePose(partialTick, anchor);
     if (pose == null) {
       return;
     }

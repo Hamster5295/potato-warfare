@@ -3,6 +3,7 @@ package io.github.hamster5295.potatowarfare.blocks.scope.client;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import io.github.hamster5295.potatowarfare.aiming.AimDirectionMath;
 import io.github.hamster5295.potatowarfare.aiming.AimOrientation;
+import io.github.hamster5295.potatowarfare.blocks.scope.ScopeAnchor;
 import io.github.hamster5295.potatowarfare.blocks.scope.ScopeGeometry;
 import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
@@ -16,6 +17,15 @@ public record ScopeCameraPose(Vec3 eyePosition, float yaw, float pitch, Vec3 loo
   @Nullable
   static ScopeCameraPose compute(
       final ClientLevel level, final BlockPos activePos, final float partialTicks) {
+    return compute(level, activePos, partialTicks, ScopeAnchor.OBJECTIVE);
+  }
+
+  @Nullable
+  static ScopeCameraPose compute(
+      final ClientLevel level,
+      final BlockPos activePos,
+      final float partialTicks,
+      final ScopeAnchor anchor) {
     final ScopeBlockEntity scope = ScopeCameraController.scopeAt(level, activePos);
     if (scope == null) {
       return null;
@@ -26,7 +36,7 @@ public record ScopeCameraPose(Vec3 eyePosition, float yaw, float pitch, Vec3 loo
     final Pose3dc renderPose = SableBodyPose.bodyPose(level, activePos, partialTicks);
     final Vec3 eye =
         ScopeGeometry.eyeWorldPosition(
-            level, activePos, orientation, horizontal, vertical, partialTicks);
+            level, activePos, orientation, horizontal, vertical, partialTicks, anchor);
     final Vec3 worldDirection =
         AimDirectionMath.localAimToWorldDirection(renderPose, orientation, horizontal, vertical);
     return new ScopeCameraPose(
