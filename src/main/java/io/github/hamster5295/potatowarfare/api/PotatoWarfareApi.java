@@ -1,6 +1,5 @@
 package io.github.hamster5295.potatowarfare.api;
 
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -18,16 +17,16 @@ import net.minecraft.world.level.Level;
  * should proceed normally.
  */
 public final class PotatoWarfareApi {
-  private static volatile ProtectionService service;
+  private static volatile ProtectionGateway service;
 
   private PotatoWarfareApi() {}
 
-  public static void install(final ProtectionService protectionService) {
+  public static void install(final ProtectionGateway protectionService) {
     service = protectionService;
   }
 
-  private static ProtectionService service() {
-    final ProtectionService current = service;
+  private static ProtectionGateway service() {
+    final ProtectionGateway current = service;
     if (current == null) {
       throw new IllegalStateException("Protection service has not been installed");
     }

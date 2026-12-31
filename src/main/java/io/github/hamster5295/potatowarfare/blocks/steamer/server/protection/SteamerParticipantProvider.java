@@ -1,8 +1,6 @@
 package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerBlockEntity;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipant;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipantProvider;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;

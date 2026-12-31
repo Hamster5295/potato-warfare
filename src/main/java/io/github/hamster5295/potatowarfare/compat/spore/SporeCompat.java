@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.compat.spore;
 
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionService;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import net.neoforged.fml.ModContainer;
 
 /**

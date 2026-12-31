@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 /**
  * One logical steamer taking part in protection settlement. A standalone steamer and a multiblock

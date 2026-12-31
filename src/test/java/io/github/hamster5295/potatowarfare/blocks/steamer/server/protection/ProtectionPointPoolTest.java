@@ -1,10 +1,9 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.hamster5295.potatowarfare.core.rules.ProtectionCostRules;
 import org.junit.jupiter.api.Test;
 
 class ProtectionPointPoolTest {

@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.blocks.steamer.server.multiblock;
 
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerBlockEntity;
-import io.github.hamster5295.potatowarfare.event.ProtectionStateChangedEvent;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.event.ProtectionStateChangedEvent;
 import io.github.hamster5295.potatowarfare.util.InventoryDrops;
 import java.util.ArrayList;
 import java.util.List;

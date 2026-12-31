@@ -1,9 +1,9 @@
 package io.github.hamster5295.potatowarfare.blocks.steamer.server;
 
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.menu.SteamerMenu;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionParticipantRegistry;
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.SteamerParticipantProvider;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipantRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;

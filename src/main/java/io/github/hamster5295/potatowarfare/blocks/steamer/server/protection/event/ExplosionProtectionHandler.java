@@ -1,10 +1,10 @@
-package io.github.hamster5295.potatowarfare.event;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.event;
 
 import io.github.hamster5295.potatowarfare.api.ProtectionOutcome;
 import io.github.hamster5295.potatowarfare.api.ProtectionResult;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionBody;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionSession;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionBody;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionService;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionSession;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;

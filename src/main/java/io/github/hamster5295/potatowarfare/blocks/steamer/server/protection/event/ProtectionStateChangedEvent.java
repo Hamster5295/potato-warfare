@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.event;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.event;
 
 import java.util.ArrayList;
 import java.util.List;

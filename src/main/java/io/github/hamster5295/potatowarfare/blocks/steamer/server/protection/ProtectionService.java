@@ -1,8 +1,8 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
+import io.github.hamster5295.potatowarfare.api.ProtectionGateway;
 import io.github.hamster5295.potatowarfare.api.ProtectionOutcome;
 import io.github.hamster5295.potatowarfare.api.ProtectionResult;
-import io.github.hamster5295.potatowarfare.core.rules.ProtectionCostRules;
 import java.util.Objects;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
  * configuration class: physical bodies, protection cost and protection listeners are supplied
  * through constructor dependencies.
  */
-public final class ProtectionService {
+public final class ProtectionService implements ProtectionGateway {
   private final ProtectionTargetResolver resolver;
   private final IntSupplier protectionCost;
   private final ProtectionListener listener;

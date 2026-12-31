@@ -1,8 +1,8 @@
 package io.github.hamster5295.potatowarfare.compat.cbc;
 
 import io.github.hamster5295.potatowarfare.api.ProtectionResult;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionService;
 import io.github.hamster5295.potatowarfare.config.CbcConfig;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModContainer;

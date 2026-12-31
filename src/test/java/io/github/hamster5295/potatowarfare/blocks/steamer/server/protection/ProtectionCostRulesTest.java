@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.core.rules;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

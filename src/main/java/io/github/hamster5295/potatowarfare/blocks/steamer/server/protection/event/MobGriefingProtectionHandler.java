@@ -1,6 +1,6 @@
-package io.github.hamster5295.potatowarfare.event;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.event;
 
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionService;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionService;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;

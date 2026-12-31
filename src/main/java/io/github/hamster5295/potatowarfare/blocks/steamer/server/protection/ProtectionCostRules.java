@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.core.rules;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 /** Pure arithmetic converting a destruction severity into a protection cost. */
 public final class ProtectionCostRules {

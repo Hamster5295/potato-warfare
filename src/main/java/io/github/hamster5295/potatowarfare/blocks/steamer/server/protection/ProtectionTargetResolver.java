@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 import java.util.List;
 import javax.annotation.Nullable;

@@ -1,4 +1,4 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 /**
  * The shared points of all participants on one physical body during a single protection session.

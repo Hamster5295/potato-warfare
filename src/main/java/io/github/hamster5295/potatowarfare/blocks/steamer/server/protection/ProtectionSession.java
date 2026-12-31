@@ -1,8 +1,7 @@
-package io.github.hamster5295.potatowarfare.core.protection;
+package io.github.hamster5295.potatowarfare.blocks.steamer.server.protection;
 
 import io.github.hamster5295.potatowarfare.api.ProtectionOutcome;
 import io.github.hamster5295.potatowarfare.api.ProtectionResult;
-import io.github.hamster5295.potatowarfare.core.rules.ProtectionCostRules;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

@@ -7,8 +7,8 @@ import io.github.hamster5295.potatowarfare.blocks.steamer.server.multiblock.Stea
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.multiblock.SteamerStructureState;
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.multiblock.SteamerStructureSync;
 import io.github.hamster5295.potatowarfare.blocks.steamer.server.multiblock.SteamerTier;
-import io.github.hamster5295.potatowarfare.core.protection.ProtectionParticipant;
-import io.github.hamster5295.potatowarfare.event.ProtectionStateChangedEvent;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.ProtectionParticipant;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.protection.event.ProtectionStateChangedEvent;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
