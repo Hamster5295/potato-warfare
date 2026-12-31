@@ -69,6 +69,7 @@ public final class ScopeControlManager {
     if (!(player instanceof ServerPlayer)) {
       return;
     }
+    ScopeSneakGuard.clear(player);
     final UUID playerId = player.getUUID();
     final Session session = ACTIVE.remove(playerId);
     if (session != null

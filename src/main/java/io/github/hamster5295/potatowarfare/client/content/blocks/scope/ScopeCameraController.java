@@ -6,6 +6,7 @@ import io.github.hamster5295.potatowarfare.common.aiming.AimLimits;
 import io.github.hamster5295.potatowarfare.common.aiming.AimOrientation;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeBlockEntity;
 import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeGeometry;
+import io.github.hamster5295.potatowarfare.content.blocks.scope.ScopeSneakGuard;
 import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import io.github.hamster5295.potatowarfare.network.ScopeControlPayload;
 import javax.annotation.Nullable;
@@ -15,6 +16,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -95,6 +97,10 @@ public final class ScopeCameraController {
     return activePos != null;
   }
 
+  public static boolean isUsingScope(final Player player) {
+    return activePos != null && player == Minecraft.getInstance().player;
+  }
+
   public static boolean isFirstPersonViewing(final BlockPos pos) {
     return activePos != null
         && activePos.equals(pos)
@@ -123,10 +129,14 @@ public final class ScopeCameraController {
           remoteControl = false;
           zoom = ScopeZoom.MIN_ZOOM;
         }
-      } else if (player.isCrouching()
+      } else if (player.isShiftKeyDown()
+          || player.isCrouching()
           || (!remoteControl
               && SableBodyPose.distanceSqrTo(level, activePos, player.position(), -1.0F)
                   > ScopeGeometry.CONTROL_RANGE_SQR)) {
+        if (player.isShiftKeyDown() || player.isCrouching()) {
+          ScopeSneakGuard.consumeShift(player);
+        }
         activePos = null;
         candidatePos = null;
         remoteControl = false;

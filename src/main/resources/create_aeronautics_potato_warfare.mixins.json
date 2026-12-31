@@ -8,7 +8,8 @@
     "MountedPotatoCannonBlockEntityMixin",
     "PotatoProjectileEntityMixin",
     "PotatoCannonProjectileTypeMixin",
-    "MountedPotatoCannonInventoryMixin"
+    "MountedPotatoCannonInventoryMixin",
+    "PlayerScopeRideMixin"
   ],
   "client": [
     "EntityScopeTurnMixin",

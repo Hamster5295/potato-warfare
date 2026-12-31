@@ -286,16 +286,20 @@ public final class ScopeBlockEntity extends SmartBlockEntity implements AimDirec
 
     if (this.controllingPlayerId != null) {
       final ServerPlayer player = this.resolveControllingPlayer(level);
+      final boolean shiftExit = player != null && (player.isShiftKeyDown() || player.isCrouching());
       if (player == null
           || player.hasDisconnected()
           || player.isRemoved()
           || !player.isAlive()
           || player.isSpectator()
           || player.level() != level
-          || player.isCrouching()
+          || shiftExit
           || (!this.remoteControl
               && SableBodyPose.distanceSqrTo(level, this.worldPosition, player.position(), -1.0F)
                   > ScopeGeometry.CONTROL_RANGE_SQR)) {
+        if (player != null && shiftExit) {
+          ScopeSneakGuard.consumeShift(player);
+        }
         this.stopControlling(level, player != null && !player.hasDisconnected());
       } else {
         if (this.remoteControl && this.remoteSnapTicks > 0) {
