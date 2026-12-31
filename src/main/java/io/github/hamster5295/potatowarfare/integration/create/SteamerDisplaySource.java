@@ -2,8 +2,8 @@ package io.github.hamster5295.potatowarfare.integration.create;
 
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
-import io.github.hamster5295.potatowarfare.common.display.CapacityDisplay;
-import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerBlockEntity;
+import io.github.hamster5295.potatowarfare.blocks.steamer.CapacityDisplay;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerBlockEntity;
 import java.util.List;
 import net.minecraft.network.chat.MutableComponent;
 

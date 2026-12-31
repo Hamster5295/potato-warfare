@@ -1,7 +1,7 @@
 package io.github.hamster5295.potatowarfare.event;
 
+import io.github.hamster5295.potatowarfare.blocks.steamer.SteamerParticles;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -36,7 +36,15 @@ public final class ProtectionParticlesHandler {
       final double spawnY = y + (random.nextDouble() - 0.5) * 0.5;
       final double spawnZ = z + (random.nextDouble() - 0.5) * 0.5;
       level.sendParticles(
-          ModParticles.HONEY_PARTICLE.get(), spawnX, spawnY, spawnZ, 0, vx, upwardSpeed, vz, 1.0);
+          SteamerParticles.HONEY_PARTICLE.get(),
+          spawnX,
+          spawnY,
+          spawnZ,
+          0,
+          vx,
+          upwardSpeed,
+          vz,
+          1.0);
     }
   }
 }

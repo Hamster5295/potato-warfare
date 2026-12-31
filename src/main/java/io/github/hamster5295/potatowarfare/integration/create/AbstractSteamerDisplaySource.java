@@ -2,7 +2,7 @@ package io.github.hamster5295.potatowarfare.integration.create;
 
 import com.simibubi.create.api.behaviour.display.DisplaySource;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
-import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerBlockEntity;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerBlockEntity;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.block.entity.BlockEntity;
 

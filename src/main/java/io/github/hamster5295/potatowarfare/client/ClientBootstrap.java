@@ -7,16 +7,16 @@ import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeCameraContro
 import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopePartialModels;
 import io.github.hamster5295.potatowarfare.blocks.scope.client.ScopeRenderer;
 import io.github.hamster5295.potatowarfare.blocks.scope.server.ScopeContent;
+import io.github.hamster5295.potatowarfare.blocks.steamer.SteamerParticles;
+import io.github.hamster5295.potatowarfare.blocks.steamer.client.SteamerScreen;
+import io.github.hamster5295.potatowarfare.blocks.steamer.client.particle.HoneyParticle;
+import io.github.hamster5295.potatowarfare.blocks.steamer.client.particle.HoneySmokeParticle;
+import io.github.hamster5295.potatowarfare.blocks.steamer.server.SteamerContent;
 import io.github.hamster5295.potatowarfare.blocks.turret.client.PotatoTurretPartialModels;
 import io.github.hamster5295.potatowarfare.blocks.turret.client.PotatoTurretRenderer;
 import io.github.hamster5295.potatowarfare.blocks.turret.server.PotatoTurretContent;
 import io.github.hamster5295.potatowarfare.bootstrap.PotatoWarfareMod;
-import io.github.hamster5295.potatowarfare.client.content.blocks.steamer.SteamerScreen;
-import io.github.hamster5295.potatowarfare.client.particle.HoneyParticle;
-import io.github.hamster5295.potatowarfare.client.particle.HoneySmokeParticle;
 import io.github.hamster5295.potatowarfare.client.ponder.PotatoWarfarePonderPlugin;
-import io.github.hamster5295.potatowarfare.common.particles.ModParticles;
-import io.github.hamster5295.potatowarfare.content.blocks.steamer.SteamerContent;
 import io.github.hamster5295.potatowarfare.content.items.ammo.AmmoContent;
 import net.createmod.catnip.lang.FontHelper;
 import net.createmod.ponder.foundation.PonderIndex;
@@ -77,7 +77,7 @@ public final class ClientBootstrap {
 
   @SubscribeEvent
   static void registerParticleProviders(final RegisterParticleProvidersEvent event) {
-    event.registerSpriteSet(ModParticles.HONEY_SMOKE.get(), HoneySmokeParticle.Provider::new);
-    event.registerSpriteSet(ModParticles.HONEY_PARTICLE.get(), HoneyParticle.Provider::new);
+    event.registerSpriteSet(SteamerParticles.HONEY_SMOKE.get(), HoneySmokeParticle.Provider::new);
+    event.registerSpriteSet(SteamerParticles.HONEY_PARTICLE.get(), HoneyParticle.Provider::new);
   }
 }
