@@ -212,7 +212,8 @@ public final class ScopePonderScenes {
 
   private static ItemStack boundTurretStack() {
     final ItemStack stack = new ItemStack(PotatoTurretContent.ITEM.get());
-    PotatoTurretBlockItem.setBinding(stack, SableBlockBinding.relative(new BlockPos(2, 0, 0)));
+    ((PotatoTurretBlockItem) stack.getItem())
+        .setBinding(stack, SableBlockBinding.relative(new BlockPos(2, 0, 0)));
     stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
     return stack;
   }

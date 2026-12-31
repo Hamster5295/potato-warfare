@@ -1,6 +1,5 @@
-package io.github.hamster5295.potatowarfare.content.blocks.turret;
+package io.github.hamster5295.potatowarfare.common.binding;
 
-import io.github.hamster5295.potatowarfare.common.binding.SableBlockBinding;
 import io.github.hamster5295.potatowarfare.integration.sable.SableSeatSpace;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -14,19 +13,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Handles pre-placement aim-source binding before block interaction runs. */
-public final class PotatoTurretBindingEvents {
-  private PotatoTurretBindingEvents() {}
+/** Handles pre-placement binding for all {@link BoundBlockItem} items. */
+public final class BlockBindingEvents {
+  private BlockBindingEvents() {}
 
   public static void onRightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
     final Player player = event.getEntity();
     final ItemStack stack = event.getItemStack();
-    if (!(stack.getItem() instanceof PotatoTurretBlockItem) || player.isShiftKeyDown()) {
+    if (!(stack.getItem() instanceof BoundBlockItem item) || player.isShiftKeyDown()) {
       return;
     }
     final Level level = event.getLevel();
     final BlockPos pos = event.getPos();
-    if (!AimDirectionResolver.isBindable(level, pos)) {
+    if (!item.canBindAt(level, pos)) {
       return;
     }
 
@@ -37,15 +36,9 @@ public final class PotatoTurretBindingEvents {
     }
 
     final UUID subLevelId = SableSeatSpace.containingSubLevelId(level, pos);
-    PotatoTurretBlockItem.setBinding(
-        stack, new SableBlockBinding(level.dimension(), pos, subLevelId));
+    item.setBinding(stack, new SableBlockBinding(level.dimension(), pos, subLevelId));
     player.displayClientMessage(
-        Component.translatable(
-            "message.create_aeronautics_potato_warfare.turret.aim_bound",
-            pos.getX(),
-            pos.getY(),
-            pos.getZ()),
-        true);
+        Component.translatable(item.boundMessageKey(), pos.getX(), pos.getY(), pos.getZ()), true);
     level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.75F, 1.0F);
   }
 }
