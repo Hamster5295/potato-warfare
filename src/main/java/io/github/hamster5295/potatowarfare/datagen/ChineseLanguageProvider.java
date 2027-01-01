@@ -12,6 +12,13 @@ public final class ChineseLanguageProvider extends LanguageProvider {
 
   @Override
   protected void addTranslations() {
+    this.add("create_aeronautics_potato_warfare.gunsmith.standard", "标准型");
+    this.add("create_aeronautics_potato_warfare.gunsmith.long", "长管型");
+    this.add("create_aeronautics_potato_warfare.gunsmith.rapid", "速射型");
+    this.add("create_aeronautics_potato_warfare.gunsmith.scatter", "霰射型");
+    this.add("create_aeronautics_potato_warfare.gunsmith.loader", " + 快速装填器");
+    this.add("create_aeronautics_potato_warfare.gunsmith.hint", "副手放望远镜、红石中继器、漏斗或活塞，潜行右击改装。剪刀重置。");
+
     this.add("block.create_aeronautics_potato_warfare.honeycomb_steamer", "蜜脾蒸炉");
     this.add("create_aeronautics_potato_warfare.display_source.honeycomb_steamer", "当前容量");
     this.add("create_aeronautics_potato_warfare.display_source.volume_bar", "容量计");
