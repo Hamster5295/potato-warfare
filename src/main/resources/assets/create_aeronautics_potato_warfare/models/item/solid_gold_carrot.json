@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/golden_carrot"
+    "layer0": "create_aeronautics_potato_warfare:item/solid_gold_carrot"
   }
 }
