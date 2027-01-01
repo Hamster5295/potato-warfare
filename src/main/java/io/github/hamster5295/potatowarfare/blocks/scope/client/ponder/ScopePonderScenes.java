@@ -73,10 +73,6 @@ public final class ScopePonderScenes {
 
     scene
         .overlay()
-        .showControls(util.vector().centerOf(scopePos).add(0.0, 0.2, 0.0), Pointing.RIGHT, 30)
-        .whileSneaking();
-    scene
-        .overlay()
         .showText(80)
         .text("Press Shift to leave the scope")
         .colored(PonderPalette.INPUT)
@@ -157,7 +153,7 @@ public final class ScopePonderScenes {
 
     final BlockPos seatPos = util.grid().at(4, 1, 4);
     final BlockPos scopePos = util.grid().at(4, 1, 6);
-    final BlockPos leverPos = util.grid().at(6, 1, 6);
+    final BlockPos leverPos = util.grid().at(5, 1, 6);
     final Selection seat = util.select().position(seatPos);
     final Selection scope = util.select().position(scopePos);
     final Selection lever = util.select().position(leverPos);
