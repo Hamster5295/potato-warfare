@@ -84,9 +84,9 @@ final class ModRecipeProvider implements DataProvider {
         "ember_potato_mixing",
         mixingRecipe(
             ListBuilder.ingredients(
-                repeatedItem("create:cinder_flour", 5), repeatedItem("minecraft:potato", 4)),
+                itemIngredient("create:cinder_flour"), itemIngredient("minecraft:potato")),
             modItem("ember_potato"),
-            4));
+            1));
     this.save(
         output,
         futures,
