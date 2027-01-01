@@ -1,0 +1,22 @@
+{
+  "items": "#create_aeronautics_potato_warfare:poopsky/golden_poop",
+  "damage": 12,
+  "knockback": 1.0,
+  "reload_ticks": 42,
+  "velocity_multiplier": 1.25,
+  "gravity_multiplier": 0.8,
+  "drag": 0.99,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "on_block_hit": {
+    "type": "create_aeronautics_potato_warfare:explode",
+    "radius": 5.0,
+    "fire": false
+  },
+  "on_entity_hit": {
+    "type": "create_aeronautics_potato_warfare:explode_entity",
+    "radius": 5.0,
+    "fire": false
+  }
+}
