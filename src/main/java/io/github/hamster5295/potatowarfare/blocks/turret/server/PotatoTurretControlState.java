@@ -1,5 +1,6 @@
 package io.github.hamster5295.potatowarfare.blocks.turret.server;
 
+import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
@@ -35,7 +36,7 @@ final class PotatoTurretControlState {
     this.controllingPlayerId = player.getUUID();
     this.turret.setAimActive(true);
     if (this.turret.getLevel() instanceof ServerLevel serverLevel) {
-      this.turret.aimAtWorldDirection(serverLevel, player.getLookAngle());
+      this.turret.aimAtWorldDirection(serverLevel, SableBodyPose.entityLookWorld(player));
     } else {
       this.turret.aimAtPlayer(player);
     }
@@ -61,7 +62,7 @@ final class PotatoTurretControlState {
       this.stop(player != null);
       return false;
     }
-    this.turret.aimAtWorldDirection(serverLevel, player.getLookAngle());
+    this.turret.aimAtWorldDirection(serverLevel, SableBodyPose.entityLookWorld(player));
     return true;
   }
 

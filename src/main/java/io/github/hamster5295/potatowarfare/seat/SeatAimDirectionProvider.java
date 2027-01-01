@@ -1,6 +1,7 @@
 package io.github.hamster5295.potatowarfare.seat;
 
 import io.github.hamster5295.potatowarfare.api.AimDirectionProvider;
+import io.github.hamster5295.potatowarfare.integration.sable.SableBodyPose;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +27,6 @@ public final class SeatAimDirectionProvider implements AimDirectionProvider {
   @Nullable
   public Vec3 getAimDirection(final Level level, final BlockPos pos) {
     final Player player = findSeatedPlayer(level, pos);
-    return player != null ? player.getLookAngle() : null;
+    return player != null ? SableBodyPose.entityLookWorld(player) : null;
   }
 }
