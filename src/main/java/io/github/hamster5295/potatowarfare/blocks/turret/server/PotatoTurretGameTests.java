@@ -17,9 +17,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -163,6 +166,47 @@ public final class PotatoTurretGameTests {
     control.setPlayerId(null);
     level.setBlock(turretPos, Blocks.AIR.defaultBlockState(), 3);
     seated.discard();
+    SableGameTestSupport.removeSubLevel(level, subLevel);
+    helper.succeed();
+  }
+
+  @GameTest(template = TEMPLATE, timeoutTicks = 60)
+  public static void placedTurretFacingUsesSubLevelLocalDirection(final GameTestHelper helper) {
+    final ServerLevel level = helper.getLevel();
+    final ServerSubLevel subLevel =
+        SableGameTestSupport.spawnRotatedSubLevel(
+            level, Blocks.STONE.defaultBlockState(), Math.PI / 2.0);
+    final BlockPos supportPos = subLevel.getPlot().getCenterBlock();
+    final BlockPos placePos = supportPos.above();
+    final FakePlayer player =
+        FakePlayerFactory.get(
+            level, new GameProfile(UUID.randomUUID(), "turret-placement-game-test-player"));
+    player.moveTo(
+        supportPos.getX() + 0.5, supportPos.getY() + 1.0, supportPos.getZ() + 0.5, 0.0F, 0.0F);
+    final BlockPlaceContext context =
+        new BlockPlaceContext(
+            level,
+            player,
+            InteractionHand.MAIN_HAND,
+            ItemStack.EMPTY,
+            new BlockHitResult(Vec3.atCenterOf(placePos), Direction.UP, supportPos, false));
+    final var placed = PotatoTurretContent.BLOCK.get().getStateForPlacement(context);
+    helper.assertTrue(placed != null, "Turret should produce a placement state");
+    helper.assertTrue(
+        PotatoTurretBlock.getUp(placed) == Direction.UP,
+        "Turret up direction should match the clicked face");
+    final Direction front = PotatoTurretBlock.getFront(placed);
+    helper.assertTrue(
+        front == Direction.WEST,
+        "Turret front should be local west for a world-south-facing player on a Y+90 sub-level: "
+            + front);
+    final Vec3 localFront = new Vec3(front.getStepX(), 0.0, front.getStepZ());
+    final Vec3 worldFront = subLevel.logicalPose().transformNormal(localFront);
+    helper.assertTrue(
+        worldFront.dot(new Vec3(0.0, 0.0, 1.0)) > 0.999,
+        "Turret world front should match the player's world look direction: " + worldFront);
+
+    player.discard();
     SableGameTestSupport.removeSubLevel(level, subLevel);
     helper.succeed();
   }
