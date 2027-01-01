@@ -51,6 +51,7 @@ public final class EnglishLanguageProvider extends LanguageProvider {
     this.add("itemGroup.create_aeronautics_potato_warfare", "Create Aeronautics: Potato Warfare");
     this.add("item.create_aeronautics_potato_warfare.boosted_carrot", "Boosted Carrot");
     this.add("item.create_aeronautics_potato_warfare.ember_potato", "Ember Potato");
+    this.add("item.create_aeronautics_potato_warfare.solid_gold_carrot", "Solid Gold Carrot");
     this.add(
         "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1",
         "Honeycomb Steamers protect blocks on a Sable physical body");
@@ -159,6 +160,9 @@ public final class EnglishLanguageProvider extends LanguageProvider {
     this.add(
         "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary",
         "When fired from a Potato Cannon, _explodes on impact and ignites nearby blocks_");
+    this.add(
+        "item.create_aeronautics_potato_warfare.solid_gold_carrot.tooltip.summary",
+        "When fired from a Potato Cannon, _flies fast without gravity or drag_");
     this.add("block.create_aeronautics_potato_warfare.potato_turret", "Potato Turret");
     this.add(
         "message.create_aeronautics_potato_warfare.turret.too_far_away", "You are too far away!");

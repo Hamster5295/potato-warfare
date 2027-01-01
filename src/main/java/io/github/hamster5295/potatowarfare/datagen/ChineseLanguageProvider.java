@@ -34,6 +34,7 @@ public final class ChineseLanguageProvider extends LanguageProvider {
     this.add("itemGroup.create_aeronautics_potato_warfare", "航空学: 土豆战争");
     this.add("item.create_aeronautics_potato_warfare.boosted_carrot", "加力萝卜");
     this.add("item.create_aeronautics_potato_warfare.ember_potato", "余烬马铃薯");
+    this.add("item.create_aeronautics_potato_warfare.solid_gold_carrot", "足金胡萝卜");
     this.add(
         "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_basics.text_1",
         "蜜脾蒸炉可以保护物理结构上的方块");
@@ -131,6 +132,9 @@ public final class ChineseLanguageProvider extends LanguageProvider {
     this.add("item.create_aeronautics_potato_warfare.hot_roll", "烫烫卷");
     this.add(
         "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary", "被加农炮发射时，_命中爆炸且点燃周围方块_");
+    this.add(
+        "item.create_aeronautics_potato_warfare.solid_gold_carrot.tooltip.summary",
+        "被加农炮发射时，_高速飞行且不受重力与阻力影响_");
     this.add("block.create_aeronautics_potato_warfare.potato_turret", "土豆炮塔");
     this.add("message.create_aeronautics_potato_warfare.turret.too_far_away", "距离过远！");
     this.add("message.create_aeronautics_potato_warfare.turret.controlling", "正在控制：%1$s");

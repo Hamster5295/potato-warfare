@@ -69,6 +69,8 @@
   "item.create_aeronautics_potato_warfare.ember_potato.tooltip.summary": "_让敌人好吃到爆！_",
   "item.create_aeronautics_potato_warfare.hot_roll": "烫烫卷",
   "item.create_aeronautics_potato_warfare.hot_roll.tooltip.summary": "被加农炮发射时，_命中爆炸且点燃周围方块_",
+  "item.create_aeronautics_potato_warfare.solid_gold_carrot": "足金胡萝卜",
+  "item.create_aeronautics_potato_warfare.solid_gold_carrot.tooltip.summary": "被加农炮发射时，_高速飞行且不受重力与阻力影响_",
   "itemGroup.create_aeronautics_potato_warfare": "航空学: 土豆战争",
   "message.create_aeronautics_potato_warfare.scope.controlling": "正在使用：%1$s",
   "message.create_aeronautics_potato_warfare.scope.seat_bound": "已绑定坐垫：%1$s, %2$s, %3$s",

@@ -37,7 +37,8 @@ final class ModItemTagsProvider extends ItemTagsProvider {
         .add(
             AmmoContent.BOOSTED_CARROT.get(),
             AmmoContent.EMBER_POTATO.get(),
-            AmmoContent.HOT_ROLL.get());
+            AmmoContent.HOT_ROLL.get(),
+            AmmoContent.SOLID_GOLD_CARROT.get());
     final var seedAmmo = this.tag(AmmoTags.SEED_AMMO);
     seedAmmo.addOptionalTag(COMMON_SEEDS.location());
     seedAmmo.add(

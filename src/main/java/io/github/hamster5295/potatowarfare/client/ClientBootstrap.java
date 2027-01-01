@@ -55,6 +55,7 @@ public final class ClientBootstrap {
           registerTooltipModifier(AmmoContent.BOOSTED_CARROT.get());
           registerTooltipModifier(AmmoContent.EMBER_POTATO.get());
           registerTooltipModifier(AmmoContent.HOT_ROLL.get());
+          registerTooltipModifier(AmmoContent.SOLID_GOLD_CARROT.get());
         });
   }
 

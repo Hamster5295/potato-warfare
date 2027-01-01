@@ -32,6 +32,7 @@ public final class ModCreativeTabs {
                         output.accept(AmmoContent.BOOSTED_CARROT.get());
                         output.accept(AmmoContent.EMBER_POTATO.get());
                         output.accept(AmmoContent.HOT_ROLL.get());
+                        output.accept(AmmoContent.SOLID_GOLD_CARROT.get());
                       })
                   .build());
 

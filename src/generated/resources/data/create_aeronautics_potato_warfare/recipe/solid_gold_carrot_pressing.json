@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "minecraft:golden_carrot"
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "create_aeronautics_potato_warfare:solid_gold_carrot"
+    }
+  ]
+}

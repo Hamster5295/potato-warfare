@@ -95,6 +95,14 @@ final class ModRecipeProvider implements DataProvider {
             ListBuilder.ingredients(
                 itemIngredient("minecraft:bread"), fluidIngredient("minecraft:lava", 100)),
             modItem("hot_roll")));
+    this.save(
+        output,
+        futures,
+        "solid_gold_carrot_pressing",
+        pressingRecipe(
+            ListBuilder.ingredients(itemIngredient("minecraft:golden_carrot")),
+            modItem("solid_gold_carrot"),
+            1));
     return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
   }
 
@@ -161,9 +169,25 @@ final class ModRecipeProvider implements DataProvider {
 
   private static JsonObject mixingRecipe(
       final JsonArray ingredients, final String resultId, final int count) {
+    return processingRecipe("create:mixing", "heated", ingredients, resultId, count);
+  }
+
+  private static JsonObject pressingRecipe(
+      final JsonArray ingredients, final String resultId, final int count) {
+    return processingRecipe("create:pressing", null, ingredients, resultId, count);
+  }
+
+  private static JsonObject processingRecipe(
+      final String type,
+      final String heatRequirement,
+      final JsonArray ingredients,
+      final String resultId,
+      final int count) {
     final JsonObject json = new JsonObject();
-    json.addProperty("type", "create:mixing");
-    json.addProperty("heat_requirement", "heated");
+    json.addProperty("type", type);
+    if (heatRequirement != null) {
+      json.addProperty("heat_requirement", heatRequirement);
+    }
     json.add("ingredients", ingredients);
     final JsonArray results = new JsonArray();
     results.add(result(resultId, count));

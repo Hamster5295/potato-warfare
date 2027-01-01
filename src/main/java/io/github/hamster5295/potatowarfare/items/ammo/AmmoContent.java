@@ -60,6 +60,9 @@ public final class AmmoContent {
                   0.5F,
                   true));
 
+  public static final DeferredItem<Item> SOLID_GOLD_CARROT =
+      ITEMS.register("solid_gold_carrot", () -> new Item(new Item.Properties().stacksTo(64)));
+
   private AmmoContent() {}
 
   public static void register(final IEventBus modEventBus) {
