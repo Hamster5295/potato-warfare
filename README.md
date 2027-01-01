@@ -172,7 +172,7 @@ Server GameTest coverage is under each feature's `server` package:
 
 Game tests use the `create_aeronautics_potato_warfare:platform` structure under `src/main/resources/data/create_aeronautics_potato_warfare/structure/`.
 
-> Current upstream note: Create Simulated 1.3.2 currently fails to start on a dedicated/server test runtime because it loads a client `Screen` class. `runGameTestServer` will work once a compatible Simulated build is available.
+> Verified with Create Aeronautics 1.3.3. Create Simulated 1.3.2 failed dedicated/server startup by calling the client-only `RadialWrenchMenu`; 1.3.3 removes that call and all GameTests pass on a dedicated test server.
 
 ### Texture tools
 
@@ -188,4 +188,4 @@ Regenerate ammo item textures from vanilla carrot and potato textures:
 python3 tools/generate_ammo_textures.py
 ```
 
-Development runtime dependencies include Create: Aeronautics 1.3.2, Sable 2.0.7, Create Big Cannons 5.11.7, and Ritchie's Projectile Library 2.1.2.
+Development runtime dependencies include Create: Aeronautics 1.3.3, Sable 2.0.7, Create Big Cannons 5.11.7, and Ritchie's Projectile Library 2.1.2.
