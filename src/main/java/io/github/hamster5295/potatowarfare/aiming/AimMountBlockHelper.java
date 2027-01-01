@@ -20,7 +20,8 @@ public final class AimMountBlockHelper {
       final EnumProperty<Direction> upProperty,
       final EnumProperty<Direction> frontProperty) {
     final Direction up = context.getClickedFace();
-    final float playerYRot = context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F;
+    // Sable converts this to sub-level-local yaw when placing on a physical body.
+    final float playerYRot = context.getRotation();
     final Direction front = AimInitialFacing.initialFront(up, playerYRot);
     return defaultState.setValue(upProperty, up).setValue(frontProperty, front);
   }

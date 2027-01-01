@@ -51,7 +51,7 @@ final class ScopeControlService {
     this.scope.setAimActiveInternal(true);
     this.remoteControl = false;
     this.remoteSnapTicks = 0;
-    this.scope.aimAtLook(level, player.getLookAngle());
+    this.scope.aimAtLook(level, SableBodyPose.entityLookWorld(player));
     level.playSound(
         null, player.blockPosition(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
     player.displayClientMessage(
@@ -86,7 +86,7 @@ final class ScopeControlService {
         if (this.remoteControl && this.remoteSnapTicks > 0) {
           this.remoteSnapTicks--;
         } else {
-          this.scope.aimAtLook(level, player.getLookAngle());
+          this.scope.aimAtLook(level, SableBodyPose.entityLookWorld(player));
         }
         this.scope.setAimActiveInternal(true);
       }

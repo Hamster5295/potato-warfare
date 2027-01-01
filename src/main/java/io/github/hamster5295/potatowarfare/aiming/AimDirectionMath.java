@@ -50,6 +50,7 @@ public final class AimDirectionMath {
   }
 
   public static Vec3 playerLook(final float yawDegrees, final float pitchDegrees) {
-    return Vec3.directionFromRotation(pitchDegrees, yawDegrees);
+    final LookDirection.Vector look = LookDirection.fromYawPitch(yawDegrees, pitchDegrees);
+    return new Vec3(look.x(), look.y(), look.z());
   }
 }
