@@ -10,6 +10,7 @@ import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoP
 import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRaycast;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.items.cannon.Gunsmith;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -143,7 +144,8 @@ final class PotatoTurretFiringController {
       return;
     }
 
-    final float reloadTicks = Math.max(1, this.cachedProjectileType.reloadTicks());
+    final float reloadTicks =
+        Gunsmith.mounted(turret).reload(this.cachedProjectileType.reloadTicks(), true);
     this.chargeTimer += Math.abs(this.turret.getSpeed()) / (64.0F * reloadTicks);
     if (this.chargeTimer >= 1.0F) {
       this.chargeTimer = 0.0F;
@@ -242,8 +244,9 @@ final class PotatoTurretFiringController {
   private void fireVolley(
       final ServerLevel level,
       final ItemStack ammoStack,
-      final PotatoCannonProjectileType type,
+      final PotatoCannonProjectileType baseType,
       final AmmoBehavior behavior) {
+    final PotatoCannonProjectileType type = Gunsmith.tune(baseType, Gunsmith.mounted(turret), true);
     final AimOrientation orientation = this.turret.getOrientation();
     final float yaw = this.turret.getRenderHorizontal(1.0F);
     final float pitch = this.turret.getRenderVertical(1.0F);

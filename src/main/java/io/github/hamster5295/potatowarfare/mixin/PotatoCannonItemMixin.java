@@ -5,6 +5,7 @@ import com.simibubi.create.content.equipment.zapper.ShootableGadgetItemMethods;
 import io.github.hamster5295.potatowarfare.integration.create.projectile.CreateHandheldBurst;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
+import io.github.hamster5295.potatowarfare.items.cannon.Gunsmith;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -18,6 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(PotatoCannonItem.class)
 public abstract class PotatoCannonItemMixin {
+  @Inject(method = "getAmmo", at = @At("RETURN"), cancellable = true)
+  private static void pw$tuneAmmo(
+      Player player, ItemStack cannon, CallbackInfoReturnable<PotatoCannonItem.Ammo> cir) {
+    var ammo = cir.getReturnValue();
+    if (ammo == null) return;
+    var tuned = Gunsmith.tune(ammo.type(), Gunsmith.handheld(cannon), false);
+    if (tuned != ammo.type()) cir.setReturnValue(new PotatoCannonItem.Ammo(ammo.stack(), tuned));
+  }
+
   @Inject(method = "use", at = @At("HEAD"), cancellable = true)
   private void pw$burstUse(
       final Level level,

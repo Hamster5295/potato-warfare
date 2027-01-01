@@ -1,0 +1,24 @@
+{
+  "items": "#create_aeronautics_potato_warfare:poopsky/chili_poop",
+  "damage": 6,
+  "knockback": 0.1,
+  "reload_ticks": 32,
+  "velocity_multiplier": 1.25,
+  "gravity_multiplier": 0.8,
+  "drag": 0.99,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "on_block_hit": {
+    "type": "create_aeronautics_potato_warfare:explode_ignite",
+    "radius": 2.5,
+    "ignite_radius": 2,
+    "ignite_chance": 0.5
+  },
+  "on_entity_hit": {
+    "type": "create_aeronautics_potato_warfare:explode_ignite_entity",
+    "radius": 2.5,
+    "ignite_radius": 2,
+    "ignite_chance": 0.5
+  }
+}

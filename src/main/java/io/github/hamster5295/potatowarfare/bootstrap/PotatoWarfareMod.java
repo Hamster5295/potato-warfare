@@ -23,6 +23,7 @@ import io.github.hamster5295.potatowarfare.integration.create.projectile.PotatoP
 import io.github.hamster5295.potatowarfare.integration.sable.SableTargetResolver;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoContent;
+import io.github.hamster5295.potatowarfare.items.cannon.Gunsmith;
 import io.github.hamster5295.potatowarfare.network.PotatoWarfareNetwork;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -70,6 +71,9 @@ public class PotatoWarfareMod {
     NeoForge.EVENT_BUS.addListener(ScopeControlManager::onPlayerRespawn);
     NeoForge.EVENT_BUS.addListener(ScopeControlManager::onPlayerChangedDimension);
 
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Gunsmith::onItem);
+    NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Gunsmith::onBlock);
+    NeoForge.EVENT_BUS.addListener(Gunsmith::tooltip);
     CompatLoader.registerOptional(modContainer, protectionService);
     modEventBus.addListener(PotatoWarfareNetwork::register);
     modEventBus.addListener(PotatoWarfareDataGen::gatherData);

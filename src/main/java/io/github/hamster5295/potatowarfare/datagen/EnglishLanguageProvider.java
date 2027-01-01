@@ -12,6 +12,15 @@ public final class EnglishLanguageProvider extends LanguageProvider {
 
   @Override
   protected void addTranslations() {
+    this.add("create_aeronautics_potato_warfare.gunsmith.standard", "Standard");
+    this.add("create_aeronautics_potato_warfare.gunsmith.long", "Long barrel");
+    this.add("create_aeronautics_potato_warfare.gunsmith.rapid", "Rapid fire");
+    this.add("create_aeronautics_potato_warfare.gunsmith.scatter", "Scatter");
+    this.add("create_aeronautics_potato_warfare.gunsmith.loader", " + speed loader");
+    this.add(
+        "create_aeronautics_potato_warfare.gunsmith.hint",
+        "Sneak-use with spyglass, repeater, hopper or piston offhand. Shears reset.");
+
     this.add("block.create_aeronautics_potato_warfare.honeycomb_steamer", "Honeycomb Steamer");
     this.add(
         "create_aeronautics_potato_warfare.display_source.honeycomb_steamer", "Current Volume");
@@ -81,7 +90,8 @@ public final class EnglishLanguageProvider extends LanguageProvider {
         "Steamers can be stacked up to 3×3×3");
     this.add(
         "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_4",
-        "When building a larger steamer, items in the original steamer drop out and its stored protection is lost");
+        "When building a larger steamer, items in the original steamer drop out and its stored"
+            + " protection is lost");
     this.add(
         "create_aeronautics_potato_warfare.ponder.honeycomb_steamer_multiblock.text_5",
         "Breaking any member dissolves the structure into standalone steamers");

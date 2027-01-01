@@ -14,6 +14,7 @@ import io.github.hamster5295.potatowarfare.integration.sable.SableProjectileRayc
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoBehavior;
 import io.github.hamster5295.potatowarfare.items.ammo.AmmoComponents;
 import io.github.hamster5295.potatowarfare.items.ammo.server.BurstFireController;
+import io.github.hamster5295.potatowarfare.items.cannon.Gunsmith;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +35,18 @@ public abstract class MountedPotatoCannonBlockEntityMixin {
   @Shadow private boolean blocked;
   @Shadow private double blockedLength;
 
+  @Redirect(
+      method = "resetAndUpdate",
+      at =
+          @At(
+              value = "INVOKE",
+              target =
+                  "Lcom/simibubi/create/api/equipment/potatoCannon/PotatoCannonProjectileType;reloadTicks()I"))
+  private int pw$reload(PotatoCannonProjectileType type) {
+    return Gunsmith.mounted((MountedPotatoCannonBlockEntity) (Object) this)
+        .reload(type.reloadTicks(), true);
+  }
+
   @Unique @Nullable private ItemStack pw$burstAmmoStack;
   @Unique @Nullable private PotatoCannonProjectileType pw$burstType;
 
@@ -53,7 +66,10 @@ public abstract class MountedPotatoCannonBlockEntityMixin {
     final PotatoCannonItem.Ammo ammo = inventory.getAmmo();
     if (ammo != null) {
       this.pw$burstAmmoStack = ammo.stack().copyWithCount(1);
-      this.pw$burstType = ammo.type();
+      this.pw$burstType =
+          Gunsmith.tune(
+              ammo.type(), Gunsmith.mounted((MountedPotatoCannonBlockEntity) (Object) this), true);
+      return new PotatoCannonItem.Ammo(ammo.stack(), this.pw$burstType);
     } else {
       this.pw$burstAmmoStack = null;
       this.pw$burstType = null;
